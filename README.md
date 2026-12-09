@@ -65,11 +65,3 @@ Todo el flujo en R está unificado en [reporte/01_trabajo_final.qmd](reporte/01_
 
 ---
 
-## Declaración de uso de Inteligencia Artificial
-
-Durante el desarrollo técnico del repositorio y del documento reproducible se utilizó asistencia de un agente de IA (**Antigravity / Gemini 4**) como apoyo en:
-- Auditoría de estructura de datos, detección de casos borde en archivos (`Exportify` en español/inglés, `.xlsx` sin encabezados y `.txt` declarados).
-- Diseño e implementación comentada en español del flujo en Quarto/R (`here`, `httr2`, `jsonlite`, `dplyr`, `ggplot2`, `lme4`).
-- Verificación en vivo de endpoints públicos de ReccoBeats, Deezer y MusicBrainz (sin fabricación de datos).
-
-Todas las decisiones metodológicas, la recolección real de participantes, la codificación manual de idioma y la validación/sustentación de resultados estadísticos corresponden al **Grupo 04**, quien revisa y comprende íntegramente el código y sus supuestos.
