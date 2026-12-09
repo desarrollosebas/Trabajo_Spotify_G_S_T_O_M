@@ -1,0 +1,36 @@
+# Archivos sensibles y consentimientos (NUNCA subir a GitHub)
+consentimientos/*
+!consentimientos/.gitkeep
+*.pdf
+!reporte/*.pdf
+
+# Datos o exportaciones potencialmente sensibles (verificar antes de quitar comentario)
+# data/cuestionario*.xlsx
+
+# Temporales de R, Quarto y Positron/RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+.quarto/
+*_cache/
+*_files/
+reporte/*.html
+reporte/*.log
+*.tmp
+*.log
+*.zip
+
+# Credenciales y variables de entorno
+.env
+.env.*
+*secret*
+*secreto*
+*token*
+*credential*
+*credencial*
+*privado*
+
+# Material de referencia local del curso (no necesario en el repo de codigo)
+Guia poster/

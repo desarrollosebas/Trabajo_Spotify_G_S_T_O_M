@@ -1,0 +1,31 @@
+﻿codigo_persona,titulo,artista,origen_lista,duracion_mm_ss,captura,estado_identificacion,observaciones,fuente_catalogo
+G04-P07,Las mas bonitas son p#tas,Anuel AA,declarada,02:38,1,coincidencia_catalogo,Título truncado en captura; grafía del catálogo.,https://www.beatport.com/artist/anuel-aa/572272/tracks
+G04-P07,Donde Hubo Fuego Cenizas Quedan,Anuel AA,declarada,03:31,1,coincidencia_catalogo,Título completado por catálogo.,https://www.beatport.com/artist/anuel-aa/572272/tracks
+G04-P07,You Da One,Anuel AA,declarada,02:54,1,por_verificar,Versión rotulada Letra; confirmar grabación.,
+G04-P07,En El Castillo,Anuel AA,declarada,02:38,1,por_verificar,Título visible; duración diferente a la edición de catálogo.,https://open.spotify.com/album/6MqFD0XWxIHzf90vL1zULL
+G04-P07,Tú No Lo Amas,Anuel AA,declarada,03:34,1,visible,,
+G04-P07,Little Demon,Anuel AA,declarada,02:38,1,visible,,
+G04-P07,Ahora Dice (Remix),Chris Jedi; J Balvin; Ozuna; Anuel AA; Cardi B; Offset; Arcángel,declarada,04:37,2,coincidencia_catalogo,Créditos del remix; confirmar versión exacta.,https://open.spotify.com/track/2SN0s7nWKxQPqvKwrC1ssK
+G04-P07,Bajen Pa' Ca,Bryant Myers; Noriel; Anuel AA,declarada,,2,coincidencia_catalogo,Título y créditos probables; duración oculta.,https://www.buenamusica.com/anuel-aa/videos
+G04-P07,LNMLDM,Hades66,declarada,02:14,2,visible,,
+G04-P07,Sexo Nama,Anuel AA; De La Rose,declarada,04:59,2,posible_duplicado,También aparece en captura 3 con duración 04:50; se conserva una sola fila; confirmar versión.,https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,Bubalú,DJ Luian; Mambo Kingz; Anuel AA; Becky G; Prince Royce,declarada,04:50,2,coincidencia_catalogo,Créditos completados por catálogo.,https://music.apple.com/us/song/1439267949
+G04-P07,¿Los Hombres No Lloran?,Anuel AA,declarada,03:08,2,coincidencia_catalogo,Título completado por catálogo.,https://es.wikipedia.org/wiki/Emmanuel_(%C3%A1lbum_de_Anuel_AA)
+G04-P07,Vuelve,Don Omar,declarada,04:05,2,visible,,
+G04-P07,David,Dei V,declarada,02:41,2,visible,,
+G04-P07,Quieren Ser Yo,Dei V,declarada,03:33,2,visible,,
+G04-P07,Odio Cuando Te Vas,Anuel AA,declarada,02:29,3,coincidencia_catalogo,Título completado por catálogo.,https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,Si Me Matan A Balazos,Anuel AA; Fuerza Regida,declarada,05:28,3,coincidencia_catalogo,Título completado por catálogo.,https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,Dile,Anuel AA,declarada,02:48,3,visible,,
+G04-P07,Perdió La Fe,Anuel AA,declarada,03:07,3,visible,,
+G04-P07,Bichote,Anuel AA,declarada,03:20,3,visible,,
+G04-P07,Los Diablos,Anuel AA; Cosculluela; Chris Jedi,declarada,04:40,3,coincidencia_catalogo,"Título deducido de artistas, portada y catálogo.",https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,Tal Vez Un Ignorante Fui,Anuel AA; ROA,declarada,03:20,3,coincidencia_catalogo,Título completado por catálogo.,https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,Instagram,Anuel AA; Blessd; Wisin,declarada,04:29,3,coincidencia_catalogo,Título completado por catálogo.,https://www.lahiguera.net/musicalia/artistas/anuel_aa/disco/15645/
+G04-P07,El Nene 2,Anuel AA,declarada,,3,visible,Duración oculta por reproductor.,
+G04-P07,Bellaka,Xavi,declarada,03:20,4,visible,,
+G04-P07,La Diabla,Xavi,declarada,02:52,4,visible,,
+G04-P07,Corazón de Piedra,Xavi,declarada,03:14,4,visible,,
+G04-P07,RELOJ,Peso Pluma; Ivan Cornejo,declarada,03:49,4,coincidencia_catalogo,Créditos completados por catálogo.,https://music.apple.com/us/song/1748016030
+G04-P07,La Víctima,Xavi,declarada,03:09,4,visible,,
+G04-P07,Me Gusta,Natanael Cano,declarada,03:33,4,visible,,

@@ -1,0 +1,1689 @@
+---
+title: "Trabajo final: ¿Cómo me caracteriza mi música preferida? (Análisis preliminar)"
+subtitle: "Estadística Descriptiva y Análisis Exploratorio de Datos (3006927) — Grupo 04"
+author: "Grupo 04 — Universidad Nacional de Colombia"
+date: today
+lang: es
+params:
+  adquirir_datos: false
+  usar_musicbrainz: true
+  max_canciones_deezer_busqueda: 150
+  max_artistas_mb: 120
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    number-sections: true
+    code-fold: show
+    embed-resources: true
+    theme: cosmo
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+> **Aviso de etapa del proyecto (PRELIMINAR):** El proyecto se encuentra actualmente en **fase de recolección abierta**. Los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha y deben interpretarse como **preliminares** hasta completar la muestra objetivo, incorporar la base socioeconómica (`data/cuestionario.xlsx`) y finalizar la codificación manual de idiomas.
+
+---
+
+# Configuración, reproducibilidad y rutas del proyecto {#sec-configuracion}
+
+Este documento único concentra todo el flujo reproducible del proyecto: importación de listas heterogéneas, control de calidad, adquisición incremental de APIs externas (`httr2` + `jsonlite`), procesamiento de respuestas JSON crudas almacenadas sin alteración, operacionalización de preguntas de investigación y análisis estadístico descriptivo preliminar.
+
+Las rutas nunca dependen del usuario ni de carpetas absolutas (`setwd()`): se resuelven mediante `.here` y el paquete `here`. Además, el parámetro `adquirir_datos` separa la **adquisición en línea** (`true`) de la **ejecución 100 % offline** (`false`, valor por defecto).
+
+```{r}
+#| label: configuracion-y-rutas
+
+# Anclamos este documento dentro de la raíz marcada por el archivo .here
+here::i_am("reporte/01_trabajo_final.qmd")
+
+library(here)
+library(readr)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(purrr)
+library(ggplot2)
+library(httr2)
+library(jsonlite)
+library(lme4)
+library(knitr)
+library(scales)
+
+# Definimos todas las rutas del proyecto relativas a .here
+ruta_canciones <- here::here("data", "canciones")
+ruta_raw       <- here::here("data", "raw")
+ruta_rb        <- here::here("data", "raw", "reccobeats")
+ruta_dz        <- here::here("data", "raw", "deezer")
+ruta_mb        <- here::here("data", "raw", "musicbrainz")
+ruta_registro  <- here::here("data", "raw", "registro_consultas.csv")
+
+ruta_cuestionario <- here::here("data", "cuestionario.xlsx")
+ruta_idioma       <- here::here("data", "codificacion_idioma.csv")
+
+# Aseguramos existencia de subcarpetas crudas reales (sin crear fuentes no usadas)
+invisible(lapply(c(ruta_rb, ruta_dz, ruta_mb), dir.create, recursive = TRUE, showWarnings = FALSE))
+
+# Estética limpia para gráficos (sin depender de temas externos)
+theme_set(theme_minimal(base_size = 11))
+paleta_grupo <- c("spotify" = "#1DB954", "declarada" = "#2B5B84")
+
+# Semilla fija global para reproducibilidad en procedimientos de rarefacción
+semilla_proyecto <- 3006927L
+```
+
+---
+
+# Preguntas de investigación y matriz de operacionalización {#sec-preguntas}
+
+Las preguntas originales definidas por el **Grupo 04** se conservan textualmente sin alteraciones:
+
+- **Pregunta general:** *¿Las preferencias musicales presentan diferencias según el contexto familiar de las personas?*
+- **Pregunta específica 1:** *¿Qué estratos socioeconómicos presentan mayor proporción de canciones en ingles?*
+- **Pregunta específica 2:** *¿El género musical favorito está asociado con el tipo de familia (nuclear, monoparental, extensa)?*
+- **Pregunta específica 3:** *¿Existe la relación entre la frecuencia con la que los padres escuchan musica y las preferencias musicales de sus hijos?*
+
+> **Nota metodológica:** El diseño es estrictamente **exploratorio y descriptivo** (identificación de patrones y generación de hipótesis; no permite inferir causalidad).
+
+```{r}
+#| label: matriz-operacionalizacion
+
+matriz_op <- tibble::tribble(
+  ~Pregunta, ~Variables_necesarias, ~Tipo_estadistico, ~Fuente, ~Unidad_analisis, ~Calculo_o_resumen, ~Grafica_apropiada, ~Medida_asociacion, ~Limitaciones_clave,
+  "General: Diferencias según contexto familiar",
+  "Contexto familiar (estrato, tipo de familia, frecuencia padres) y métricas musicales por persona (tempo, energía, valencia, danzabilidad, popularidad, diversidad, % inglés)",
+  "Categóricas nominales/ordinales + cuantitativas continuas/proporciones",
+  "cuestionario.xlsx + data/canciones/ + ReccoBeats + Deezer",
+  "Persona (promedios/medianas y dispersión sobre 30–50 canciones)",
+  "Resúmenes por grupo (mediana, RIC, media, DE); ICC y fiabilidad Spearman-Brown para validar estabilidad individual",
+  "Panel múltiple de cajas con puntos individuales y perfiles por grupo",
+  "Correlación de Spearman (ordinal), eta cuadrado descriptivo / rangos",
+  "Tamaño muestral aún abierto; posible confusión entre tipo de lista (Spotify vs. declarada) y nivel socioeconómico",
+  "E1: Estratos y proporción de canciones en inglés",
+  "Estrato socioeconómico (1–6); idioma manual por canción (ingles, espanol, otro, instrumental, multilingue, desconocido)",
+  "Ordinal (estrato) × Proporción continua [0, 1] por participante",
+  "cuestionario.xlsx + codificacion_idioma.csv",
+  "Persona (proporción individual sobre canciones clasificadas; no agrupar todas las canciones sin ponderar por persona)",
+  "Proporción = n_ingles / (n_ingles + n_espanol + n_otro); reportar aparte tasa de instrumentales, multilingües y desconocidas",
+  "Diagrama de caja por estrato con puntos individuales (jitter) y n por grupo",
+  "Rho de Spearman (estrato vs. proporción individual en inglés)",
+  "Estratos extremos pueden tener pocos participantes; prohibido inferir idioma automáticamente por artista o país",
+  "E2: Género musical favorito vs. tipo de familia",
+  "Tipo de familia (nuclear, monoparental, extensa según categorías reales del formulario) × género favorito declarado (y comparación exploratoria con género predominante de lista)",
+  "Dos variables categóricas nominales",
+  "cuestionario.xlsx (género declarado) + Deezer/MusicBrainz (género de lista)",
+  "Persona",
+  "Tabla de contingencia (frecuencias absolutas y % condicionados por tipo de familia)",
+  "Barras apiladas al 100 % y barras agrupadas por tipo de familia",
+  "V de Cramér (descriptiva)",
+  "Celdas con frecuencias esperadas bajas si hay muchos géneros; distinguir género declarado vs. predominante observado",
+  "E3: Frecuencia escucha parental y preferencias de hijos",
+  "Frecuencia con que los padres escuchan música × indicadores de preferencia del participante (diversidad artística/géneros, energía, antigüedad/década, proporción en inglés, género favorito)",
+  "Ordinal (frecuencia parental) × cuantitativas/diversidad y categóricas",
+  "cuestionario.xlsx + listas enriquecidas (ReccoBeats/Deezer)",
+  "Persona (métricas estabilizadas mediante rarefacción a k = 30 para artistas y entropía de Shannon para géneros)",
+  "Medianas y dispersión por categoría de frecuencia parental; rarefacción B = 200 sin reemplazo",
+  "Diagramas de caja con puntos individuales o dispersión ordenada por frecuencia",
+  "Rho de Spearman / comparación de tendencias ordinales",
+  "Autorreporte de frecuencia parental sujeto a sesgo de percepción; posibles categorías poco pobladas"
+)
+
+knitr::kable(
+  matriz_op,
+  col.names = c("Pregunta", "Variables necesarias", "Tipo", "Fuente", "Unidad", "Cálculo", "Gráfica", "Asociación", "Limitaciones"),
+  caption = "Matriz preliminar de operacionalización de las preguntas de investigación (Grupo 04)."
+)
+```
+
+---
+
+# Importación y depuración de listas musicales {#sec-importacion}
+
+La inspección empírica de `data/canciones/` identificó **cinco variantes reales de archivo** que el código debe unificar sin perder trazabilidad ni eliminar registros originales:
+
+1. **CSV de Exportify en español** (`G04-P01.csv`, `G04-P04.csv`, `G04-P06.csv`, `G04-P09.csv`): columnas con encabezados en español (`URI de la canción`, `Añadido en`, etc.); en `G04-P09.csv` se detectó además el escape `\,` dentro de nombres (`Tyler\, The Creator`), y en `G04-P01.csv` (84 filas) el orden es **ascendente** de la más antigua a la más reciente.
+2. **CSV de Exportify en inglés** (`G04-P10.csv`, `G04-P12.csv`): encabezados en inglés (`Track URI`, `Added At`, etc.) y orden **descendente**; `G04-P10.csv` tiene 380 canciones y `G04-P12.csv` tiene 71.
+3. **Excel de Exportify sin fila de encabezados** (`G04-P08.xlsx`): 50 canciones directamente desde la fila 1 (si no se usa `col_names = FALSE` se pierde la primera canción), y la columna 9 (`Fecha de lanzamiento`) mezcla fechas seriales numéricas de Excel (`40179..46346`) con un año entero de 4 dígitos (`2012` para *Swimming Pools*).
+4. **Texto plano declarado** (`G04-P02.txt` con tabuladores y numeración; `G04-P03.txt` con formato `Título- Artista`): `G04-P03.txt` contiene **38 canciones** (excede la referencia de 30 para listas declaradas), presenta un guion dentro del nombre del artista en la fila 5 (`Lorraine-dietrich`) y una posible errata en la fila 33 (`Talj to me-zach templar`).
+5. **CSV declarado estructurado desde capturas** (`G04-P07.csv`): contiene notas de verificación, posibles duplicados internos y 2 URLs de Spotify.
+
+Reglas aplicadas en el bloque siguiente:
+- Para **listas de Spotify** (`Exportify`), se ordenan por `fecha_agregado` descendente (más reciente primero) y se conservan hasta las **50 más recientes** (`origen_lista = "spotify"`).
+- Para **listas declaradas**, se conservan en su orden original con una bandera `dentro_tope_30 = (fila <= 30)` para documentar los casos con exceso (como las 8 canciones adicionales de `G04-P03.txt`) sin destruir datos originales.
+
+```{r}
+#| label: importar-listas-musicales
+
+# Función auxiliar: extraer ID limpio de una URI o URL de Spotify
+extraer_id_spotify <- function(x) {
+  x <- as.character(x)
+  ifelse(
+    is.na(x) | !nzchar(trimws(x)),
+    NA_character_,
+    stringr::str_match(x, "(?:spotify:track:|open\\.spotify\\.com/track/)([A-Za-z0-9]{22})")[, 2]
+  )
+}
+
+# Función auxiliar: normalizar textos para llaves de emparejamiento (sin modificar originales)
+normalizar_texto <- function(x) {
+  x |>
+    as.character() |>
+    stringr::str_to_lower() |>
+    iconv(from = "UTF-8", to = "ASCII//TRANSLIT", sub = "") |>
+    stringr::str_replace_all("[^a-z0-9]+", " ") |>
+    stringr::str_squish()
+}
+
+# Función auxiliar: convertir duraciones "MM:SS" a milisegundos
+mmss_a_ms <- function(x) {
+  m <- stringr::str_match(trimws(as.character(x)), "^(\\d{1,2}):(\\d{2})$")
+  mins <- suppressWarnings(as.numeric(m[, 2]))
+  segs <- suppressWarnings(as.numeric(m[, 3]))
+  ifelse(!is.na(mins) & !is.na(segs), (mins * 60 + segs) * 1000, NA_real_)
+}
+
+# Función auxiliar: reparar fechas de lanzamiento mixtas (texto YYYY, YYYY-MM-DD o serial Excel)
+reparar_fecha_lanzamiento <- function(vec) {
+  vec_chr <- trimws(as.character(vec))
+  num_val <- suppressWarnings(as.numeric(vec_chr))
+  
+  fecha_txt <- rep(NA_character_, length(vec_chr))
+  anio_out  <- rep(NA_integer_, length(vec_chr))
+  
+  # Caso 1: formato ISO completo YYYY-MM-DD
+  es_iso <- !is.na(vec_chr) & stringr::str_detect(vec_chr, "^\\d{4}-\\d{2}-\\d{2}$")
+  fecha_txt[es_iso] <- vec_chr[es_iso]
+  anio_out[es_iso]  <- as.integer(substr(vec_chr[es_iso], 1, 4))
+  
+  # Caso 2: solo año de 4 dígitos (entre 1900 y 2100), por ejemplo "2012"
+  es_anio <- !es_iso & !is.na(num_val) & num_val >= 1900 & num_val <= 2100
+  fecha_txt[es_anio] <- as.character(as.integer(num_val[es_anio]))
+  anio_out[es_anio]  <- as.integer(num_val[es_anio])
+  
+  # Caso 3: serial numérico de Excel (> 10000 corresponde a fechas desde ~1927)
+  es_serial <- !es_iso & !es_anio & !is.na(num_val) & num_val > 10000
+  if (any(es_serial)) {
+    fechas_conv <- as.Date(num_val[es_serial], origin = "1899-12-30")
+    fecha_txt[es_serial] <- format(fechas_conv, "%Y-%m-%d")
+    anio_out[es_serial]  <- as.integer(format(fechas_conv, "%Y"))
+  }
+  
+  tibble::tibble(
+    fecha_lanzamiento_raw = vec_chr,
+    fecha_lanzamiento_limpia = fecha_txt,
+    anio_lanzamiento = anio_out
+  )
+}
+
+# Nombres canónicos Exportify (19 columnas en orden estándar)
+cols_exportify <- c(
+  "track_uri", "track_name", "artist_uris", "artist_names", "album_uri",
+  "album_name", "album_artist_uris", "album_artist_names", "release_date",
+  "album_image_url", "disc_number", "track_number", "duration_ms",
+  "preview_url", "explicit", "popularity", "isrc", "added_by", "added_at"
+)
+
+# Lector unificado para un archivo individual en data/canciones/
+leer_archivo_canciones <- function(ruta_archivo) {
+  nombre_archivo <- basename(ruta_archivo)
+  codigo_persona <- stringr::str_extract(nombre_archivo, "^G\\d{2}-P\\d+")
+  ext <- tolower(tools::file_ext(nombre_archivo))
+  
+  if (is.na(codigo_persona)) {
+    stop("El archivo no sigue el patrón GXX-PXX: ", nombre_archivo)
+  }
+  
+  if (ext == "xlsx") {
+    # Lectura sin encabezados asumiendo texto para inspeccionar si falta la fila 1 de títulos
+    bruto <- readxl::read_excel(ruta_archivo, sheet = 1, col_names = FALSE, col_types = "text")
+    primera_celda <- as.character(bruto[[1]][1])
+    if (!is.na(primera_celda) && primera_celda %in% c("Track URI", "URI de la canción")) {
+      names(bruto) <- as.character(unlist(bruto[1, ], use.names = FALSE))
+      bruto <- bruto[-1, , drop = FALSE]
+      names(bruto)[seq_len(19)] <- cols_exportify
+      variante <- "exportify_xlsx_con_encabezado"
+    } else {
+      names(bruto)[seq_len(19)] <- cols_exportify
+      variante <- "exportify_xlsx_sin_encabezado"
+    }
+    df_std <- bruto
+  } else if (ext == "csv") {
+    crudo <- readr::read_csv(
+      ruta_archivo,
+      col_types = readr::cols(.default = readr::col_character()),
+      show_col_types = FALSE,
+      progress = FALSE
+    )
+    cols <- names(crudo)
+    if ("URI de la canción" %in% cols) {
+      # Exportify en español (nota: limpiamos escapes literales '\,' como en Tyler\, The Creator)
+      crudo <- crudo |> dplyr::mutate(dplyr::across(dplyr::everything(), ~ stringr::str_replace_all(.x, "\\\\,", ",")))
+      names(crudo)[seq_len(19)] <- cols_exportify
+      df_std <- crudo
+      variante <- "exportify_csv_es"
+    } else if ("Track URI" %in% cols) {
+      names(crudo)[seq_len(19)] <- cols_exportify
+      df_std <- crudo
+      variante <- "exportify_csv_en"
+    } else if ("codigo_persona" %in% cols && "origen_lista" %in% cols) {
+      variante <- "declarada_csv_capturas"
+      n_filas <- nrow(crudo)
+      sp_ids <- extraer_id_spotify(crudo$fuente_catalogo)
+      return(
+        tibble::tibble(
+          codigo_persona = codigo_persona,
+          archivo_origen = nombre_archivo,
+          variante_formato = variante,
+          origen_lista = "declarada",
+          fila_archivo = seq_len(n_filas),
+          spotify_id = sp_ids,
+          track_uri = ifelse(!is.na(sp_ids), paste0("spotify:track:", sp_ids), NA_character_),
+          titulo = stringr::str_squish(crudo$titulo),
+          artistas = stringr::str_squish(stringr::str_replace_all(crudo$artista, "\\s*;\\s*", ", ")),
+          artista_principal = stringr::str_squish(stringr::str_split_fixed(crudo$artista, ";|,", 2)[, 1]),
+          album = NA_character_,
+          fecha_lanzamiento_limpia = NA_character_,
+          anio_lanzamiento = NA_integer_,
+          duracion_ms_archivo = mmss_a_ms(crudo$duracion_mm_ss),
+          explicito_spotify = NA,
+          popularidad_spotify = NA_real_,
+          isrc = NA_character_,
+          fecha_agregado = as.POSIXct(NA, tz = "UTC"),
+          nota_archivo = paste0(
+            "estado=", ifelse(is.na(crudo$estado_identificacion), "", crudo$estado_identificacion),
+            ifelse(!is.na(crudo$observaciones) & nzchar(crudo$observaciones), paste0("; ", crudo$observaciones), "")
+          )
+        )
+      )
+    } else {
+      stop("Estructura CSV desconocida en ", nombre_archivo)
+    }
+  } else if (ext == "txt") {
+    lineas <- readr::read_lines(ruta_archivo, progress = FALSE)
+    lineas_validas <- lineas[nzchar(trimws(lineas))]
+    # Eliminamos encabezados conocidos de texto plano (con o sin tabuladores previos)
+    lineas_validas <- lineas_validas[
+      !stringr::str_detect(trimws(lineas_validas), stringr::regex("^(las 30 canciones|canción:\\s*artista:)", ignore_case = TRUE))
+    ]
+    
+    # Detectamos si las líneas siguen formato numerado con tabulador ("1. Título\tArtista")
+    es_tab_num <- mean(stringr::str_detect(lineas_validas, "^\\s*\\d+\\.\\s*.+\\t+.+$")) > 0.7
+    if (es_tab_num) {
+      variante <- "declarada_txt_numerada_tab"
+      m <- stringr::str_match(lineas_validas, "^\\s*(\\d+)\\.\\s*(.+?)\\t+(.+)$")
+      m <- m[!is.na(m[, 1]), , drop = FALSE]
+      titulos  <- stringr::str_squish(m[, 3])
+      artistas <- stringr::str_squish(m[, 4])
+    } else {
+      variante <- "declarada_txt_guion"
+      # El cuantificador no codicioso (.*?) divide en el PRIMER guion: protege artistas como "Lorraine-dietrich"
+      m <- stringr::str_match(lineas_validas, "^(.*?)\\s*-\\s*(.+)$")
+      m <- m[!is.na(m[, 1]), , drop = FALSE]
+      titulos  <- stringr::str_squish(m[, 2])
+      artistas <- stringr::str_squish(m[, 3])
+    }
+    n_filas <- length(titulos)
+    return(
+      tibble::tibble(
+        codigo_persona = codigo_persona,
+        archivo_origen = nombre_archivo,
+        variante_formato = variante,
+        origen_lista = "declarada",
+        fila_archivo = seq_len(n_filas),
+        spotify_id = NA_character_,
+        track_uri = NA_character_,
+        titulo = titulos,
+        artistas = artistas,
+        artista_principal = stringr::str_squish(stringr::str_split_fixed(artistas, ",|;|\\sy\\s", 2)[, 1]),
+        album = NA_character_,
+        fecha_lanzamiento_limpia = NA_character_,
+        anio_lanzamiento = NA_integer_,
+        duracion_ms_archivo = NA_real_,
+        explicito_spotify = NA,
+        popularidad_spotify = NA_real_,
+        isrc = NA_character_,
+        fecha_agregado = as.POSIXct(NA, tz = "UTC"),
+        nota_archivo = NA_character_
+      )
+    )
+  } else {
+    stop("Extensión no soportada en ", nombre_archivo)
+  }
+  
+  # Estandarización común para todas las variantes de Exportify (CSV ES/EN y XLSX)
+  fechas_lanz <- reparar_fecha_lanzamiento(df_std$release_date)
+  fecha_add <- suppressWarnings(
+    as.POSIXct(df_std$added_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  )
+  
+  tibble::tibble(
+    codigo_persona = codigo_persona,
+    archivo_origen = nombre_archivo,
+    variante_formato = variante,
+    origen_lista = "spotify",
+    fila_archivo = seq_len(nrow(df_std)),
+    spotify_id = extraer_id_spotify(df_std$track_uri),
+    track_uri = stringr::str_squish(df_std$track_uri),
+    titulo = stringr::str_squish(df_std$track_name),
+    artistas = stringr::str_squish(df_std$artist_names),
+    artista_principal = stringr::str_squish(stringr::str_split_fixed(df_std$artist_names, ",", 2)[, 1]),
+    album = stringr::str_squish(df_std$album_name),
+    fecha_lanzamiento_limpia = fechas_lanz$fecha_lanzamiento_limpia,
+    anio_lanzamiento = fechas_lanz$anio_lanzamiento,
+    duracion_ms_archivo = suppressWarnings(as.numeric(df_std$duration_ms)),
+    explicito_spotify = tolower(trimws(df_std$explicit)) == "true",
+    popularidad_spotify = suppressWarnings(as.numeric(df_std$popularity)),
+    isrc = toupper(trimws(df_std$isrc)),
+    fecha_agregado = fecha_add,
+    nota_archivo = NA_character_
+  )
+}
+
+archivos_canciones <- sort(list.files(ruta_canciones, full.names = TRUE))
+listas_crudas <- purrr::map_dfr(archivos_canciones, leer_archivo_canciones)
+
+# Regla de ordenamiento y recorte sin perder el conteo total original del archivo:
+# - Spotify: ordenar descendentemente por 'fecha_agregado' (si existe) y tomar hasta 50 más recientes
+# - Declarada: respetar orden declarado, marcando si excede 30 canciones
+listas_procesadas <- listas_crudas |>
+  dplyr::group_by(codigo_persona) |>
+  dplyr::mutate(total_archivo = dplyr::n()) |>
+  dplyr::arrange(
+    codigo_persona,
+    dplyr::desc(ifelse(origen_lista == "spotify" & !is.na(fecha_agregado), as.numeric(fecha_agregado), 0)),
+    fila_archivo,
+    .by_group = FALSE
+  ) |>
+  dplyr::group_by(codigo_persona) |>
+  dplyr::mutate(
+    posicion_ordenada = dplyr::row_number(),
+    retenida_recorte = dplyr::case_when(
+      origen_lista == "spotify" ~ posicion_ordenada <= 50L,
+      TRUE ~ TRUE
+    ),
+    en_tope_regla = dplyr::case_when(
+      origen_lista == "spotify" ~ posicion_ordenada <= 50L,
+      origen_lista == "declarada" ~ posicion_ordenada <= 30L
+    )
+  ) |>
+  dplyr::ungroup()
+
+# Base analítica principal (Spotify recortado a 50 recientes; declaradas completas con bandera en_tope_regla)
+canciones_participantes <- listas_procesadas |>
+  dplyr::filter(retenida_recorte) |>
+  dplyr::mutate(
+    # Clave única de canción para deduplicar consultas a APIs (conservando todas las filas por persona)
+    clave_api = dplyr::case_when(
+      !is.na(spotify_id) & nzchar(spotify_id) ~ paste0("sp_", spotify_id),
+      !is.na(isrc) & nzchar(isrc) ~ paste0("isrc_", isrc),
+      TRUE ~ paste0(
+        "txt_",
+        stringr::str_replace_all(normalizar_texto(titulo), " ", "_"),
+        "__",
+        stringr::str_replace_all(normalizar_texto(artista_principal), " ", "_")
+      )
+    )
+  )
+
+cat(
+  "Participantes cargados:", dplyr::n_distinct(canciones_participantes$codigo_persona),
+  "| Filas totales en archivos:", nrow(listas_crudas),
+  "| Filas retenidas tras recorte 50 Spotify:", nrow(canciones_participantes),
+  "| Claves únicas para API:", dplyr::n_distinct(canciones_participantes$clave_api), "\n"
+)
+```
+
+## Auditoría inicial de calidad e integridad de las listas
+
+Antes de consultar fuentes externas, auditamos cada participante para identificar: orden temporal en Spotify, duplicados internos (por ejemplo, dos URIs distintos de Spotify para una misma canción o ISRC repetido), fechas añadidas sospechosas y excedentes frente a los límites operativos (50 en Spotify, 30 en listas declaradas).
+
+```{r}
+#| label: auditoria-calidad-listas
+
+auditoria_participantes <- listas_procesadas |>
+  dplyr::group_by(codigo_persona, archivo_origen, variante_formato, origen_lista) |>
+  dplyr::summarise(
+    total_archivo = dplyr::first(total_archivo),
+    retenidas = sum(retenida_recorte),
+    en_tope_regla = sum(en_tope_regla),
+    orden_original_fecha = if (dplyr::first(origen_lista) != "spotify") {
+      "No aplica (declarada)"
+    } else if (all(is.na(fecha_agregado))) {
+      "Sin fecha"
+    } else if (all(diff(as.numeric(fecha_agregado[order(fila_archivo)])) >= 0, na.rm = TRUE)) {
+      "Ascendente (reordenada)"
+    } else if (all(diff(as.numeric(fecha_agregado[order(fila_archivo)])) <= 0, na.rm = TRUE)) {
+      "Descendente"
+    } else {
+      "Mixto"
+    },
+    amplitud_fechas_horas = if (dplyr::first(origen_lista) == "spotify" && !all(is.na(fecha_agregado))) {
+      round(as.numeric(difftime(max(fecha_agregado, na.rm = TRUE), min(fecha_agregado, na.rm = TRUE), units = "hours")), 2)
+    } else {
+      NA_real_
+    },
+    duplicados_isrc_retenidos = {
+      isrcs <- isrc[retenida_recorte & !is.na(isrc) & nzchar(isrc)]
+      length(isrcs) - length(unique(isrcs))
+    },
+    duracion_na = sum(is.na(duracion_ms_archivo) & retenida_recorte),
+    .groups = "drop"
+  ) |>
+  dplyr::mutate(
+    alerta_metodologica = dplyr::case_when(
+      origen_lista == "declarada" & total_archivo > 30 ~ paste0("Excede 30 canciones (", total_archivo, ")"),
+      origen_lista == "spotify" & amplitud_fechas_horas < 2 ~ "Lista creada/añadida en < 2 horas (verificar)",
+      duplicados_isrc_retenidos > 0 ~ paste0(duplicados_isrc_retenidos, " ISRC repetido(s) en top 50"),
+      TRUE ~ "Sin alertas críticas"
+    )
+  )
+
+knitr::kable(
+  auditoria_participantes,
+  caption = "Auditoría técnica y metodológica por participante (antes de encuesta socioeconómica)."
+)
+```
+
+```{r}
+#| label: catalogo-canciones-unicas
+
+# Catálogo único de canciones y artistas para optimizar consultas API (sin alterar canciones_participantes)
+catalogo_canciones_unicas <- canciones_participantes |>
+  dplyr::group_by(clave_api) |>
+  dplyr::summarise(
+    spotify_id = dplyr::first(na.omit(spotify_id)),
+    isrc       = dplyr::first(na.omit(isrc)),
+    titulo     = dplyr::first(titulo),
+    artista_principal = dplyr::first(artista_principal),
+    artistas   = dplyr::first(artistas),
+    duracion_ms_archivo = suppressWarnings(stats::median(duracion_ms_archivo, na.rm = TRUE)),
+    n_participantes = dplyr::n_distinct(codigo_persona),
+    tiene_origen_declarada = any(origen_lista == "declarada"),
+    .groups = "drop"
+  )
+
+catalogo_artistas_unicos <- catalogo_canciones_unicas |>
+  dplyr::mutate(artista_norm = normalizar_texto(artista_principal)) |>
+  dplyr::filter(nzchar(artista_norm)) |>
+  dplyr::group_by(artista_norm) |>
+  dplyr::summarise(
+    artista_consulta = dplyr::first(artista_principal),
+    n_canciones = dplyr::n(),
+    .groups = "drop"
+  )
+
+cat(
+  "Canciones únicas:", nrow(catalogo_canciones_unicas),
+  "| Con Spotify ID:", sum(!is.na(catalogo_canciones_unicas$spotify_id)),
+  "| Con ISRC:", sum(!is.na(catalogo_canciones_unicas$isrc)),
+  "| Solo texto (declaradas):", sum(is.na(catalogo_canciones_unicas$spotify_id) & is.na(catalogo_canciones_unicas$isrc)),
+  "| Artistas principales únicos:", nrow(catalogo_artistas_unicos), "\n"
+)
+```
+
+---
+
+# Adquisición incremental de APIs externas (`httr2` + `jsonlite`) {#sec-adquisicion-apis}
+
+Siguiendo las restricciones vigentes de las APIs musicales (verificadas en vivo el 7 de diciembre de 2026):
+- **ReccoBeats (`https://api.reccobeats.com/v1/`)**: aporta las 11 métricas de audio (`acousticness`, `danceability`, `energy`, `instrumentalness`, `key`, `liveness`, `loudness`, `mode`, `speechiness`, `tempo`, `valence`) y `popularity`/`durationMs`. Acepta lotes de IDs de Spotify **y también ISRCs**, lo que permite enriquecer incluso canciones declaradas una vez recuperado su ISRC en Deezer.
+- **Deezer (`https://api.deezer.com/`)**: sin clave API; `/track/isrc:{ISRC}` y `/search` + `/track/{id}` aportan `rank`, `bpm` (tratando `0` como `NA`), `explicit_lyrics`, `release_date`, `duration` e `isrc`, y `/album/{album_id}` aporta géneros estructurados del álbum (`genres$data`), muy útiles en música latina/colombiana.
+- **MusicBrainz (`https://musicbrainz.org/ws/2/`)**: sin clave API, exige encabezado `User-Agent` identificable, pausas mínimas de 1,3 s y reintentos ante códigos `429`/`503`. Se consulta por **artista principal único** (`/ws/2/artist/?query=...`) para obtener `country`/`area` y etiquetas comunitarias complementarias.
+
+Todas las respuestas JSON se guardan **intactas y sin editar** en `data/raw/{reccobeats,deezer,musicbrainz}/`. El archivo auxiliar `data/raw/registro_consultas.csv` registra qué claves ya fueron consultadas para garantizar reanudación incremental sin repetir peticiones.
+
+```{r}
+#| label: funciones-auxiliares-api
+
+# Convertir una clave en nombre de archivo seguro para Windows y Linux
+slug_seguro <- function(x) {
+  stringr::str_replace_all(as.character(x), "[^A-Za-z0-9_-]", "_") |>
+    substr(1, 100)
+}
+
+# Cargar o inicializar el registro incremental de consultas realizadas
+leer_registro_consultas <- function(path_reg) {
+  if (file.exists(path_reg)) {
+    readr::read_csv(path_reg, col_types = readr::cols(.default = readr::col_character()), show_col_types = FALSE)
+  } else {
+    tibble::tibble(
+      fuente = character(),
+      tipo_consulta = character(),
+      clave_consulta = character(),
+      archivo_json = character(),
+      estado_http = character(),
+      encontrado = character(),
+      fecha_utc = character()
+    )
+  }
+}
+
+agregar_registro <- function(df_reg, fuente, tipo, clave, archivo_rel, status, encontrado) {
+  nueva <- tibble::tibble(
+    fuente = as.character(fuente),
+    tipo_consulta = as.character(tipo),
+    clave_consulta = as.character(clave),
+    archivo_json = as.character(archivo_rel),
+    estado_http = as.character(status),
+    encontrado = as.character(encontrado),
+    fecha_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  )
+  dplyr::bind_rows(df_reg, nueva)
+}
+
+# Petición HTTP controlada con httr2 (pausa explícita y reintentos transitorios)
+ejecutar_get_raw <- function(url, query = NULL, headers = list(), pausa_s = 0.35, max_tries = 4) {
+  Sys.sleep(pausa_s)
+  req <- httr2::request(url)
+  if (!is.null(query)) {
+    req <- do.call(httr2::req_url_query, c(list(.req = req), query))
+  }
+  if (length(headers) > 0) {
+    req <- do.call(httr2::req_headers, c(list(.req = req), headers))
+  }
+  req <- req |>
+    httr2::req_timeout(30) |>
+    httr2::req_retry(
+      max_tries = max_tries,
+      is_transient = function(resp) httr2::resp_status(resp) %in% c(429L, 500L, 502L, 503L, 504L),
+      backoff = function(i) min(16, 2^i)
+    ) |>
+    httr2::req_error(is_error = function(resp) FALSE)
+  
+  resp <- httr2::req_perform(req)
+  list(
+    status = httr2::resp_status(resp),
+    body   = httr2::resp_body_string(resp)
+  )
+}
+
+# Petición segura a Deezer: detecta cuota temporal (HTTP 200 con error$code == 4) antes de guardar JSON
+ejecutar_deezer_raw <- function(url, query = NULL, pausa_s = 0.25) {
+  for (intento in 1:2) {
+    res <- tryCatch(ejecutar_get_raw(url, query = query, pausa_s = pausa_s), error = function(e) NULL)
+    if (is.null(res) || res$status != 200L || !jsonlite::validate(res$body)) next
+    pj <- tryCatch(jsonlite::fromJSON(res$body, simplifyVector = FALSE), error = function(e) NULL)
+    if (!is.null(pj$error) && identical(as.integer(pj$error$code), 4L)) {
+      Sys.sleep(5)
+      next
+    }
+    return(res)
+  }
+  NULL
+}
+```
+
+```{r}
+#| label: adquisicion-apis-incremental
+
+if (isTRUE(params$adquirir_datos)) {
+  reg <- leer_registro_consultas(ruta_registro)
+  
+  # ---------------------------------------------------------------------------
+  # FASE A: RECCOBEATS PASE 1 (canciones con Spotify ID o ISRC ya disponible)
+  # ---------------------------------------------------------------------------
+  ids_rb_pase1 <- unique(stats::na.omit(c(
+    catalogo_canciones_unicas$spotify_id,
+    catalogo_canciones_unicas$isrc[is.na(catalogo_canciones_unicas$spotify_id)]
+  )))
+  
+  ya_af <- reg |> dplyr::filter(fuente == "reccobeats", tipo_consulta == "audio_features") |> dplyr::pull(clave_consulta)
+  ya_tr <- reg |> dplyr::filter(fuente == "reccobeats", tipo_consulta == "track") |> dplyr::pull(clave_consulta)
+  
+  pend_af1 <- setdiff(ids_rb_pase1, ya_af)
+  if (length(pend_af1) > 0) {
+    lotes_af <- split(pend_af1, ceiling(seq_along(pend_af1) / 30))
+    ts_tag <- format(Sys.time(), "%Y%m%d_%H%M%S")
+    cat("Consultando ReccoBeats /audio-features (pase 1) en", length(lotes_af), "lote(s)...\n")
+    for (idx in seq_along(lotes_af)) {
+      ids_lote <- lotes_af[[idx]]
+      res_rb <- tryCatch(
+        ejecutar_get_raw(
+          "https://api.reccobeats.com/v1/audio-features",
+          query = list(ids = paste(ids_lote, collapse = ",")),
+          headers = list(Accept = "application/json"),
+          pausa_s = 0.45
+        ),
+        error = function(e) NULL
+      )
+      if (!is.null(res_rb) && res_rb$status == 200L && jsonlite::validate(res_rb$body)) {
+        nombre_json <- paste0("af_lote_", ts_tag, "_", sprintf("%03d", idx), ".json")
+        writeLines(enc2utf8(res_rb$body), file.path(ruta_rb, nombre_json), useBytes = TRUE)
+        prb <- jsonlite::fromJSON(res_rb$body, simplifyVector = FALSE)
+        hallados <- unique(c(
+          vapply(prb$content, function(x) extraer_id_spotify(ifelse(is.null(x$href), "", x$href)), character(1)),
+          vapply(prb$content, function(x) toupper(ifelse(is.null(x$isrc), "", x$isrc)), character(1))
+        ))
+        reg <- dplyr::bind_rows(
+          reg,
+          tibble::tibble(
+            fuente = "reccobeats",
+            tipo_consulta = "audio_features",
+            clave_consulta = ids_lote,
+            archivo_json = file.path("reccobeats", nombre_json),
+            estado_http = as.character(res_rb$status),
+            encontrado = as.character(ids_lote %in% hallados),
+            fecha_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+          )
+        )
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  pend_tr1 <- setdiff(ids_rb_pase1, ya_tr)
+  if (length(pend_tr1) > 0) {
+    lotes_tr <- split(pend_tr1, ceiling(seq_along(pend_tr1) / 30))
+    ts_tag <- format(Sys.time(), "%Y%m%d_%H%M%S")
+    cat("Consultando ReccoBeats /track (pase 1) en", length(lotes_tr), "lote(s)...\n")
+    for (idx in seq_along(lotes_tr)) {
+      ids_lote <- lotes_tr[[idx]]
+      res_tr <- tryCatch(
+        ejecutar_get_raw(
+          "https://api.reccobeats.com/v1/track",
+          query = list(ids = paste(ids_lote, collapse = ",")),
+          headers = list(Accept = "application/json"),
+          pausa_s = 0.45
+        ),
+        error = function(e) NULL
+      )
+      if (!is.null(res_tr) && res_tr$status == 200L && jsonlite::validate(res_tr$body)) {
+        nombre_json <- paste0("track_lote_", ts_tag, "_", sprintf("%03d", idx), ".json")
+        writeLines(enc2utf8(res_tr$body), file.path(ruta_rb, nombre_json), useBytes = TRUE)
+        ptr <- jsonlite::fromJSON(res_tr$body, simplifyVector = FALSE)
+        hallados <- unique(c(
+          vapply(ptr$content, function(x) extraer_id_spotify(ifelse(is.null(x$href), "", x$href)), character(1)),
+          vapply(ptr$content, function(x) toupper(ifelse(is.null(x$isrc), "", x$isrc)), character(1))
+        ))
+        reg <- dplyr::bind_rows(
+          reg,
+          tibble::tibble(
+            fuente = "reccobeats",
+            tipo_consulta = "track",
+            clave_consulta = ids_lote,
+            archivo_json = file.path("reccobeats", nombre_json),
+            estado_http = as.character(res_tr$status),
+            encontrado = as.character(ids_lote %in% hallados),
+            fecha_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+          )
+        )
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  # Extraemos también ISRCs descubiertos por ReccoBeats (útil cuando una declarada trajo URL de Spotify)
+  isrcs_de_rb <- purrr::map(
+    list.files(ruta_rb, pattern = "^(af_|track_).*\\.json$", full.names = TRUE),
+    function(f) {
+      pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+      if (is.null(pj) || is.null(pj$content)) return(character(0))
+      vapply(pj$content, function(x) ifelse(is.null(x$isrc), NA_character_, toupper(trimws(x$isrc))), character(1))
+    }
+  ) |>
+    unlist() |>
+    stats::na.omit() |>
+    unique()
+  
+  # ---------------------------------------------------------------------------
+  # FASE B: DEEZER POR ISRC (Spotify + ISRCs recuperados vía ReccoBeats)
+  # ---------------------------------------------------------------------------
+  isrcs_objetivo <- unique(c(stats::na.omit(catalogo_canciones_unicas$isrc), isrcs_de_rb))
+  isrcs_pendientes <- isrcs_objetivo[!file.exists(file.path(ruta_dz, paste0("isrc_", slug_seguro(isrcs_objetivo), ".json")))]
+  
+  if (length(isrcs_pendientes) > 0) {
+    cat("Consultando Deezer por ISRC pendientes:", length(isrcs_pendientes), "\n")
+    for (isrc_i in isrcs_pendientes) {
+      archivo_i <- file.path(ruta_dz, paste0("isrc_", slug_seguro(isrc_i), ".json"))
+      res <- ejecutar_deezer_raw(paste0("https://api.deezer.com/track/isrc:", isrc_i), pausa_s = 0.22)
+      if (!is.null(res)) {
+        writeLines(enc2utf8(res$body), archivo_i, useBytes = TRUE)
+        pz <- jsonlite::fromJSON(res$body, simplifyVector = FALSE)
+        reg <- agregar_registro(reg, "deezer", "track_isrc", isrc_i,
+                                file.path("deezer", basename(archivo_i)),
+                                res$status, ifelse(is.null(pz$error), "TRUE", "FALSE"))
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  # ---------------------------------------------------------------------------
+  # FASE C: DEEZER BÚSQUEDA PARA CANCIONES DECLARADAS SIN ISRC NI MATCH PREVIO
+  # ---------------------------------------------------------------------------
+  declaradas_pend <- catalogo_canciones_unicas |>
+    dplyr::filter(is.na(spotify_id) & is.na(isrc)) |>
+    dplyr::mutate(archivo_busq = file.path(ruta_dz, paste0("search_", slug_seguro(clave_api), ".json"))) |>
+    dplyr::filter(!file.exists(archivo_busq)) |>
+    dplyr::slice_head(n = params$max_canciones_deezer_busqueda)
+  
+  if (nrow(declaradas_pend) > 0) {
+    cat("Buscando canciones declaradas en Deezer:", nrow(declaradas_pend), "\n")
+    for (k in seq_len(nrow(declaradas_pend))) {
+      fila <- declaradas_pend[k, ]
+      q_texto <- paste(fila$titulo, fila$artista_principal)
+      res_s <- ejecutar_deezer_raw("https://api.deezer.com/search", query = list(q = q_texto, limit = 3), pausa_s = 0.25)
+      if (!is.null(res_s)) {
+        writeLines(enc2utf8(res_s$body), fila$archivo_busq, useBytes = TRUE)
+        ps <- jsonlite::fromJSON(res_s$body, simplifyVector = FALSE)
+        ok_hit <- !is.null(ps$data) && length(ps$data) > 0
+        reg <- agregar_registro(reg, "deezer", "search", fila$clave_api,
+                                file.path("deezer", basename(fila$archivo_busq)),
+                                res_s$status, ifelse(ok_hit, "TRUE", "FALSE"))
+        if (ok_hit) {
+          dz_id <- as.character(ps$data[[1]]$id)
+          archivo_t <- file.path(ruta_dz, paste0("track_", slug_seguro(dz_id), ".json"))
+          if (!file.exists(archivo_t)) {
+            res_t <- ejecutar_deezer_raw(paste0("https://api.deezer.com/track/", dz_id), pausa_s = 0.22)
+            if (!is.null(res_t)) {
+              writeLines(enc2utf8(res_t$body), archivo_t, useBytes = TRUE)
+              reg <- agregar_registro(reg, "deezer", "track_id", dz_id,
+                                      file.path("deezer", basename(archivo_t)),
+                                      res_t$status, "TRUE")
+            }
+          }
+        }
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  # ---------------------------------------------------------------------------
+  # FASE D: DEEZER ÁLBUMES ÚNICOS + RECCOBEATS PASE 2 (ISRCs de declaradas)
+  # ---------------------------------------------------------------------------
+  archivos_track_dz <- list.files(ruta_dz, pattern = "^(isrc_|track_).*\\.json$", full.names = TRUE)
+  album_ids_dz <- purrr::map_chr(archivos_track_dz, function(f) {
+    pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+    if (!is.null(pj) && is.null(pj$error) && !is.null(pj$album$id)) as.character(pj$album$id) else NA_character_
+  }) |>
+    stats::na.omit() |>
+    unique()
+  
+  albums_pend <- album_ids_dz[!file.exists(file.path(ruta_dz, paste0("album_", slug_seguro(album_ids_dz), ".json")))]
+  if (length(albums_pend) > 0) {
+    cat("Consultando álbumes únicos en Deezer para géneros:", length(albums_pend), "\n")
+    for (alb_id in albums_pend) {
+      archivo_a <- file.path(ruta_dz, paste0("album_", slug_seguro(alb_id), ".json"))
+      res_a <- ejecutar_deezer_raw(paste0("https://api.deezer.com/album/", alb_id), pausa_s = 0.22)
+      if (!is.null(res_a)) {
+        writeLines(enc2utf8(res_a$body), archivo_a, useBytes = TRUE)
+        pa <- jsonlite::fromJSON(res_a$body, simplifyVector = FALSE)
+        reg <- agregar_registro(reg, "deezer", "album_id", alb_id,
+                                file.path("deezer", basename(archivo_a)),
+                                res_a$status, ifelse(is.null(pa$error), "TRUE", "FALSE"))
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  # Recolectamos ISRCs descubiertos en Deezer /track/{id} para enriquecer declaradas en ReccoBeats
+  isrc_de_busq <- purrr::map_chr(
+    list.files(ruta_dz, pattern = "^track_.*\\.json$", full.names = TRUE),
+    function(f) {
+      pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+      if (!is.null(pj) && is.null(pj$error) && !is.null(pj$isrc)) toupper(trimws(pj$isrc)) else NA_character_
+    }
+  ) |>
+    stats::na.omit() |>
+    unique()
+  
+  ya_af2 <- reg |> dplyr::filter(fuente == "reccobeats", tipo_consulta == "audio_features") |> dplyr::pull(clave_consulta)
+  ya_tr2 <- reg |> dplyr::filter(fuente == "reccobeats", tipo_consulta == "track") |> dplyr::pull(clave_consulta)
+  pend_af2 <- setdiff(isrc_de_busq, ya_af2)
+  pend_tr2 <- setdiff(isrc_de_busq, ya_tr2)
+  
+  if (length(pend_af2) > 0) {
+    lotes_af2 <- split(pend_af2, ceiling(seq_along(pend_af2) / 30))
+    ts_tag2 <- format(Sys.time(), "%Y%m%d_%H%M%S")
+    cat("Consultando ReccoBeats /audio-features (pase 2 por ISRC de declaradas) en", length(lotes_af2), "lote(s)...\n")
+    for (idx in seq_along(lotes_af2)) {
+      ids_lote <- lotes_af2[[idx]]
+      res_rb <- tryCatch(
+        ejecutar_get_raw(
+          "https://api.reccobeats.com/v1/audio-features",
+          query = list(ids = paste(ids_lote, collapse = ",")),
+          headers = list(Accept = "application/json"),
+          pausa_s = 0.45
+        ),
+        error = function(e) NULL
+      )
+      if (!is.null(res_rb) && res_rb$status == 200L && jsonlite::validate(res_rb$body)) {
+        nombre_json <- paste0("af_lote_", ts_tag2, "_p2_", sprintf("%03d", idx), ".json")
+        writeLines(enc2utf8(res_rb$body), file.path(ruta_rb, nombre_json), useBytes = TRUE)
+        prb <- jsonlite::fromJSON(res_rb$body, simplifyVector = FALSE)
+        hallados <- unique(c(
+          vapply(prb$content, function(x) extraer_id_spotify(ifelse(is.null(x$href), "", x$href)), character(1)),
+          vapply(prb$content, function(x) toupper(ifelse(is.null(x$isrc), "", x$isrc)), character(1))
+        ))
+        reg <- dplyr::bind_rows(
+          reg,
+          tibble::tibble(
+            fuente = "reccobeats",
+            tipo_consulta = "audio_features",
+            clave_consulta = ids_lote,
+            archivo_json = file.path("reccobeats", nombre_json),
+            estado_http = as.character(res_rb$status),
+            encontrado = as.character(ids_lote %in% hallados),
+            fecha_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+          )
+        )
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  if (length(pend_tr2) > 0) {
+    lotes_tr2 <- split(pend_tr2, ceiling(seq_along(pend_tr2) / 30))
+    ts_tag2 <- format(Sys.time(), "%Y%m%d_%H%M%S")
+    for (idx in seq_along(lotes_tr2)) {
+      ids_lote <- lotes_tr2[[idx]]
+      res_tr <- tryCatch(
+        ejecutar_get_raw(
+          "https://api.reccobeats.com/v1/track",
+          query = list(ids = paste(ids_lote, collapse = ",")),
+          headers = list(Accept = "application/json"),
+          pausa_s = 0.45
+        ),
+        error = function(e) NULL
+      )
+      if (!is.null(res_tr) && res_tr$status == 200L && jsonlite::validate(res_tr$body)) {
+        nombre_json <- paste0("track_lote_", ts_tag2, "_p2_", sprintf("%03d", idx), ".json")
+        writeLines(enc2utf8(res_tr$body), file.path(ruta_rb, nombre_json), useBytes = TRUE)
+        ptr <- jsonlite::fromJSON(res_tr$body, simplifyVector = FALSE)
+        hallados <- unique(c(
+          vapply(ptr$content, function(x) extraer_id_spotify(ifelse(is.null(x$href), "", x$href)), character(1)),
+          vapply(ptr$content, function(x) toupper(ifelse(is.null(x$isrc), "", x$isrc)), character(1))
+        ))
+        reg <- dplyr::bind_rows(
+          reg,
+          tibble::tibble(
+            fuente = "reccobeats",
+            tipo_consulta = "track",
+            clave_consulta = ids_lote,
+            archivo_json = file.path("reccobeats", nombre_json),
+            estado_http = as.character(res_tr$status),
+            encontrado = as.character(ids_lote %in% hallados),
+            fecha_utc = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+          )
+        )
+      }
+    }
+    readr::write_csv(reg, ruta_registro)
+  }
+  
+  # ---------------------------------------------------------------------------
+  # FASE E: MUSICBRAINZ POR ARTISTA ÚNICO (géneros comunitarios y país/área)
+  # ---------------------------------------------------------------------------
+  if (isTRUE(params$usar_musicbrainz)) {
+    mb_hdr <- list(
+      `User-Agent` = "TrabajoSpotifyUNAL/1.0 (https://github.com/desarrollosebas/Trabajo_Spotify_G_S_T_O_M)",
+      Accept = "application/json"
+    )
+    artistas_pend <- catalogo_artistas_unicos |>
+      dplyr::arrange(dplyr::desc(n_canciones)) |>
+      dplyr::mutate(archivo_mb = file.path(ruta_mb, paste0("artist_", slug_seguro(artista_norm), ".json"))) |>
+      dplyr::filter(!file.exists(archivo_mb)) |>
+      dplyr::slice_head(n = params$max_artistas_mb)
+    
+    if (nrow(artistas_pend) > 0) {
+      cat("Consultando MusicBrainz para artistas únicos:", nrow(artistas_pend), "\n")
+      for (k in seq_len(nrow(artistas_pend))) {
+        art <- artistas_pend[k, ]
+        res_mb <- tryCatch(
+          ejecutar_get_raw(
+            "https://musicbrainz.org/ws/2/artist/",
+            query = list(query = paste0('artist:"', art$artista_consulta, '"'), fmt = "json", limit = 3),
+            headers = mb_hdr,
+            pausa_s = 1.35,
+            max_tries = 4
+          ),
+          error = function(e) NULL
+        )
+        if (!is.null(res_mb) && res_mb$status == 200L && jsonlite::validate(res_mb$body)) {
+          writeLines(enc2utf8(res_mb$body), art$archivo_mb, useBytes = TRUE)
+          pmb <- jsonlite::fromJSON(res_mb$body, simplifyVector = FALSE)
+          reg <- agregar_registro(reg, "musicbrainz", "artist_search", art$artista_norm,
+                                  file.path("musicbrainz", basename(art$archivo_mb)),
+                                  res_mb$status, ifelse(length(pmb$artists) > 0, "TRUE", "FALSE"))
+        }
+      }
+      readr::write_csv(reg, ruta_registro)
+    }
+  }
+  cat("Adquisición incremental completada.\n")
+} else {
+  cat("Modo offline activo (adquirir_datos = false): no se enviaron peticiones HTTP; se leerán los JSON crudos de data/raw/.\n")
+}
+```
+
+---
+
+# Reconstrucción offline desde archivos JSON crudos {#sec-parseo-offline}
+
+Independientemente de si se ejecutó la fase de adquisición en esta sesión o no, el siguiente bloque reconstruye todas las métricas de audio, catálogo y géneros leyendo únicamente los JSON crudos almacenados en `data/raw/`.
+
+```{r}
+#| label: parsear-json-crudos-offline
+
+val_o_na <- function(x, tipo = "chr") {
+  if (is.null(x) || length(x) == 0) {
+    return(switch(tipo, chr = NA_character_, num = NA_real_, lgl = NA))
+  }
+  switch(tipo, chr = as.character(x), num = suppressWarnings(as.numeric(x)), lgl = as.logical(x))
+}
+
+distinto_si_hay <- function(df, ...) {
+  if (nrow(df) > 0) dplyr::distinct(df, ..., .keep_all = TRUE) else df
+}
+
+# 1) Parseo de ReccoBeats audio-features desde af_lote_*.json
+archivos_rb_af <- sort(list.files(ruta_rb, pattern = "^af_.*\\.json$", full.names = TRUE))
+rb_af_df <- purrr::map_dfr(archivos_rb_af, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || is.null(pj$content) || length(pj$content) == 0) return(tibble::tibble())
+  purrr::map_dfr(pj$content, function(it) {
+    tibble::tibble(
+      spotify_id_rb    = extraer_id_spotify(val_o_na(it$href)),
+      isrc_rb          = toupper(val_o_na(it$isrc)),
+      rb_id            = val_o_na(it$id),
+      acousticness     = val_o_na(it$acousticness, "num"),
+      danceability     = val_o_na(it$danceability, "num"),
+      energy           = val_o_na(it$energy, "num"),
+      instrumentalness = val_o_na(it$instrumentalness, "num"),
+      key              = val_o_na(it$key, "num"),
+      liveness         = val_o_na(it$liveness, "num"),
+      loudness         = val_o_na(it$loudness, "num"),
+      mode             = val_o_na(it$mode, "num"),
+      speechiness      = val_o_na(it$speechiness, "num"),
+      tempo            = val_o_na(it$tempo, "num"),
+      valence          = val_o_na(it$valence, "num")
+    )
+  })
+}) |>
+  distinto_si_hay(spotify_id_rb, isrc_rb)
+
+# 2) Parseo de ReccoBeats track metadata desde track_lote_*.json
+archivos_rb_tr <- sort(list.files(ruta_rb, pattern = "^track_.*\\.json$", full.names = TRUE))
+rb_tr_df <- purrr::map_dfr(archivos_rb_tr, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || is.null(pj$content) || length(pj$content) == 0) return(tibble::tibble())
+  purrr::map_dfr(pj$content, function(it) {
+    tibble::tibble(
+      spotify_id_rb = extraer_id_spotify(val_o_na(it$href)),
+      isrc_rb       = toupper(val_o_na(it$isrc)),
+      rb_duration_ms = val_o_na(it$durationMs, "num"),
+      rb_popularity  = val_o_na(it$popularity, "num")
+    )
+  })
+}) |>
+  distinto_si_hay(spotify_id_rb, isrc_rb)
+
+# 3) Parseo de álbumes Deezer (géneros oficiales)
+archivos_dz_alb <- sort(list.files(ruta_dz, pattern = "^album_.*\\.json$", full.names = TRUE))
+dz_albums_df <- purrr::map_dfr(archivos_dz_alb, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || !is.null(pj$error)) return(tibble::tibble())
+  generos <- if (!is.null(pj$genres$data) && length(pj$genres$data) > 0) {
+    vapply(pj$genres$data, function(g) val_o_na(g$name), character(1))
+  } else {
+    character(0)
+  }
+  tibble::tibble(
+    dz_album_id = as.character(pj$id),
+    dz_genero_principal = ifelse(length(generos) > 0, generos[1], NA_character_),
+    dz_generos_todos = ifelse(length(generos) > 0, paste(generos, collapse = " | "), NA_character_)
+  )
+}) |>
+  distinto_si_hay(dz_album_id)
+
+# 4) Parseo de pistas Deezer por ISRC
+archivos_dz_isrc <- sort(list.files(ruta_dz, pattern = "^isrc_.*\\.json$", full.names = TRUE))
+dz_isrc_df <- purrr::map_dfr(archivos_dz_isrc, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || !is.null(pj$error)) return(tibble::tibble())
+  bpm_val <- val_o_na(pj$bpm, "num")
+  tibble::tibble(
+    isrc_dz        = toupper(val_o_na(pj$isrc)),
+    dz_track_id    = val_o_na(pj$id),
+    dz_album_id    = val_o_na(pj$album$id),
+    dz_rank        = val_o_na(pj$rank, "num"),
+    dz_bpm         = ifelse(!is.na(bpm_val) & bpm_val > 0, bpm_val, NA_real_),
+    dz_duration_s  = val_o_na(pj$duration, "num"),
+    dz_explicit    = val_o_na(pj$explicit_lyrics, "lgl"),
+    dz_release_date = val_o_na(pj$release_date)
+  )
+}) |>
+  distinto_si_hay(isrc_dz)
+
+# 5) Parseo de búsquedas Deezer (solo declaradas sin ISRC) + detalle /track/{id}
+archivos_dz_tr <- sort(list.files(ruta_dz, pattern = "^track_.*\\.json$", full.names = TRUE))
+dz_tracks_id_df <- purrr::map_dfr(archivos_dz_tr, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || !is.null(pj$error)) return(tibble::tibble())
+  bpm_val <- val_o_na(pj$bpm, "num")
+  tibble::tibble(
+    dz_track_id     = val_o_na(pj$id),
+    dz_isrc_hallado = toupper(val_o_na(pj$isrc)),
+    dz_album_id     = val_o_na(pj$album$id),
+    dz_rank         = val_o_na(pj$rank, "num"),
+    dz_bpm          = ifelse(!is.na(bpm_val) & bpm_val > 0, bpm_val, NA_real_),
+    dz_duration_s   = val_o_na(pj$duration, "num"),
+    dz_explicit     = val_o_na(pj$explicit_lyrics, "lgl"),
+    dz_release_date = val_o_na(pj$release_date)
+  )
+}) |>
+  distinto_si_hay(dz_track_id)
+
+# Similitud limpia para auditar emparejamientos en canciones declaradas (sin alterar datos crudos)
+limpiar_parentesis <- function(x) {
+  stringr::str_remove_all(as.character(x), "\\([^\\)]*\\)|\\[[^\\]]*\\]")
+}
+
+similitud_tokens <- function(a, b) {
+  ta <- unique(unlist(strsplit(normalizar_texto(a), " ")))
+  tb <- unique(unlist(strsplit(normalizar_texto(b), " ")))
+  ta <- ta[nzchar(ta)]
+  tb <- tb[nzchar(tb)]
+  if (length(ta) == 0 || length(tb) == 0) return(0)
+  length(intersect(ta, tb)) / length(union(ta, tb))
+}
+
+claves_sin_id <- catalogo_canciones_unicas |> dplyr::filter(is.na(spotify_id) & is.na(isrc))
+dz_busq_df <- purrr::map_dfr(seq_len(nrow(claves_sin_id)), function(i) {
+  row_c <- claves_sin_id[i, ]
+  f <- file.path(ruta_dz, paste0("search_", slug_seguro(row_c$clave_api), ".json"))
+  if (!file.exists(f)) return(tibble::tibble())
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || is.null(pj$data) || length(pj$data) == 0) return(tibble::tibble())
+  h1 <- pj$data[[1]]
+  tit_cand <- val_o_na(h1$title)
+  art_cand <- val_o_na(h1$artist$name)
+  sim_tit <- similitud_tokens(limpiar_parentesis(row_c$titulo), limpiar_parentesis(tit_cand))
+  sim_art <- max(
+    similitud_tokens(row_c$artista_principal, art_cand),
+    ifelse(
+      gsub(" ", "", normalizar_texto(row_c$artista_principal)) == gsub(" ", "", normalizar_texto(art_cand)),
+      1, 0
+    )
+  )
+  tibble::tibble(
+    clave_api = row_c$clave_api,
+    dz_track_id = val_o_na(h1$id),
+    dz_titulo_match = tit_cand,
+    dz_artista_match = art_cand,
+    sim_titulo = round(sim_tit, 2),
+    sim_artista = round(sim_art, 2),
+    match_dz_valido = (sim_tit >= 0.6 & sim_art >= 0.5)
+  )
+})
+
+# 6) Parseo de MusicBrainz por artista principal
+archivos_mb <- sort(list.files(ruta_mb, pattern = "^artist_.*\\.json$", full.names = TRUE))
+mb_artistas_df <- purrr::map_dfr(archivos_mb, function(f) {
+  pj <- tryCatch(jsonlite::fromJSON(f, simplifyVector = FALSE), error = function(e) NULL)
+  if (is.null(pj) || is.null(pj$artists) || length(pj$artists) == 0) return(tibble::tibble())
+  a1 <- pj$artists[[1]]
+  sc <- val_o_na(a1$score, "num")
+  if (is.na(sc) || sc < 85) return(tibble::tibble())
+  slug_archivo <- stringr::str_remove(stringr::str_remove(basename(f), "^artist_"), "\\.json$")
+  tags_v <- if (!is.null(a1$tags) && length(a1$tags) > 0) {
+    vapply(a1$tags, function(t) val_o_na(t$name), character(1))
+  } else {
+    character(0)
+  }
+  tibble::tibble(
+    artista_slug = slug_archivo,
+    mb_artist_name = val_o_na(a1$name),
+    mb_score = val_o_na(a1$score, "num"),
+    mb_country = val_o_na(a1$country),
+    mb_area = val_o_na(a1$area$name),
+    mb_tags = ifelse(length(tags_v) > 0, paste(head(tags_v, 5), collapse = " | "), NA_character_)
+  )
+}) |>
+  distinto_si_hay(artista_slug)
+
+# Integración en una base única por fila (canción dentro de cada participante)
+enriquecer_desde_crudos <- function(df) {
+  df <- df |>
+    dplyr::mutate(artista_slug = slug_seguro(normalizar_texto(artista_principal)))
+  
+  # 1) Unimos ReccoBeats por spotify_id primero (también recupera isrc_rb para casos como P07 fila 8)
+  rb_por_sp <- if (nrow(rb_af_df) > 0) rb_af_df |> dplyr::filter(!is.na(spotify_id_rb)) |> dplyr::distinct(spotify_id_rb, .keep_all = TRUE) else tibble::tibble()
+  rb_por_isrc <- if (nrow(rb_af_df) > 0) rb_af_df |> dplyr::filter(!is.na(isrc_rb)) |> dplyr::distinct(isrc_rb, .keep_all = TRUE) else tibble::tibble()
+  
+  if (nrow(rb_por_sp) > 0) {
+    df <- df |> dplyr::left_join(rb_por_sp |> dplyr::rename(isrc_rb_sp = isrc_rb), by = c("spotify_id" = "spotify_id_rb"), na_matches = "never")
+  } else {
+    for (col_rb in c("acousticness", "danceability", "energy", "instrumentalness", "key", "liveness", "loudness", "mode", "speechiness", "tempo", "valence")) {
+      df[[col_rb]] <- NA_real_
+    }
+    df$rb_id <- NA_character_
+    df$isrc_rb_sp <- NA_character_
+  }
+  
+  if (nrow(rb_tr_df) > 0) {
+    rb_tr_sp <- rb_tr_df |> dplyr::filter(!is.na(spotify_id_rb)) |> dplyr::distinct(spotify_id_rb, .keep_all = TRUE)
+    df <- df |> dplyr::left_join(rb_tr_sp |> dplyr::select(spotify_id_rb, isrc_rb_tr = isrc_rb, rb_duration_ms, rb_popularity), by = c("spotify_id" = "spotify_id_rb"), na_matches = "never")
+  } else {
+    df <- df |> dplyr::mutate(isrc_rb_tr = NA_character_, rb_duration_ms = NA_real_, rb_popularity = NA_real_)
+  }
+  
+  df <- df |>
+    dplyr::mutate(isrc_para_dz = dplyr::coalesce(isrc, isrc_rb_sp, isrc_rb_tr))
+  
+  # 2) Unimos búsqueda Deezer (declaradas) y detalles Deezer (/track/{id} y /track/isrc:{isrc})
+  if (nrow(dz_busq_df) > 0) {
+    df <- df |> dplyr::left_join(dz_busq_df, by = "clave_api", na_matches = "never")
+  } else {
+    df <- df |> dplyr::mutate(
+      dz_track_id = NA_character_, dz_titulo_match = NA_character_,
+      dz_artista_match = NA_character_, sim_titulo = NA_real_,
+      sim_artista = NA_real_, match_dz_valido = NA
+    )
+  }
+  
+  if (nrow(dz_tracks_id_df) > 0) {
+    df <- df |> dplyr::left_join(
+      dz_tracks_id_df |> dplyr::rename_with(~ paste0(.x, "_busq"), -dz_track_id),
+      by = "dz_track_id",
+      na_matches = "never"
+    )
+  } else {
+    df <- df |> dplyr::mutate(
+      dz_isrc_hallado_busq = NA_character_, dz_album_id_busq = NA_character_,
+      dz_rank_busq = NA_real_, dz_bpm_busq = NA_real_, dz_duration_s_busq = NA_real_,
+      dz_explicit_busq = NA, dz_release_date_busq = NA_character_
+    )
+  }
+  
+  if (nrow(dz_isrc_df) > 0) {
+    df <- df |> dplyr::left_join(
+      dz_isrc_df |> dplyr::rename(isrc_dz_key = isrc_dz, dz_track_id_isrc = dz_track_id, dz_album_id_isrc = dz_album_id,
+                                   dz_rank_isrc = dz_rank, dz_bpm_isrc = dz_bpm, dz_duration_s_isrc = dz_duration_s,
+                                   dz_explicit_isrc = dz_explicit, dz_release_date_isrc = dz_release_date),
+      by = c("isrc_para_dz" = "isrc_dz_key"),
+      na_matches = "never"
+    )
+  } else {
+    df <- df |> dplyr::mutate(
+      dz_track_id_isrc = NA_character_, dz_album_id_isrc = NA_character_,
+      dz_rank_isrc = NA_real_, dz_bpm_isrc = NA_real_, dz_duration_s_isrc = NA_real_,
+      dz_explicit_isrc = NA, dz_release_date_isrc = NA_character_
+    )
+  }
+  
+  df <- df |>
+    dplyr::mutate(
+      valido_busq = dplyr::coalesce(match_dz_valido, FALSE),
+      isrc_efectivo = dplyr::coalesce(isrc_para_dz, ifelse(valido_busq, dz_isrc_hallado_busq, NA_character_)),
+      dz_album_id_ef = dplyr::coalesce(dz_album_id_isrc, ifelse(valido_busq, dz_album_id_busq, NA_character_)),
+      dz_rank = dplyr::coalesce(dz_rank_isrc, ifelse(valido_busq, dz_rank_busq, NA_real_)),
+      dz_bpm  = dplyr::coalesce(dz_bpm_isrc, ifelse(valido_busq, dz_bpm_busq, NA_real_)),
+      dz_duration_s = dplyr::coalesce(dz_duration_s_isrc, ifelse(valido_busq, dz_duration_s_busq, NA_real_)),
+      dz_explicit = dplyr::coalesce(dz_explicit_isrc, ifelse(valido_busq, dz_explicit_busq, NA)),
+      dz_release_date = dplyr::coalesce(dz_release_date_isrc, ifelse(valido_busq, dz_release_date_busq, NA_character_))
+    )
+  
+  # 3) Unimos ReccoBeats Pase 2 por isrc_efectivo (completa declaradas emparejadas en Deezer)
+  if (nrow(rb_por_isrc) > 0) {
+    df <- df |> dplyr::left_join(
+      rb_por_isrc |>
+        dplyr::select(-spotify_id_rb) |>
+        dplyr::rename_with(~ paste0(.x, "_isrc"), -isrc_rb),
+      by = c("isrc_efectivo" = "isrc_rb"),
+      na_matches = "never"
+    ) |>
+      dplyr::mutate(
+        rb_id = dplyr::coalesce(rb_id, rb_id_isrc),
+        acousticness = dplyr::coalesce(acousticness, acousticness_isrc),
+        danceability = dplyr::coalesce(danceability, danceability_isrc),
+        energy = dplyr::coalesce(energy, energy_isrc),
+        instrumentalness = dplyr::coalesce(instrumentalness, instrumentalness_isrc),
+        key = dplyr::coalesce(key, key_isrc),
+        liveness = dplyr::coalesce(liveness, liveness_isrc),
+        loudness = dplyr::coalesce(loudness, loudness_isrc),
+        mode = dplyr::coalesce(mode, mode_isrc),
+        speechiness = dplyr::coalesce(speechiness, speechiness_isrc),
+        tempo = dplyr::coalesce(tempo, tempo_isrc),
+        valence = dplyr::coalesce(valence, valence_isrc)
+      ) |>
+      dplyr::select(-dplyr::ends_with("_isrc"))
+  }
+  
+  if (nrow(rb_tr_df) > 0) {
+    rb_tr_is <- rb_tr_df |> dplyr::filter(!is.na(isrc_rb)) |> dplyr::distinct(isrc_rb, .keep_all = TRUE)
+    df <- df |>
+      dplyr::left_join(rb_tr_is |> dplyr::select(isrc_rb, rb_duration_ms_i = rb_duration_ms, rb_popularity_i = rb_popularity), by = c("isrc_efectivo" = "isrc_rb"), na_matches = "never") |>
+      dplyr::mutate(
+        rb_duration_ms = dplyr::coalesce(rb_duration_ms, rb_duration_ms_i),
+        rb_popularity  = dplyr::coalesce(rb_popularity, rb_popularity_i)
+      ) |>
+      dplyr::select(-rb_duration_ms_i, -rb_popularity_i)
+  }
+  
+  # 4) Unimos géneros de álbum Deezer y artista MusicBrainz
+  if (nrow(dz_albums_df) > 0) {
+    df <- df |> dplyr::left_join(dz_albums_df, by = c("dz_album_id_ef" = "dz_album_id"), na_matches = "never")
+  } else {
+    df <- df |> dplyr::mutate(dz_genero_principal = NA_character_, dz_generos_todos = NA_character_)
+  }
+  
+  if (nrow(mb_artistas_df) > 0) {
+    df <- df |> dplyr::left_join(mb_artistas_df, by = "artista_slug", na_matches = "never")
+  } else {
+    df <- df |> dplyr::mutate(
+      mb_artist_name = NA_character_, mb_score = NA_real_,
+      mb_country = NA_character_, mb_area = NA_character_, mb_tags = NA_character_
+    )
+  }
+  
+  # 5) Armonización final sin ocultar la fuente ni mezclar escalas distintas
+  df |>
+    dplyr::mutate(
+      duracion_min = dplyr::coalesce(duracion_ms_archivo / 60000, rb_duration_ms / 60000, dz_duration_s / 60),
+      anio_efectivo = dplyr::coalesce(
+        anio_lanzamiento,
+        suppressWarnings(as.integer(substr(dz_release_date, 1, 4)))
+      ),
+      explicito_ef = dplyr::coalesce(explicito_spotify, dz_explicit)
+    )
+}
+
+base_canciones <- enriquecer_desde_crudos(canciones_participantes)
+
+cat("Registros totales en base_canciones:", nrow(base_canciones), "\n")
+```
+
+## Integración condicional del cuestionario y codificación de idioma
+
+La base socioeconómica (`data/cuestionario.xlsx`) y la codificación manual del idioma (`data/codificacion_idioma.csv`) se integran automáticamente cuando existan en `data/`. **Nunca se infiere el idioma automáticamente por país ni por nombre de artista.**
+
+```{r}
+#| label: cuestionario-e-idioma
+
+tiene_cuestionario <- file.exists(ruta_cuestionario)
+tiene_idioma       <- file.exists(ruta_idioma)
+
+if (tiene_idioma) {
+  cod_idioma <- readr::read_csv(
+    ruta_idioma,
+    col_types = readr::cols(.default = readr::col_character()),
+    show_col_types = FALSE
+  ) |>
+    dplyr::select(clave_api, idioma_cancion)
+  base_canciones <- base_canciones |> dplyr::left_join(cod_idioma, by = "clave_api")
+} else {
+  base_canciones <- base_canciones |> dplyr::mutate(idioma_cancion = NA_character_)
+}
+
+if (tiene_cuestionario) {
+  cuestionario <- readxl::read_excel(ruta_cuestionario)
+  cat("Cuestionario socioeconómico cargado:", nrow(cuestionario), "filas.\n")
+} else {
+  cuestionario <- NULL
+  cat(
+    "ESTADO DE RECOLECCIÓN: Aún no se encuentra 'data/cuestionario.xlsx' ni 'data/codificacion_idioma.csv'.\n",
+    "Se ejecutan los análisis musicales preliminares sobre las listas disponibles; el cruce socioeconómico se activará automáticamente al incorporar esos archivos.\n"
+  )
+}
+```
+
+---
+
+# Diagnóstico de cobertura API y análisis estadístico preliminar {#sec-analisis-preliminar}
+
+## Cobertura de fuentes externas por origen de lista
+
+```{r}
+#| label: diagnostico-cobertura-apis
+
+cobertura_fuentes <- base_canciones |>
+  dplyr::group_by(origen_lista) |>
+  dplyr::summarise(
+    n_filas = dplyr::n(),
+    con_reccobeats = sum(!is.na(danceability)),
+    pct_reccobeats = round(100 * mean(!is.na(danceability)), 1),
+    con_deezer     = sum(!is.na(dz_rank)),
+    pct_deezer     = round(100 * mean(!is.na(dz_rank)), 1),
+    con_genero_dz  = sum(!is.na(dz_genero_principal)),
+    pct_genero_dz  = round(100 * mean(!is.na(dz_genero_principal)), 1),
+    con_mb_pais    = sum(!is.na(mb_country) | !is.na(mb_area)),
+    pct_mb_pais    = round(100 * mean(!is.na(mb_country) | !is.na(mb_area)), 1),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  cobertura_fuentes,
+  caption = "Cobertura preliminar de APIs externas sobre filas retenidas según origen de la lista."
+)
+
+if (nrow(dz_busq_df) > 0) {
+  cat("\nResumen de validación de emparejamiento en Deezer para canciones declaradas:\n")
+  cat(
+    "- Consultadas sin ID previo:", nrow(dz_busq_df),
+    "| Emparejamiento aceptado:", sum(dz_busq_df$match_dz_valido, na.rm = TRUE),
+    "| Rechazado por baja similitud:", sum(!dz_busq_df$match_dz_valido, na.rm = TRUE), "\n"
+  )
+}
+```
+
+## Resúmenes descriptivos univariados de métricas musicales
+
+Reportamos media, desviación estándar, mediana, rango intercuartílico (RIC), mínimo, máximo y porcentaje de valores faltantes (`NA`) sobre el conjunto de **canciones únicas** enriquecidas hasta el momento. Nótese que `popularidad_spotify` (escala 0–100) y `dz_rank` (ranking entero de Deezer) se mantienen separados porque miden escalas distintas.
+
+```{r}
+#| label: distribuciones-metricas-musicales
+
+canciones_unicas_enr <- base_canciones |>
+  dplyr::distinct(clave_api, .keep_all = TRUE)
+
+vars_metricas <- c(
+  "danceability", "energy", "valence", "tempo", "acousticness",
+  "loudness", "speechiness", "instrumentalness", "liveness",
+  "duracion_min", "anio_efectivo", "popularidad_spotify", "dz_rank", "dz_bpm"
+)
+
+resumen_univariado <- purrr::map_dfr(vars_metricas, function(v) {
+  x <- canciones_unicas_enr[[v]]
+  x_ok <- x[!is.na(x)]
+  tibble::tibble(
+    variable = v,
+    n_validos = length(x_ok),
+    pct_na = round(100 * mean(is.na(x)), 1),
+    media = ifelse(length(x_ok) > 0, round(mean(x_ok), 3), NA_real_),
+    de = ifelse(length(x_ok) > 1, round(stats::sd(x_ok), 3), NA_real_),
+    mediana = ifelse(length(x_ok) > 0, round(stats::median(x_ok), 3), NA_real_),
+    ric = ifelse(length(x_ok) > 0, round(stats::IQR(x_ok), 3), NA_real_),
+    min = ifelse(length(x_ok) > 0, round(min(x_ok), 3), NA_real_),
+    max = ifelse(length(x_ok) > 0, round(max(x_ok), 3), NA_real_)
+  )
+})
+
+knitr::kable(
+  resumen_univariado,
+  caption = "Resumen descriptivo univariado sobre canciones únicas disponibles (PRELIMINAR)."
+)
+
+# Visualización rápida si ya hay datos de ReccoBeats cargados
+metricas_principales <- base_canciones |>
+  dplyr::select(codigo_persona, origen_lista, danceability, energy, valence, tempo, acousticness, loudness) |>
+  tidyr::pivot_longer(
+    cols = c(danceability, energy, valence, tempo, acousticness, loudness),
+    names_to = "metrica",
+    values_to = "valor"
+  ) |>
+  dplyr::filter(!is.na(valor))
+
+if (nrow(metricas_principales) > 0) {
+  ggplot(metricas_principales, aes(x = valor, fill = origen_lista)) +
+    geom_histogram(bins = 20, alpha = 0.75, position = "identity") +
+    facet_wrap(~ metrica, scales = "free") +
+    scale_fill_manual(values = paleta_grupo, name = "Origen de lista") +
+    labs(
+      title = "Distribución preliminar de métricas acústicas (ReccoBeats)",
+      subtitle = "Separado por método de recolección (Spotify vs. declarada)",
+      x = "Valor de la métrica",
+      y = "Frecuencia (canciones)"
+    )
+} else {
+  cat("Aún no hay archivos JSON de ReccoBeats en data/raw/reccobeats/. Ejecute con adquirir_datos:true para poblar el piloto.\n")
+}
+```
+
+## Variabilidad intrapersonal vs. interpersonal, ICC y fiabilidad Spearman-Brown
+
+Una pregunta metodológica fundamental es: **¿30 o 50 canciones bastan para caracterizar establemente el perfil musical de una persona?**  
+Para evaluarlo ajustamos un modelo lineal mixto nulo por métrica:
+
+$$Y_{ij} = \mu + u_j + \varepsilon_{ij}, \qquad u_j \sim \mathcal{N}(0, \sigma^2_{\text{persona}}), \quad \varepsilon_{ij} \sim \mathcal{N}(0, \sigma^2_{\text{intra}})$$
+
+El **Coeficiente de Correlación Intraclase (ICC)** mide qué fracción de la variabilidad total se debe a diferencias entre personas:
+
+$$\text{ICC} = \frac{\sigma^2_{\text{persona}}}{\sigma^2_{\text{persona}} + \sigma^2_{\text{intra}}}$$
+
+Con ese ICC, la fórmula de **Spearman-Brown** estima la fiabilidad del promedio individual usando $k$ canciones ($k = 30$ vs. $k = 50$):
+
+$$R(k) = \frac{k \cdot \text{ICC}}{1 + (k - 1)\cdot \text{ICC}}$$
+
+```{r}
+#| label: variabilidad-intra-inter-icc
+
+metricas_icc <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness", "duracion_min", "popularidad_spotify", "dz_rank")
+
+tabla_icc <- purrr::map_dfr(metricas_icc, function(m) {
+  sub <- base_canciones |>
+    dplyr::select(codigo_persona, valor = dplyr::all_of(m)) |>
+    dplyr::filter(!is.na(valor))
+  
+  if (nrow(sub) < 10 || dplyr::n_distinct(sub$codigo_persona) < 3) {
+    return(tibble::tibble(
+      metrica = m, n_canciones = nrow(sub), n_personas = dplyr::n_distinct(sub$codigo_persona),
+      de_entre_personas = NA_real_, de_intrapersonal = NA_real_, icc = NA_real_,
+      fiabilidad_k30 = NA_real_, fiabilidad_k50 = NA_real_
+    ))
+  }
+  
+  ajuste <- tryCatch(lme4::lmer(valor ~ 1 + (1 | codigo_persona), data = sub), error = function(e) NULL)
+  if (is.null(ajuste)) {
+    return(tibble::tibble(
+      metrica = m, n_canciones = nrow(sub), n_personas = dplyr::n_distinct(sub$codigo_persona),
+      de_entre_personas = NA_real_, de_intrapersonal = NA_real_, icc = NA_real_,
+      fiabilidad_k30 = NA_real_, fiabilidad_k50 = NA_real_
+    ))
+  }
+  
+  vc <- as.data.frame(lme4::VarCorr(ajuste))
+  var_entre <- vc$vcov[vc$grp == "codigo_persona"]
+  var_intra <- vc$vcov[vc$grp == "Residual"]
+  icc_val <- var_entre / (var_entre + var_intra)
+  sb <- function(k, rho) (k * rho) / (1 + (k - 1) * rho)
+  
+  tibble::tibble(
+    metrica = m,
+    n_canciones = nrow(sub),
+    n_personas = dplyr::n_distinct(sub$codigo_persona),
+    de_entre_personas = round(sqrt(var_entre), 3),
+    de_intrapersonal  = round(sqrt(var_intra), 3),
+    icc = round(icc_val, 3),
+    fiabilidad_k30 = round(sb(30, icc_val), 3),
+    fiabilidad_k50 = round(sb(50, icc_val), 3)
+  )
+})
+
+knitr::kable(
+  tabla_icc,
+  caption = "Descomposición de varianza, ICC y fiabilidad esperada Spearman-Brown para k=30 y k=50 canciones (PRELIMINAR)."
+)
+
+# Visualización por participante en la métrica con datos disponibles (p. ej. valence y duracion_min)
+sub_box <- base_canciones |>
+  dplyr::select(codigo_persona, origen_lista, duracion_min, energy, valence) |>
+  tidyr::pivot_longer(cols = c(duracion_min, energy, valence), names_to = "metrica", values_to = "valor") |>
+  dplyr::filter(!is.na(valor))
+
+if (nrow(sub_box) > 0) {
+  ggplot(sub_box, aes(x = codigo_persona, y = valor, fill = origen_lista)) +
+    geom_boxplot(alpha = 0.75, outlier.alpha = 0.5) +
+    facet_wrap(~ metrica, scales = "free_y", ncol = 1) +
+    scale_fill_manual(values = paleta_grupo, name = "Origen") +
+    labs(
+      title = "Variabilidad intrapersonal frente a diferencias entre participantes (PRELIMINAR)",
+      x = "Participante",
+      y = "Valor"
+    ) +
+    theme(axis.text.x = element_text(angle = 35, hjust = 1))
+}
+```
+
+## Estabilidad de medias individuales: primeras 30 canciones vs. 50 canciones
+
+Sobre los participantes provenientes de Spotify que cuentan exactamente con **50 canciones recientes**, evaluamos si reducir la ventana de 50 a 30 cambia sustancialmente los promedios individuales o el ordenamiento relativo de las personas.
+
+```{r}
+#| label: estabilidad-30-vs-50
+
+ids_50 <- base_canciones |>
+  dplyr::filter(origen_lista == "spotify") |>
+  dplyr::count(codigo_persona) |>
+  dplyr::filter(n >= 50) |>
+  dplyr::pull(codigo_persona)
+
+metricas_estab <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness", "duracion_min", "popularidad_spotify")
+
+if (length(ids_50) >= 2) {
+  sub_50 <- base_canciones |> dplyr::filter(codigo_persona %in% ids_50)
+  
+  estab_df <- purrr::map_dfr(metricas_estab, function(m) {
+    df_p <- sub_50 |>
+      dplyr::filter(!is.na(.data[[m]])) |>
+      dplyr::group_by(codigo_persona) |>
+      dplyr::summarise(
+        media_30 = mean(.data[[m]][posicion_ordenada <= 30], na.rm = TRUE),
+        media_50 = mean(.data[[m]][posicion_ordenada <= 50], na.rm = TRUE),
+        .groups = "drop"
+      ) |>
+      dplyr::filter(!is.na(media_30) & !is.na(media_50))
+    
+    if (nrow(df_p) < 3) return(tibble::tibble())
+    
+    tibble::tibble(
+      metrica = m,
+      n_participantes = nrow(df_p),
+      dif_abs_media = round(mean(abs(df_p$media_30 - df_p$media_50)), 3),
+      dif_abs_max   = round(max(abs(df_p$media_30 - df_p$media_50)), 3),
+      corr_pearson  = round(suppressWarnings(stats::cor(df_p$media_30, df_p$media_50, method = "pearson")), 3),
+      corr_spearman = round(suppressWarnings(stats::cor(df_p$media_30, df_p$media_50, method = "spearman")), 3)
+    )
+  })
+  
+  if (nrow(estab_df) > 0) {
+    print(knitr::kable(
+      estab_df,
+      caption = "Estabilidad entre promedios con 30 vs. 50 canciones más recientes en participantes Spotify (PRELIMINAR)."
+    ))
+  }
+} else {
+  cat("Se requieren al menos 2 participantes con 50 canciones para evaluar estabilidad.\n")
+}
+```
+
+## Rarefacción a 30 canciones: diversidad de artistas y entropía de Shannon por géneros
+
+Como algunas personas reportan 30 canciones (listas declaradas), una tiene 49 (`G04-P06`) y otras 50 (`Spotify`), comparar directamente el conteo crudo de artistas distintos sesgaría la diversidad hacia quien aporta más canciones. Por ello aplicamos **rarefacción reproducible sin reemplazo** ($k = 30$, $B = 200$ repeticiones):
+
+- **Riqueza esperada de artistas en 30 canciones:** promedio de artistas principales distintos al muestrear 30 canciones de la lista del participante.
+- **Diversidad de Shannon sobre géneros Deezer ($H$):** $H = -\sum_{g} p_g \ln(p_g)$, calculada también por rarefacción sobre las canciones que cuentan con etiqueta de género.
+
+```{r}
+#| label: rarefaccion-diversidad
+
+set.seed(semilla_proyecto)
+B_rep <- 200L
+k_rar <- 30L
+
+rarefaccion_persona <- base_canciones |>
+  dplyr::group_by(codigo_persona, origen_lista) |>
+  dplyr::group_modify(function(df_p, key) {
+    n_p <- nrow(df_p)
+    art_vec <- normalizar_texto(df_p$artista_principal)
+    art_vec <- art_vec[nzchar(art_vec)]
+    
+    gen_vec <- df_p$dz_genero_principal
+    gen_vec <- gen_vec[!is.na(gen_vec) & nzchar(gen_vec)]
+    
+    art_raref <- if (length(art_vec) >= k_rar) {
+      mean(replicate(B_rep, dplyr::n_distinct(sample(art_vec, k_rar, replace = FALSE))))
+    } else {
+      NA_real_
+    }
+    
+    shannon_fn <- function(v) {
+      props <- prop.table(table(v))
+      -sum(props * log(props))
+    }
+    
+    shannon_gen_raref <- if (length(gen_vec) >= k_rar) {
+      mean(replicate(B_rep, shannon_fn(sample(gen_vec, k_rar, replace = FALSE))))
+    } else if (length(gen_vec) >= 10) {
+      shannon_fn(gen_vec)
+    } else {
+      NA_real_
+    }
+    
+    tibble::tibble(
+      n_canciones_lista = n_p,
+      artistas_unicos_brutos = dplyr::n_distinct(art_vec),
+      artistas_esperados_k30 = round(art_raref, 2),
+      canciones_con_genero = length(gen_vec),
+      generos_unicos_brutos = dplyr::n_distinct(gen_vec),
+      shannon_generos = round(shannon_gen_raref, 3)
+    )
+  }) |>
+  dplyr::ungroup()
+
+knitr::kable(
+  rarefaccion_persona,
+  caption = "Diversidad artística rarefactada (k = 30, B = 200) y entropía de Shannon por géneros Deezer (PRELIMINAR)."
+)
+```
+
+## Comparación metodológica: listas exportadas desde Spotify vs. listas declaradas
+
+```{r}
+#| label: comparacion-spotify-vs-declarada
+
+resumen_por_persona <- base_canciones |>
+  dplyr::group_by(codigo_persona, origen_lista) |>
+  dplyr::summarise(
+    n_canciones = dplyr::n(),
+    mediana_duracion_min = round(stats::median(duracion_min, na.rm = TRUE), 2),
+    mediana_anio = round(stats::median(anio_efectivo, na.rm = TRUE), 0),
+    prop_explicito = round(mean(explicito_ef, na.rm = TRUE), 3),
+    mediana_danceability = round(stats::median(danceability, na.rm = TRUE), 3),
+    mediana_energy = round(stats::median(energy, na.rm = TRUE), 3),
+    mediana_valence = round(stats::median(valence, na.rm = TRUE), 3),
+    mediana_dz_rank = round(stats::median(dz_rank, na.rm = TRUE), 0),
+    .groups = "drop"
+  )
+
+comp_origen <- resumen_por_persona |>
+  dplyr::group_by(origen_lista) |>
+  dplyr::summarise(
+    n_participantes = dplyr::n(),
+    mediana_duracion = round(stats::median(mediana_duracion_min, na.rm = TRUE), 2),
+    mediana_anio = round(stats::median(mediana_anio, na.rm = TRUE), 0),
+    mediana_prop_explicito = round(stats::median(prop_explicito, na.rm = TRUE), 3),
+    mediana_danceability = round(stats::median(mediana_danceability, na.rm = TRUE), 3),
+    mediana_energy = round(stats::median(mediana_energy, na.rm = TRUE), 3),
+    mediana_valence = round(stats::median(mediana_valence, na.rm = TRUE), 3),
+    mediana_dz_rank = round(stats::median(mediana_dz_rank, na.rm = TRUE), 0),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  comp_origen,
+  caption = "Comparación descriptiva a nivel persona según origen de la lista (Spotify vs. declarada, PRELIMINAR)."
+)
+```
+
+## Bloque socioeconómico y preguntas P1–P3 (activación automática)
+
+Cuando estén disponibles `data/cuestionario.xlsx` y `data/codificacion_idioma.csv`, este bloque ejecutará el cruce a nivel participante para responder descriptivamente las preguntas 1, 2 y 3 sin imputaciones ni supuestos infundados.
+
+```{r}
+#| label: bloque-socioeconomico-condicional
+
+if (tiene_cuestionario && tiene_idioma) {
+  cat("Bases completas detectadas. Proceder con el cruce socioeconómico de las preguntas E1, E2 y E3.\n")
+  # Espacio listo para integrar nombres reales de columnas tras inspeccionar data/cuestionario.xlsx
+} else {
+  cat(
+    "Pendiente de datos socioeconómicos y codificación manual de idioma:\n",
+    "- Falta data/cuestionario.xlsx:", !tiene_cuestionario, "\n",
+    "- Falta data/codificacion_idioma.csv:", !tiene_idioma, "\n",
+    "Nota: No se fabrica ni estima automáticamente el idioma ni las variables familiares.\n"
+  )
+}
+```
