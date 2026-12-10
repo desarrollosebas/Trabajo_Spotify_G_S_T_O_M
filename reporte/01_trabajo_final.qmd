@@ -14,16 +14,34 @@ format:
   html:
     toc: true
     toc-depth: 3
+    toc-location: left
     number-sections: true
     embed-resources: true
     theme: cosmo
+    page-layout: full
+    fig-align: center
+    include-in-header:
+      - text: |
+          <style>
+          /* Texto con ancho cómodo; tablas y gráficos aprovechan todo el ancho */
+          main p, main ul, main ol, main blockquote, main .callout { max-width: 115ch; }
+          /* Tablas compactas; si no caben, se desplazan horizontalmente */
+          .cell { overflow-x: auto; }
+          main table { font-size: 0.82rem; }
+          main table th { white-space: nowrap; vertical-align: bottom; }
+          main table td { vertical-align: top; }
+          main table caption { caption-side: top; text-align: left; font-weight: 600; }
+          main img { max-width: 100%; height: auto; }
+          </style>
 execute:
   echo: false
   warning: false
   message: false
 ---
 
-> **Aviso de etapa del proyecto (PRELIMINAR):** El proyecto se encuentra actualmente en **fase de recolección abierta**. La base socioeconómica ya está integrada (CSV exportado de Google Forms con 50 participantes únicos), pero los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha, que aún no cubren a todos los participantes del formulario. Deben interpretarse como **preliminares** hasta completar la muestra objetivo de listas y finalizar la codificación manual de idiomas.
+::: {.callout-warning title="Aviso de etapa del proyecto (PRELIMINAR)"}
+El proyecto se encuentra actualmente en **fase de recolección abierta**. La base socioeconómica ya está integrada (CSV exportado de Google Forms con 50 participantes únicos), pero los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha, que aún no cubren a todos los participantes del formulario. Deben interpretarse como **preliminares** hasta completar la muestra objetivo de listas y finalizar la codificación manual de idiomas.
+:::
 
 ---
 
@@ -73,6 +91,9 @@ invisible(lapply(c(ruta_rb, ruta_dz, ruta_mb), dir.create, recursive = TRUE, sho
 theme_set(theme_minimal(base_size = 11))
 paleta_grupo <- c("spotify" = "#1DB954", "declarada" = "#2B5B84")
 
+# Valores faltantes en las tablas: guion en lugar de "NA"
+options(knitr.kable.NA = "\u2014")
+
 # Semilla fija global para reproducibilidad en procedimientos de rarefacción
 semilla_proyecto <- 3006927L
 
@@ -92,7 +113,9 @@ Las preguntas definidas por el **Grupo 04** (replanteadas el 2026-12-09 para ali
 - **Pregunta específica 2:** *¿Los géneros musicales predominantes varían según el nivel de ingreso mensual total del hogar?* *(Ingreso mensual total del hogar Col. J + género predominante de las canciones en `data/canciones/`)*
 - **Pregunta específica 3:** *¿Existen diferencias en las preferencias musicales (idioma y género) entre quienes tocan o han tocado algún instrumento musical y quienes no?* *(Práctica instrumental Col. T + idioma y género de las canciones en `data/canciones/`)*
 
-> **Nota metodológica:** El diseño es estrictamente **exploratorio y descriptivo** (identificación de patrones y generación de hipótesis; no permite inferir causalidad).
+::: {.callout-note title="Nota metodológica"}
+El diseño es estrictamente **exploratorio y descriptivo** (identificación de patrones y generación de hipótesis; no permite inferir causalidad).
+:::
 
 ```{r}
 #| label: matriz-operacionalizacion
@@ -1625,6 +1648,8 @@ Reportamos media, desviación estándar, mediana, rango intercuartílico (RIC), 
 
 ```{r}
 #| label: distribuciones-metricas-musicales
+#| fig-width: 10
+#| fig-height: 6.5
 
 canciones_unicas_enr <- base_canciones |>
   dplyr::distinct(clave_api, .keep_all = TRUE)
@@ -1699,6 +1724,8 @@ $$R(k) = \frac{k \cdot \text{ICC}}{1 + (k - 1)\cdot \text{ICC}}$$
 
 ```{r}
 #| label: variabilidad-intra-inter-icc
+#| fig-width: 10
+#| fig-height: 9
 
 metricas_icc <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness", "duracion_min", "popularidad_spotify", "dz_rank")
 
@@ -2045,6 +2072,8 @@ agrupar_generos_para_cruce <- function(g_vec, max_cats = 6L) {
 ```{r}
 #| label: auditoria-formulario-y-cobertura
 #| results: asis
+#| fig-width: 10
+#| fig-height: 5.5
 
 if (tiene_cuestionario) {
   # [NUEVO - 2026-12-09] Reportar duplicados detectados y resueltos en Código del participante
