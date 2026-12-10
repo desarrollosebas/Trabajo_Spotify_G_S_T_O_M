@@ -7,23 +7,23 @@ lang: es
 params:
   adquirir_datos: false
   usar_musicbrainz: true
-  max_canciones_deezer_busqueda: 150
-  max_artistas_mb: 120
+  # [NUEVO - 2026-12-09] Límites ampliados para escalar sin recortes de 10 a 100+ participantes
+  max_canciones_deezer_busqueda: 1000
+  max_artistas_mb: 1000
 format:
   html:
     toc: true
     toc-depth: 3
     number-sections: true
-    code-fold: show
     embed-resources: true
     theme: cosmo
 execute:
-  echo: true
+  echo: false
   warning: false
   message: false
 ---
 
-> **Aviso de etapa del proyecto (PRELIMINAR):** El proyecto se encuentra actualmente en **fase de recolección abierta**. Los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha y deben interpretarse como **preliminares** hasta completar la muestra objetivo, incorporar la base socioeconómica (`data/cuestionario.xlsx`) y finalizar la codificación manual de idiomas.
+> **Aviso de etapa del proyecto (PRELIMINAR):** El proyecto se encuentra actualmente en **fase de recolección abierta**. La base socioeconómica ya está integrada (CSV exportado de Google Forms con 50 participantes únicos), pero los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha, que aún no cubren a todos los participantes del formulario. Deben interpretarse como **preliminares** hasta completar la muestra objetivo de listas y finalizar la codificación manual de idiomas.
 
 ---
 
@@ -62,6 +62,8 @@ ruta_mb        <- here::here("data", "raw", "musicbrainz")
 ruta_registro  <- here::here("data", "raw", "registro_consultas.csv")
 
 ruta_cuestionario <- here::here("data", "cuestionario.xlsx")
+# [NUEVO - 2026-12-09] Ruta alternativa al CSV real exportado desde Google Forms
+ruta_cuestionario_csv <- here::here("data", "EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv")
 ruta_idioma       <- here::here("data", "codificacion_idioma.csv")
 
 # Aseguramos existencia de subcarpetas crudas reales (sin crear fuentes no usadas)
@@ -73,62 +75,67 @@ paleta_grupo <- c("spotify" = "#1DB954", "declarada" = "#2B5B84")
 
 # Semilla fija global para reproducibilidad en procedimientos de rarefacción
 semilla_proyecto <- 3006927L
+
+# Texto markdown para chunks con `results: asis` (párrafo aislado por líneas en blanco)
+texto_md <- function(...) cat("\n\n", paste(..., sep = " "), "\n\n", sep = "")
 ```
 
 ---
 
 # Preguntas de investigación y matriz de operacionalización {#sec-preguntas}
 
-Las preguntas originales definidas por el **Grupo 04** se conservan textualmente sin alteraciones:
+<!-- [NUEVO - 2026-12-09] Preguntas replanteadas para corresponder con las columnas reales del formulario (F, J, T); las canciones provienen de data/canciones/ (las Cols. Q–S están vacías) -->
+Las preguntas definidas por el **Grupo 04** (replanteadas el 2026-12-09 para alinearlas con las variables efectivamente medidas en el formulario aplicado `EDAED - Respuestas del estudio musical`) son:
 
-- **Pregunta general:** *¿Las preferencias musicales presentan diferencias según el contexto familiar de las personas?*
-- **Pregunta específica 1:** *¿Qué estratos socioeconómicos presentan mayor proporción de canciones en ingles?*
-- **Pregunta específica 2:** *¿El género musical favorito está asociado con el tipo de familia (nuclear, monoparental, extensa)?*
-- **Pregunta específica 3:** *¿Existe la relación entre la frecuencia con la que los padres escuchan musica y las preferencias musicales de sus hijos?*
+- **Pregunta general:** *¿Las preferencias musicales presentan diferencias según el contexto socioeconómico del hogar y la formación musical de las personas?* *(Variables del hogar: estrato Col. F, ingreso Col. J + práctica instrumental Col. T vs. canciones en `data/canciones/`)*
+- **Pregunta específica 1:** *¿Qué estratos socioeconómicos presentan mayor proporción de canciones en inglés?* *(Estrato de la vivienda Col. F + idioma de las canciones en `data/canciones/`)*
+- **Pregunta específica 2:** *¿Los géneros musicales predominantes varían según el nivel de ingreso mensual total del hogar?* *(Ingreso mensual total del hogar Col. J + género predominante de las canciones en `data/canciones/`)*
+- **Pregunta específica 3:** *¿Existen diferencias en las preferencias musicales (idioma y género) entre quienes tocan o han tocado algún instrumento musical y quienes no?* *(Práctica instrumental Col. T + idioma y género de las canciones en `data/canciones/`)*
 
 > **Nota metodológica:** El diseño es estrictamente **exploratorio y descriptivo** (identificación de patrones y generación de hipótesis; no permite inferir causalidad).
 
 ```{r}
 #| label: matriz-operacionalizacion
 
+# [NUEVO - 2026-12-09] Matriz actualizada a columnas reales A–U del formulario y escalable a 10–100+ participantes
 matriz_op <- tibble::tribble(
   ~Pregunta, ~Variables_necesarias, ~Tipo_estadistico, ~Fuente, ~Unidad_analisis, ~Calculo_o_resumen, ~Grafica_apropiada, ~Medida_asociacion, ~Limitaciones_clave,
-  "General: Diferencias según contexto familiar",
-  "Contexto familiar (estrato, tipo de familia, frecuencia padres) y métricas musicales por persona (tempo, energía, valencia, danzabilidad, popularidad, diversidad, % inglés)",
+  "General: Contexto socioeconómico, formación musical y preferencias",
+  "Contexto del hogar (estrato Col. F, ingreso Col. J), práctica instrumental (Col. T) y métricas musicales por persona (idioma, género predominante, tempo, energía, valencia, danzabilidad, popularidad, diversidad)",
   "Categóricas nominales/ordinales + cuantitativas continuas/proporciones",
-  "cuestionario.xlsx + data/canciones/ + ReccoBeats + Deezer",
-  "Persona (promedios/medianas y dispersión sobre 30–50 canciones)",
+  "Formulario (CSV/XLSX) + data/canciones/ + ReccoBeats + Deezer + idioma manual",
+  "Persona (promedios/medianas y diversidad sobre listas de ~30–50 canciones)",
   "Resúmenes por grupo (mediana, RIC, media, DE); ICC y fiabilidad Spearman-Brown para validar estabilidad individual",
   "Panel múltiple de cajas con puntos individuales y perfiles por grupo",
-  "Correlación de Spearman (ordinal), eta cuadrado descriptivo / rangos",
-  "Tamaño muestral aún abierto; posible confusión entre tipo de lista (Spotify vs. declarada) y nivel socioeconómico",
+  "Correlación de Spearman (ordinal), V de Cramér y diferencias de medianas",
+  "Las listas musicales actuales cubren n = 10 de los 50 participantes únicos del formulario; posible confusión entre método de lista (Spotify vs. declarada) y nivel socioeconómico",
   "E1: Estratos y proporción de canciones en inglés",
-  "Estrato socioeconómico (1–6); idioma manual por canción (ingles, espanol, otro, instrumental, multilingue, desconocido)",
+  "Estrato de la vivienda (Col. F: 1–6; 'Prefiero no responder' / 'No sabe o no aplica' -> NA); idioma manual por canción (ingles, espanol, otro, instrumental, multilingue, desconocido)",
   "Ordinal (estrato) × Proporción continua [0, 1] por participante",
-  "cuestionario.xlsx + codificacion_idioma.csv",
-  "Persona (proporción individual sobre canciones clasificadas; no agrupar todas las canciones sin ponderar por persona)",
+  "Formulario (Col. F) + codificacion_idioma.csv",
+  "Persona (proporción individual sobre canciones clasificadas; no agrupar sin ponderar por persona)",
   "Proporción = n_ingles / (n_ingles + n_espanol + n_otro); reportar aparte tasa de instrumentales, multilingües y desconocidas",
   "Diagrama de caja por estrato con puntos individuales (jitter) y n por grupo",
   "Rho de Spearman (estrato vs. proporción individual en inglés)",
   "Estratos extremos pueden tener pocos participantes; prohibido inferir idioma automáticamente por artista o país",
-  "E2: Género musical favorito vs. tipo de familia",
-  "Tipo de familia (nuclear, monoparental, extensa según categorías reales del formulario) × género favorito declarado (y comparación exploratoria con género predominante de lista)",
-  "Dos variables categóricas nominales",
-  "cuestionario.xlsx (género declarado) + Deezer/MusicBrainz (género de lista)",
+  "E2: Género predominante vs. ingreso mensual del hogar",
+  "Ingreso mensual total del hogar (Col. J: 5 tramos ordinales de SMMLV) × género predominante observado por participante (moda de dz_genero_principal en Deezer sobre las listas de data/canciones/)",
+  "Ordinal (ingreso) × Categórica nominal (género predominante)",
+  "Formulario (Col. J) + Deezer /album/{id} (y respaldo MusicBrainz)",
+  "Persona (género modal observado y distribución de géneros por participante)",
+  "Tabla de contingencia (frecuencias absolutas y % condicionados por tramo de ingreso); agrupación transparente de géneros minoritarios si n es bajo",
+  "Barras apiladas al 100 % y barras agrupadas por tramo de ingreso",
+  "V de Cramér descriptiva (con aviso cuando hay celdas < 5)",
+  "Celdas con frecuencias esperadas bajas cuando n es pequeño o hay muchos géneros distintos; cobertura parcial de género en canciones sin match en Deezer",
+  "E3: Práctica instrumental vs. idioma y género",
+  "Práctica instrumental (Col. T: Nunca / Sí, anteriormente / Sí, actualmente + versión binaria Sí/No) × proporción individual en inglés y género predominante (listas de data/canciones/)",
+  "Categórica (nominal/ordinal) × Proporción continua (idioma) y nominal (género)",
+  "Formulario (Col. T) + codificacion_idioma.csv + Deezer",
   "Persona",
-  "Tabla de contingencia (frecuencias absolutas y % condicionados por tipo de familia)",
-  "Barras apiladas al 100 % y barras agrupadas por tipo de familia",
-  "V de Cramér (descriptiva)",
-  "Celdas con frecuencias esperadas bajas si hay muchos géneros; distinguir género declarado vs. predominante observado",
-  "E3: Frecuencia escucha parental y preferencias de hijos",
-  "Frecuencia con que los padres escuchan música × indicadores de preferencia del participante (diversidad artística/géneros, energía, antigüedad/década, proporción en inglés, género favorito)",
-  "Ordinal (frecuencia parental) × cuantitativas/diversidad y categóricas",
-  "cuestionario.xlsx + listas enriquecidas (ReccoBeats/Deezer)",
-  "Persona (métricas estabilizadas mediante rarefacción a k = 30 para artistas y entropía de Shannon para géneros)",
-  "Medianas y dispersión por categoría de frecuencia parental; rarefacción B = 200 sin reemplazo",
-  "Diagramas de caja con puntos individuales o dispersión ordenada por frecuencia",
-  "Rho de Spearman / comparación de tendencias ordinales",
-  "Autorreporte de frecuencia parental sujeto a sesgo de percepción; posibles categorías poco pobladas"
+  "Medianas/RIC de % inglés y tabla de contingencia de género predominante por grupo de práctica instrumental",
+  "Cajas con puntos individuales para % inglés; barras apiladas al 100 % para género predominante",
+  "Diferencia de medianas / rango biserial (idioma) y V de Cramér (género)",
+  "El componente de idioma depende de completar codificacion_idioma.csv; el componente de género ya es ejecutable sobre los participantes con lista cargada"
 )
 
 knitr::kable(
@@ -185,7 +192,7 @@ mmss_a_ms <- function(x) {
   ifelse(!is.na(mins) & !is.na(segs), (mins * 60 + segs) * 1000, NA_real_)
 }
 
-# Función auxiliar: reparar fechas de lanzamiento mixtas (texto YYYY, YYYY-MM-DD o serial Excel)
+# Función auxiliar: reparar fechas de lanzamiento mixtas (texto YYYY, YYYY-MM, YYYY-MM-DD o serial Excel)
 reparar_fecha_lanzamiento <- function(vec) {
   vec_chr <- trimws(as.character(vec))
   num_val <- suppressWarnings(as.numeric(vec_chr))
@@ -197,6 +204,11 @@ reparar_fecha_lanzamiento <- function(vec) {
   es_iso <- !is.na(vec_chr) & stringr::str_detect(vec_chr, "^\\d{4}-\\d{2}-\\d{2}$")
   fecha_txt[es_iso] <- vec_chr[es_iso]
   anio_out[es_iso]  <- as.integer(substr(vec_chr[es_iso], 1, 4))
+  
+  # Caso 1b: precisión mensual YYYY-MM (Spotify/Deezer cuando no se conoce el día): se conserva el año
+  es_mes <- !es_iso & !is.na(vec_chr) & stringr::str_detect(vec_chr, "^\\d{4}-\\d{2}$")
+  fecha_txt[es_mes] <- vec_chr[es_mes]
+  anio_out[es_mes]  <- as.integer(substr(vec_chr[es_mes], 1, 4))
   
   # Caso 2: solo año de 4 dígitos (entre 1900 y 2100), por ejemplo "2012"
   es_anio <- !es_iso & !is.na(num_val) & num_val >= 1900 & num_val <= 2100
@@ -355,8 +367,12 @@ leer_archivo_canciones <- function(ruta_archivo) {
   
   # Estandarización común para todas las variantes de Exportify (CSV ES/EN y XLSX)
   fechas_lanz <- reparar_fecha_lanzamiento(df_std$release_date)
+  # Exportify puede traer milisegundos (p. ej. 2024-05-01T10:20:30.123Z): se eliminan antes de parsear
   fecha_add <- suppressWarnings(
-    as.POSIXct(df_std$added_at, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    as.POSIXct(
+      sub("\\.\\d+Z$", "Z", trimws(as.character(df_std$added_at))),
+      format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"
+    )
   )
   
   tibble::tibble(
@@ -427,14 +443,9 @@ canciones_participantes <- listas_procesadas |>
       )
     )
   )
-
-cat(
-  "Participantes cargados:", dplyr::n_distinct(canciones_participantes$codigo_persona),
-  "| Filas totales en archivos:", nrow(listas_crudas),
-  "| Filas retenidas tras recorte 50 Spotify:", nrow(canciones_participantes),
-  "| Claves únicas para API:", dplyr::n_distinct(canciones_participantes$clave_api), "\n"
-)
 ```
+
+**Resumen de carga:** `r dplyr::n_distinct(canciones_participantes$codigo_persona)` participantes cargados; `r nrow(listas_crudas)` filas totales en los archivos; `r nrow(canciones_participantes)` filas retenidas tras el recorte a las 50 más recientes (Spotify); `r dplyr::n_distinct(canciones_participantes$clave_api)` claves únicas para consultar las APIs.
 
 ## Auditoría inicial de calidad e integridad de las listas
 
@@ -490,7 +501,20 @@ knitr::kable(
 ```{r}
 #| label: catalogo-canciones-unicas
 
-# Catálogo único de canciones y artistas para optimizar consultas API (sin alterar canciones_participantes)
+# Catálogo único de artistas principales: se arma ANTES de colapsar por clave_api. Una misma canción puede
+# llegar con distinto orden de créditos según la persona (artista_principal difiere entre filas) y, si se
+# colapsara primero, solo sobreviviría uno de los artistas principales.
+catalogo_artistas_unicos <- canciones_participantes |>
+  dplyr::mutate(artista_norm = normalizar_texto(artista_principal)) |>
+  dplyr::filter(nzchar(artista_norm)) |>
+  dplyr::group_by(artista_norm) |>
+  dplyr::summarise(
+    artista_consulta = dplyr::first(artista_principal),
+    n_canciones = dplyr::n_distinct(clave_api),
+    .groups = "drop"
+  )
+
+# Catálogo único de canciones para optimizar consultas API (sin alterar canciones_participantes)
 catalogo_canciones_unicas <- canciones_participantes |>
   dplyr::group_by(clave_api) |>
   dplyr::summarise(
@@ -505,24 +529,9 @@ catalogo_canciones_unicas <- canciones_participantes |>
     .groups = "drop"
   )
 
-catalogo_artistas_unicos <- catalogo_canciones_unicas |>
-  dplyr::mutate(artista_norm = normalizar_texto(artista_principal)) |>
-  dplyr::filter(nzchar(artista_norm)) |>
-  dplyr::group_by(artista_norm) |>
-  dplyr::summarise(
-    artista_consulta = dplyr::first(artista_principal),
-    n_canciones = dplyr::n(),
-    .groups = "drop"
-  )
-
-cat(
-  "Canciones únicas:", nrow(catalogo_canciones_unicas),
-  "| Con Spotify ID:", sum(!is.na(catalogo_canciones_unicas$spotify_id)),
-  "| Con ISRC:", sum(!is.na(catalogo_canciones_unicas$isrc)),
-  "| Solo texto (declaradas):", sum(is.na(catalogo_canciones_unicas$spotify_id) & is.na(catalogo_canciones_unicas$isrc)),
-  "| Artistas principales únicos:", nrow(catalogo_artistas_unicos), "\n"
-)
 ```
+
+**Catálogo único:** `r nrow(catalogo_canciones_unicas)` canciones únicas (`r sum(!is.na(catalogo_canciones_unicas$spotify_id))` con Spotify ID, `r sum(!is.na(catalogo_canciones_unicas$isrc))` con ISRC y `r sum(is.na(catalogo_canciones_unicas$spotify_id) & is.na(catalogo_canciones_unicas$isrc))` solo con texto, correspondientes a listas declaradas) y `r nrow(catalogo_artistas_unicos)` artistas principales únicos.
 
 ---
 
@@ -637,7 +646,7 @@ if (isTRUE(params$adquirir_datos)) {
   if (length(pend_af1) > 0) {
     lotes_af <- split(pend_af1, ceiling(seq_along(pend_af1) / 30))
     ts_tag <- format(Sys.time(), "%Y%m%d_%H%M%S")
-    cat("Consultando ReccoBeats /audio-features (pase 1) en", length(lotes_af), "lote(s)...\n")
+    message("Consultando ReccoBeats /audio-features (pase 1) en ", length(lotes_af), " lote(s)...")
     for (idx in seq_along(lotes_af)) {
       ids_lote <- lotes_af[[idx]]
       res_rb <- tryCatch(
@@ -678,7 +687,7 @@ if (isTRUE(params$adquirir_datos)) {
   if (length(pend_tr1) > 0) {
     lotes_tr <- split(pend_tr1, ceiling(seq_along(pend_tr1) / 30))
     ts_tag <- format(Sys.time(), "%Y%m%d_%H%M%S")
-    cat("Consultando ReccoBeats /track (pase 1) en", length(lotes_tr), "lote(s)...\n")
+    message("Consultando ReccoBeats /track (pase 1) en ", length(lotes_tr), " lote(s)...")
     for (idx in seq_along(lotes_tr)) {
       ids_lote <- lotes_tr[[idx]]
       res_tr <- tryCatch(
@@ -735,7 +744,7 @@ if (isTRUE(params$adquirir_datos)) {
   isrcs_pendientes <- isrcs_objetivo[!file.exists(file.path(ruta_dz, paste0("isrc_", slug_seguro(isrcs_objetivo), ".json")))]
   
   if (length(isrcs_pendientes) > 0) {
-    cat("Consultando Deezer por ISRC pendientes:", length(isrcs_pendientes), "\n")
+    message("Consultando Deezer por ISRC pendientes: ", length(isrcs_pendientes))
     for (isrc_i in isrcs_pendientes) {
       archivo_i <- file.path(ruta_dz, paste0("isrc_", slug_seguro(isrc_i), ".json"))
       res <- ejecutar_deezer_raw(paste0("https://api.deezer.com/track/isrc:", isrc_i), pausa_s = 0.22)
@@ -760,7 +769,7 @@ if (isTRUE(params$adquirir_datos)) {
     dplyr::slice_head(n = params$max_canciones_deezer_busqueda)
   
   if (nrow(declaradas_pend) > 0) {
-    cat("Buscando canciones declaradas en Deezer:", nrow(declaradas_pend), "\n")
+    message("Buscando canciones declaradas en Deezer: ", nrow(declaradas_pend))
     for (k in seq_len(nrow(declaradas_pend))) {
       fila <- declaradas_pend[k, ]
       q_texto <- paste(fila$titulo, fila$artista_principal)
@@ -803,7 +812,7 @@ if (isTRUE(params$adquirir_datos)) {
   
   albums_pend <- album_ids_dz[!file.exists(file.path(ruta_dz, paste0("album_", slug_seguro(album_ids_dz), ".json")))]
   if (length(albums_pend) > 0) {
-    cat("Consultando álbumes únicos en Deezer para géneros:", length(albums_pend), "\n")
+    message("Consultando álbumes únicos en Deezer para géneros: ", length(albums_pend))
     for (alb_id in albums_pend) {
       archivo_a <- file.path(ruta_dz, paste0("album_", slug_seguro(alb_id), ".json"))
       res_a <- ejecutar_deezer_raw(paste0("https://api.deezer.com/album/", alb_id), pausa_s = 0.22)
@@ -837,7 +846,7 @@ if (isTRUE(params$adquirir_datos)) {
   if (length(pend_af2) > 0) {
     lotes_af2 <- split(pend_af2, ceiling(seq_along(pend_af2) / 30))
     ts_tag2 <- format(Sys.time(), "%Y%m%d_%H%M%S")
-    cat("Consultando ReccoBeats /audio-features (pase 2 por ISRC de declaradas) en", length(lotes_af2), "lote(s)...\n")
+    message("Consultando ReccoBeats /audio-features (pase 2 por ISRC de declaradas) en ", length(lotes_af2), " lote(s)...")
     for (idx in seq_along(lotes_af2)) {
       ids_lote <- lotes_af2[[idx]]
       res_rb <- tryCatch(
@@ -928,7 +937,7 @@ if (isTRUE(params$adquirir_datos)) {
       dplyr::slice_head(n = params$max_artistas_mb)
     
     if (nrow(artistas_pend) > 0) {
-      cat("Consultando MusicBrainz para artistas únicos:", nrow(artistas_pend), "\n")
+      message("Consultando MusicBrainz para artistas únicos: ", nrow(artistas_pend))
       for (k in seq_len(nrow(artistas_pend))) {
         art <- artistas_pend[k, ]
         res_mb <- tryCatch(
@@ -952,11 +961,11 @@ if (isTRUE(params$adquirir_datos)) {
       readr::write_csv(reg, ruta_registro)
     }
   }
-  cat("Adquisición incremental completada.\n")
-} else {
-  cat("Modo offline activo (adquirir_datos = false): no se enviaron peticiones HTTP; se leerán los JSON crudos de data/raw/.\n")
+  message("Adquisición incremental completada.")
 }
 ```
+
+`r if (isTRUE(params$adquirir_datos)) "Adquisición incremental ejecutada en esta sesión (el detalle de consultas queda en data/raw/registro_consultas.csv)." else "Modo offline activo (adquirir_datos = false): no se enviaron peticiones HTTP; todo se reconstruye desde los JSON crudos de data/raw/."`
 
 ---
 
@@ -1292,19 +1301,133 @@ enriquecer_desde_crudos <- function(df) {
 }
 
 base_canciones <- enriquecer_desde_crudos(canciones_participantes)
-
-cat("Registros totales en base_canciones:", nrow(base_canciones), "\n")
 ```
+
+**Base de canciones reconstruida:** `r nrow(base_canciones)` registros totales en `base_canciones`.
 
 ## Integración condicional del cuestionario y codificación de idioma
 
-La base socioeconómica (`data/cuestionario.xlsx`) y la codificación manual del idioma (`data/codificacion_idioma.csv`) se integran automáticamente cuando existan en `data/`. **Nunca se infiere el idioma automáticamente por país ni por nombre de artista.**
+<!-- [NUEVO - 2026-12-09] Integración estandarizada del formulario real (CSV o XLSX) con deduplicación auditable y manejo explícito de "Prefiero no responder" -->
+La base socioeconómica (`data/cuestionario.xlsx` o `data/EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv`) y la codificación manual del idioma (`data/codificacion_idioma.csv`) se integran automáticamente cuando existan en `data/`. **Nunca se infiere el idioma automáticamente por país ni por nombre de artista.**
 
 ```{r}
 #| label: cuestionario-e-idioma
 
-tiene_cuestionario <- file.exists(ruta_cuestionario)
+# [NUEVO - 2026-12-09] Detección automática de fuente de cuestionario (XLSX o CSV de Google Forms)
+ruta_cuestionario_activa <- dplyr::case_when(
+  file.exists(ruta_cuestionario) ~ ruta_cuestionario,
+  file.exists(ruta_cuestionario_csv) ~ ruta_cuestionario_csv,
+  TRUE ~ NA_character_
+)
+tiene_cuestionario <- !is.na(ruta_cuestionario_activa)
 tiene_idioma       <- file.exists(ruta_idioma)
+
+# [NUEVO - 2026-12-09] Función estandarizadora escalable para las columnas reales A–U (10 a 100+ registros)
+estandarizar_cuestionario <- function(df_raw) {
+  # Convertimos todo a texto para estandarizar sin errores de tipo entre CSV y XLSX
+  df_chr <- df_raw |> dplyr::mutate(dplyr::across(dplyr::everything(), as.character))
+  if (ncol(df_chr) < 21L) {
+    stop("El formulario tiene menos de 21 columnas esperadas (A–U). Columnas halladas: ", ncol(df_chr))
+  }
+  
+  # Asignamos nombres canónicos por posición A–U (robusto ante tildes o signos en encabezados)
+  nombres_canon <- c(
+    "marca_temporal_raw", "acepta_participar", "codigo_persona_raw", "edad_raw",
+    "sexo", "estrato_raw", "nivel_educativo", "nivel_educativo_padres",
+    "ocupacion", "ingreso_hogar_raw", "zona_residencia", "municipio",
+    "estudiante_unal", "tipo_cuenta_spotify", "horas_musica_dia",
+    "cantidad_guardadas_cat", "listado_50_raw", "listado_todas_raw",
+    "listado_30_raw", "practica_instrumental_raw", "situacion_escucha"
+  )
+  names(df_chr)[seq_len(21L)] <- nombres_canon
+  
+  limpiar_celda <- function(x) {
+    out <- stringr::str_squish(as.character(x))
+    ifelse(is.na(out) | !nzchar(out), NA_character_, out)
+  }
+  
+  df_limpio <- df_chr |>
+    dplyr::mutate(dplyr::across(dplyr::everything(), limpiar_celda)) |>
+    dplyr::filter(!is.na(codigo_persona_raw) | !is.na(marca_temporal_raw)) |>
+    dplyr::mutate(
+      fila_formulario = dplyr::row_number(),
+      codigo_persona = toupper(stringr::str_replace_all(codigo_persona_raw, "\\s+", "")),
+      marca_temporal = suppressWarnings(as.POSIXct(
+        marca_temporal_raw,
+        tryFormats = c("%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S", "%d/%m/%Y %H:%M", "%Y-%m-%d %H:%M"),
+        tz = "America/Bogota"
+      )),
+      consiente = stringr::str_detect(tolower(dplyr::coalesce(acepta_participar, "")), "^s[ií]"),
+      edad = suppressWarnings(as.numeric(edad_raw)),
+      # [NUEVO - 2026-12-09] No respuesta o "No sabe o no aplica" pasan a NA analítico sin imputar
+      estrato_num = ifelse(estrato_raw %in% as.character(1:6), as.integer(estrato_raw), NA_integer_),
+      estrato = factor(estrato_num, levels = 1:6, ordered = TRUE),
+      ingreso_hogar = factor(
+        dplyr::case_when(
+          ingreso_hogar_raw %in% c(
+            "Menos de 1 SMMLV", "De 1 a menos de 2 SMMLV",
+            "De 2 a menos de 4 SMMLV", "De 4 a 6 SMMLV, inclusive", "Más de 6 SMMLV"
+          ) ~ ingreso_hogar_raw,
+          TRUE ~ NA_character_
+        ),
+        levels = c(
+          "Menos de 1 SMMLV", "De 1 a menos de 2 SMMLV",
+          "De 2 a menos de 4 SMMLV", "De 4 a 6 SMMLV, inclusive", "Más de 6 SMMLV"
+        ),
+        ordered = TRUE
+      ),
+      practica_instrumental = factor(
+        dplyr::case_when(
+          practica_instrumental_raw %in% c("Nunca", "Sí, anteriormente", "Sí, actualmente") ~ practica_instrumental_raw,
+          TRUE ~ NA_character_
+        ),
+        levels = c("Nunca", "Sí, anteriormente", "Sí, actualmente"),
+        ordered = TRUE
+      ),
+      practica_instrumental_bin = factor(
+        dplyr::case_when(
+          practica_instrumental_raw == "Nunca" ~ "No",
+          practica_instrumental_raw %in% c("Sí, anteriormente", "Sí, actualmente") ~ "Sí",
+          TRUE ~ NA_character_
+        ),
+        levels = c("No", "Sí")
+      ),
+      tipo_cuenta_spotify = factor(
+        tipo_cuenta_spotify,
+        levels = c("Premium", "Gratuita", "No utiliza Spotify")
+      ),
+      horas_musica_dia = factor(
+        horas_musica_dia,
+        levels = c("Menos de 1 hora", "De 1 a 3 horas", "Más de 3 horas"),
+        ordered = TRUE
+      ),
+      tiene_texto_qs = !is.na(listado_50_raw) | !is.na(listado_todas_raw) | !is.na(listado_30_raw),
+      # Puntaje de completitud analítica (excluye "Prefiero no responder")
+      n_campos_validos =
+        (!is.na(edad)) + (!is.na(estrato)) + (!is.na(ingreso_hogar)) +
+        (!is.na(practica_instrumental)) + (!is.na(tipo_cuenta_spotify)) + (!is.na(horas_musica_dia)) +
+        rowSums(dplyr::across(
+          c(sexo, nivel_educativo, nivel_educativo_padres, ocupacion, zona_residencia, municipio, estudiante_unal, situacion_escucha),
+          ~ !is.na(.x) & tolower(.x) != "prefiero no responder"
+        ))
+    ) |>
+    dplyr::filter(consiente & !is.na(codigo_persona))
+  
+  # [NUEVO - 2026-12-09] Auditoría y resolución determinística de duplicados (conserva envío más reciente)
+  duplicados_df <- df_limpio |>
+    dplyr::add_count(codigo_persona, name = "n_envios") |>
+    dplyr::filter(n_envios > 1L) |>
+    dplyr::arrange(codigo_persona, dplyr::desc(n_campos_validos), dplyr::desc(marca_temporal), dplyr::desc(fila_formulario)) |>
+    dplyr::group_by(codigo_persona) |>
+    dplyr::mutate(registro_conservado = dplyr::row_number() == 1L) |>
+    dplyr::ungroup()
+  
+  cuestionario_unico <- df_limpio |>
+    dplyr::arrange(codigo_persona, dplyr::desc(n_campos_validos), dplyr::desc(marca_temporal), dplyr::desc(fila_formulario)) |>
+    dplyr::distinct(codigo_persona, .keep_all = TRUE)
+  
+  list(datos = cuestionario_unico, duplicados = duplicados_df, total_validos = nrow(df_limpio))
+}
 
 if (tiene_idioma) {
   cod_idioma <- readr::read_csv(
@@ -1312,6 +1435,7 @@ if (tiene_idioma) {
     col_types = readr::cols(.default = readr::col_character()),
     show_col_types = FALSE
   ) |>
+    dplyr::distinct(clave_api, .keep_all = TRUE) |>
     dplyr::select(clave_api, idioma_cancion)
   base_canciones <- base_canciones |> dplyr::left_join(cod_idioma, by = "clave_api")
 } else {
@@ -1319,16 +1443,72 @@ if (tiene_idioma) {
 }
 
 if (tiene_cuestionario) {
-  cuestionario <- readxl::read_excel(ruta_cuestionario)
-  cat("Cuestionario socioeconómico cargado:", nrow(cuestionario), "filas.\n")
+  ext_cuest <- tolower(tools::file_ext(ruta_cuestionario_activa))
+  cuest_crudo <- if (ext_cuest == "csv") {
+    readr::read_csv(
+      ruta_cuestionario_activa,
+      col_types = readr::cols(.default = readr::col_character()),
+      show_col_types = FALSE,
+      progress = FALSE
+    )
+  } else {
+    hojas <- readxl::excel_sheets(ruta_cuestionario_activa)
+    hoja_obj <- ifelse("Respuestas de formulario 1" %in% hojas, "Respuestas de formulario 1", hojas[1])
+    readxl::read_excel(ruta_cuestionario_activa, sheet = hoja_obj, col_types = "text")
+  }
+  res_cuest <- estandarizar_cuestionario(cuest_crudo)
+  cuestionario <- res_cuest$datos
+  duplicados_cuestionario <- res_cuest$duplicados
+  msg_formulario <- paste0(
+    "**Formulario cargado** (", basename(ruta_cuestionario_activa), "): ",
+    res_cuest$total_validos, " filas con consentimiento, ",
+    nrow(cuestionario), " participantes únicos. ",
+    "Columnas Q–S con contenido en la hoja: ", sum(cuestionario$tiene_texto_qs), "."
+  )
 } else {
   cuestionario <- NULL
-  cat(
-    "ESTADO DE RECOLECCIÓN: Aún no se encuentra 'data/cuestionario.xlsx' ni 'data/codificacion_idioma.csv'.\n",
-    "Se ejecutan los análisis musicales preliminares sobre las listas disponibles; el cruce socioeconómico se activará automáticamente al incorporar esos archivos.\n"
+  duplicados_cuestionario <- tibble::tibble()
+  msg_formulario <- paste0(
+    "**Estado de recolección:** aún no se encuentra el archivo del formulario en data/. ",
+    "Se ejecutan únicamente los análisis musicales sobre las listas disponibles."
+  )
+}
+
+pendientes_idm <- base_canciones |>
+  dplyr::filter(is.na(idioma_cancion) | !nzchar(trimws(idioma_cancion))) |>
+  dplyr::group_by(clave_api) |>
+  dplyr::summarise(
+    titulo = dplyr::first(titulo),
+    artista_principal = dplyr::first(artista_principal),
+    artistas = dplyr::first(artistas),
+    n_participantes = dplyr::n_distinct(codigo_persona),
+    idioma_cancion = "",
+    .groups = "drop"
+  ) |>
+  dplyr::arrange(dplyr::desc(n_participantes), artista_principal, titulo)
+
+msg_idioma <- ""
+if (!tiene_idioma) {
+  ruta_plantilla_idm <- here::here("data", "plantilla_codificacion_idioma.csv")
+  readr::write_csv(pendientes_idm, ruta_plantilla_idm)
+  msg_idioma <- paste0(
+    "**Estado de idioma:** falta data/codificacion_idioma.csv (",
+    nrow(pendientes_idm), " canciones únicas pendientes). ",
+    "Plantilla generada en data/plantilla_codificacion_idioma.csv."
+  )
+} else if (nrow(pendientes_idm) > 0L) {
+  ruta_pend_idm <- here::here("data", "pendientes_codificacion_idioma.csv")
+  readr::write_csv(pendientes_idm, ruta_pend_idm)
+  msg_idioma <- paste0(
+    "**Estado de idioma:** hay ", nrow(pendientes_idm),
+    " canciones nuevas sin clasificar; exportadas en data/pendientes_codificacion_idioma.csv."
   )
 }
 ```
+
+`r msg_formulario`
+
+`r msg_idioma`
 
 ---
 
@@ -1359,15 +1539,19 @@ knitr::kable(
   caption = "Cobertura preliminar de APIs externas sobre filas retenidas según origen de la lista."
 )
 
-if (nrow(dz_busq_df) > 0) {
-  cat("\nResumen de validación de emparejamiento en Deezer para canciones declaradas:\n")
-  cat(
-    "- Consultadas sin ID previo:", nrow(dz_busq_df),
-    "| Emparejamiento aceptado:", sum(dz_busq_df$match_dz_valido, na.rm = TRUE),
-    "| Rechazado por baja similitud:", sum(!dz_busq_df$match_dz_valido, na.rm = TRUE), "\n"
+msg_dz_validacion <- if (nrow(dz_busq_df) > 0) {
+  paste0(
+    "**Validación del emparejamiento en Deezer (canciones declaradas):** ",
+    nrow(dz_busq_df), " consultadas sin ID previo; ",
+    sum(dz_busq_df$match_dz_valido, na.rm = TRUE), " emparejamientos aceptados; ",
+    sum(!dz_busq_df$match_dz_valido, na.rm = TRUE), " rechazados por baja similitud."
   )
+} else {
+  ""
 }
 ```
+
+`r msg_dz_validacion`
 
 ## Resúmenes descriptivos univariados de métricas musicales
 
@@ -1427,10 +1611,10 @@ if (nrow(metricas_principales) > 0) {
       x = "Valor de la métrica",
       y = "Frecuencia (canciones)"
     )
-} else {
-  cat("Aún no hay archivos JSON de ReccoBeats en data/raw/reccobeats/. Ejecute con adquirir_datos:true para poblar el piloto.\n")
 }
 ```
+
+`r if (nrow(metricas_principales) == 0) "Aún no hay archivos JSON de ReccoBeats en data/raw/reccobeats/. Ejecute con adquirir_datos:true para poblar el piloto."`
 
 ## Variabilidad intrapersonal vs. interpersonal, ICC y fiabilidad Spearman-Brown
 
@@ -1523,6 +1707,7 @@ Sobre los participantes provenientes de Spotify que cuentan exactamente con **50
 
 ```{r}
 #| label: estabilidad-30-vs-50
+#| results: asis
 
 ids_50 <- base_canciones |>
   dplyr::filter(origen_lista == "spotify") |>
@@ -1565,7 +1750,7 @@ if (length(ids_50) >= 2) {
     ))
   }
 } else {
-  cat("Se requieren al menos 2 participantes con 50 canciones para evaluar estabilidad.\n")
+  texto_md("Se requieren al menos 2 participantes con 50 canciones para evaluar estabilidad.")
 }
 ```
 
@@ -1574,7 +1759,7 @@ if (length(ids_50) >= 2) {
 Como algunas personas reportan 30 canciones (listas declaradas), una tiene 49 (`G04-P06`) y otras 50 (`Spotify`), comparar directamente el conteo crudo de artistas distintos sesgaría la diversidad hacia quien aporta más canciones. Por ello aplicamos **rarefacción reproducible sin reemplazo** ($k = 30$, $B = 200$ repeticiones):
 
 - **Riqueza esperada de artistas en 30 canciones:** promedio de artistas principales distintos al muestrear 30 canciones de la lista del participante.
-- **Diversidad de Shannon sobre géneros Deezer ($H$):** $H = -\sum_{g} p_g \ln(p_g)$, calculada también por rarefacción sobre las canciones que cuentan con etiqueta de género.
+- **Diversidad de Shannon sobre géneros Deezer ($H$):** $H = -\sum_{g} p_g \ln(p_g)$, calculada por rarefacción ($k = 30$) sobre las canciones que cuentan con etiqueta de género (`shannon_generos`). Quien tiene entre 10 y 29 canciones con género no puede rarefactarse a $k = 30$: su valor sin rarefacción se reporta aparte en `shannon_generos_bruto` y nunca se mezcla con `shannon_generos`.
 
 ```{r}
 #| label: rarefaccion-diversidad
@@ -1604,28 +1789,32 @@ rarefaccion_persona <- base_canciones |>
       -sum(props * log(props))
     }
     
+    # Valor rarefactado (k = 30): el único comparable entre personas
     shannon_gen_raref <- if (length(gen_vec) >= k_rar) {
       mean(replicate(B_rep, shannon_fn(sample(gen_vec, k_rar, replace = FALSE))))
-    } else if (length(gen_vec) >= 10) {
-      shannon_fn(gen_vec)
     } else {
       NA_real_
     }
+    # Valor bruto (sin rarefacción) con 10 o más canciones con género: columna separada, no comparable
+    shannon_gen_bruto <- if (length(gen_vec) >= 10L) shannon_fn(gen_vec) else NA_real_
     
     tibble::tibble(
       n_canciones_lista = n_p,
+      # [NUEVO - 2026-12-09] Bandera escalable para participantes con < 30 canciones
+      nota_tamano_lista = ifelse(n_p >= k_rar, "Completa (>= 30)", "Menor a 30 (< k)"),
       artistas_unicos_brutos = dplyr::n_distinct(art_vec),
       artistas_esperados_k30 = round(art_raref, 2),
       canciones_con_genero = length(gen_vec),
       generos_unicos_brutos = dplyr::n_distinct(gen_vec),
-      shannon_generos = round(shannon_gen_raref, 3)
+      shannon_generos = round(shannon_gen_raref, 3),
+      shannon_generos_bruto = round(shannon_gen_bruto, 3)
     )
   }) |>
   dplyr::ungroup()
 
 knitr::kable(
   rarefaccion_persona,
-  caption = "Diversidad artística rarefactada (k = 30, B = 200) y entropía de Shannon por géneros Deezer (PRELIMINAR)."
+  caption = "Diversidad artística rarefactada (k = 30, B = 200) y entropía de Shannon por géneros Deezer (PRELIMINAR). shannon_generos: rarefactada (k = 30); shannon_generos_bruto: sin rarefacción, no comparable entre personas."
 )
 ```
 
@@ -1634,19 +1823,86 @@ knitr::kable(
 ```{r}
 #| label: comparacion-spotify-vs-declarada
 
+# Cálculo escalable de género predominante (desempate determinístico solo por orden alfabético, según decisiones.md)
+calcular_moda_genero <- function(g_vec) {
+  valido <- !is.na(g_vec) & nzchar(trimws(g_vec))
+  g_ok <- trimws(g_vec[valido])
+  if (length(g_ok) == 0L) {
+    return(list(
+      genero_predominante = NA_character_,
+      generos_modales = NA_character_,
+      empate_genero = FALSE,
+      pct_genero_predominante = NA_real_,
+      n_con_genero = 0L
+    ))
+  }
+  tab <- sort(table(g_ok), decreasing = TRUE)
+  max_n <- max(tab)
+  modas <- sort(names(tab)[tab == max_n])
+  emp <- length(modas) > 1L
+  list(
+    genero_predominante = modas[1],
+    generos_modales = paste(modas, collapse = " / "),
+    empate_genero = emp,
+    pct_genero_predominante = round(100 * as.numeric(max_n) / length(g_ok), 1),
+    n_con_genero = length(g_ok)
+  )
+}
+
 resumen_por_persona <- base_canciones |>
   dplyr::group_by(codigo_persona, origen_lista) |>
-  dplyr::summarise(
-    n_canciones = dplyr::n(),
-    mediana_duracion_min = round(stats::median(duracion_min, na.rm = TRUE), 2),
-    mediana_anio = round(stats::median(anio_efectivo, na.rm = TRUE), 0),
-    prop_explicito = round(mean(explicito_ef, na.rm = TRUE), 3),
-    mediana_danceability = round(stats::median(danceability, na.rm = TRUE), 3),
-    mediana_energy = round(stats::median(energy, na.rm = TRUE), 3),
-    mediana_valence = round(stats::median(valence, na.rm = TRUE), 3),
-    mediana_dz_rank = round(stats::median(dz_rank, na.rm = TRUE), 0),
-    .groups = "drop"
+  dplyr::group_modify(function(df_p, key) {
+    mod_g <- calcular_moda_genero(df_p$dz_genero_principal)
+    
+    # [NUEVO - 2026-12-09] Métricas de idioma por participante (regla estricta de E1/E3)
+    idm <- tolower(trimws(dplyr::coalesce(df_p$idioma_cancion, "")))
+    n_clasif_ling <- sum(idm %in% c("ingles", "espanol", "otro"))
+    n_ing <- sum(idm == "ingles")
+    n_esp <- sum(idm == "espanol")
+    n_inst_multi <- sum(idm %in% c("instrumental", "multilingue"))
+    n_desc_idm <- sum(idm == "desconocido")
+    
+    prop_exp <- mean(df_p$explicito_ef, na.rm = TRUE)
+    
+    tibble::tibble(
+      n_canciones = nrow(df_p),
+      mediana_duracion_min = round(stats::median(df_p$duracion_min, na.rm = TRUE), 2),
+      mediana_anio = round(stats::median(df_p$anio_efectivo, na.rm = TRUE), 0),
+      prop_explicito = ifelse(is.nan(prop_exp), NA_real_, round(prop_exp, 3)),
+      mediana_danceability = round(stats::median(df_p$danceability, na.rm = TRUE), 3),
+      mediana_energy = round(stats::median(df_p$energy, na.rm = TRUE), 3),
+      mediana_valence = round(stats::median(df_p$valence, na.rm = TRUE), 3),
+      mediana_tempo = round(stats::median(df_p$tempo, na.rm = TRUE), 1),
+      mediana_dz_rank = round(stats::median(df_p$dz_rank, na.rm = TRUE), 0),
+      n_con_genero = mod_g$n_con_genero,
+      genero_predominante = mod_g$genero_predominante,
+      generos_modales = mod_g$generos_modales,
+      empate_genero = mod_g$empate_genero,
+      pct_genero_predominante = mod_g$pct_genero_predominante,
+      n_idioma_clasificadas = n_clasif_ling,
+      prop_ingles = ifelse(n_clasif_ling > 0L, round(n_ing / n_clasif_ling, 3), NA_real_),
+      prop_espanol = ifelse(n_clasif_ling > 0L, round(n_esp / n_clasif_ling, 3), NA_real_),
+      n_inst_multi = n_inst_multi,
+      n_idioma_desconocido = n_desc_idm
+    )
+  }) |>
+  dplyr::ungroup()
+
+# [NUEVO - 2026-12-09] Base única a nivel persona (listas enriquecidas + rarefacción + formulario)
+base_personas <- resumen_por_persona |>
+  dplyr::left_join(
+    rarefaccion_persona |> dplyr::select(codigo_persona, nota_tamano_lista, artistas_esperados_k30, shannon_generos, shannon_generos_bruto),
+    by = "codigo_persona"
   )
+
+# Consentimiento: `cuestionario` ya contiene solo registros con consentimiento válido, así que una lista
+# sin registro válido en el formulario se EXCLUYE de base_personas (no solo se alerta).
+codigos_sin_consentimiento <- character(0)
+if (tiene_cuestionario) {
+  codigos_sin_consentimiento <- setdiff(base_personas$codigo_persona, cuestionario$codigo_persona)
+  base_personas <- base_personas |>
+    dplyr::inner_join(cuestionario, by = "codigo_persona")
+}
 
 comp_origen <- resumen_por_persona |>
   dplyr::group_by(origen_lista) |>
@@ -1668,22 +1924,394 @@ knitr::kable(
 )
 ```
 
-## Bloque socioeconómico y preguntas P1–P3 (activación automática)
+`r if (length(codigos_sin_consentimiento) > 0) paste0("**Alerta de cruce:** ", length(codigos_sin_consentimiento), " lista(s) en data/canciones/ sin consentimiento válido en el formulario (", paste(codigos_sin_consentimiento, collapse = ", "), "); se excluyen de la base por persona (base_personas).")`
 
-Cuando estén disponibles `data/cuestionario.xlsx` y `data/codificacion_idioma.csv`, este bloque ejecutará el cruce a nivel participante para responder descriptivamente las preguntas 1, 2 y 3 sin imputaciones ni supuestos infundados.
+---
+
+# Análisis del formulario y cumplimiento de objetivos {#sec-objetivos}
+
+<!-- [NUEVO - 2026-12-09] Sección escalable para n = 10 a n = 100+ participantes alineada con las preguntas replanteadas -->
+Este bloque integra el formulario socioeconómico estandarizado con la base musical por persona (`base_personas`). Cada subsección se adapta automáticamente al tamaño muestral disponible (ya sea un piloto con `n = 10` emparejados o la muestra ampliada de `50`–`100+` participantes) y reporta de forma transparente qué objetivos pueden evaluarse hoy y cuáles dependen de insumos aún pendientes.
 
 ```{r}
-#| label: bloque-socioeconomico-condicional
+#| label: utilidades-estadisticas-objetivos
 
-if (tiene_cuestionario && tiene_idioma) {
-  cat("Bases completas detectadas. Proceder con el cruce socioeconómico de las preguntas E1, E2 y E3.\n")
-  # Espacio listo para integrar nombres reales de columnas tras inspeccionar data/cuestionario.xlsx
-} else {
-  cat(
-    "Pendiente de datos socioeconómicos y codificación manual de idioma:\n",
-    "- Falta data/cuestionario.xlsx:", !tiene_cuestionario, "\n",
-    "- Falta data/codificacion_idioma.csv:", !tiene_idioma, "\n",
-    "Nota: No se fabrica ni estima automáticamente el idioma ni las variables familiares.\n"
+# [NUEVO - 2026-12-09] Helpers estadísticos con resguardo para muestras pequeñas o tablas dispersas
+cramer_v_seguro <- function(x, y) {
+  ok <- !is.na(x) & !is.na(y)
+  if (sum(ok) < 2L) {
+    return(list(n = sum(ok), v = NA_real_, chi2 = NA_real_, celdas_bajas_pct = NA_real_, nota = "Insuficientes observaciones válidas"))
+  }
+  tab <- table(droplevels(as.factor(x[ok])), droplevels(as.factor(y[ok])))
+  tab <- tab[rowSums(tab) > 0, colSums(tab) > 0, drop = FALSE]
+  if (nrow(tab) < 2L || ncol(tab) < 2L) {
+    return(list(n = sum(tab), v = NA_real_, chi2 = NA_real_, celdas_bajas_pct = NA_real_, nota = "Tabla menor a 2x2 (una sola categoría observada)"))
+  }
+  chi <- suppressWarnings(stats::chisq.test(tab, correct = FALSE))
+  k_min <- min(nrow(tab) - 1L, ncol(tab) - 1L)
+  v_val <- sqrt(as.numeric(chi$statistic) / (sum(tab) * k_min))
+  bajas_pct <- round(100 * mean(chi$expected < 5), 1)
+  list(
+    n = sum(tab),
+    v = round(v_val, 3),
+    chi2 = round(as.numeric(chi$statistic), 3),
+    celdas_bajas_pct = bajas_pct,
+    nota = ifelse(bajas_pct > 20, "Advertencia: >20% de celdas con frecuencia esperada < 5 (interpretar solo descriptivamente)", "OK")
   )
+}
+
+agrupar_generos_para_cruce <- function(g_vec, max_cats = 6L) {
+  g_chr <- as.character(g_vec)
+  ok <- !is.na(g_chr) & nzchar(g_chr)
+  if (sum(ok) == 0L) return(factor(g_chr))
+  conteo <- sort(table(g_chr[ok]), decreasing = TRUE)
+  if (length(conteo) <= max_cats) {
+    return(factor(g_chr, levels = names(conteo)))
+  }
+  top_cats <- names(conteo)[seq_len(max_cats - 1L)]
+  g_agrup <- ifelse(is.na(g_chr), NA_character_, ifelse(g_chr %in% top_cats, g_chr, "Otros géneros"))
+  factor(g_agrup, levels = c(top_cats, "Otros géneros"))
+}
+```
+
+## Auditoría del formulario y cobertura frente a listas musicales
+
+```{r}
+#| label: auditoria-formulario-y-cobertura
+#| results: asis
+
+if (tiene_cuestionario) {
+  # [NUEVO - 2026-12-09] Reportar duplicados detectados y resueltos en Código del participante
+  if (nrow(duplicados_cuestionario) > 0) {
+    print(knitr::kable(
+      duplicados_cuestionario |>
+        dplyr::select(codigo_persona, marca_temporal_raw, estrato_raw, ingreso_hogar_raw, practica_instrumental_raw),
+      caption = "Duplicados detectados en el formulario (se conserva el envío más reciente por código)."
+    ))
+  } else {
+    texto_md("Sin códigos duplicados en el formulario.")
+  }
+  
+  cuestionario_estado <- cuestionario |>
+    dplyr::mutate(
+      estado_lista_musical = ifelse(
+        codigo_persona %in% base_personas$codigo_persona,
+        "Con lista musical",
+        "Pendiente de lista"
+      )
+    )
+  
+  resumen_cobertura_form <- cuestionario_estado |>
+    dplyr::count(estado_lista_musical, name = "n_participantes") |>
+    dplyr::mutate(pct = round(100 * n_participantes / sum(n_participantes), 1))
+  
+  print(knitr::kable(
+    resumen_cobertura_form,
+    caption = "Cobertura de listas musicales sobre los participantes únicos del formulario."
+  ))
+  
+  # [NUEVO - 2026-12-09] Perfil socioeconómico completo del formulario comparando quienes ya tienen lista vs. pendientes
+  perfil_vars <- dplyr::bind_rows(
+    cuestionario_estado |>
+      dplyr::mutate(variable = "Estrato (Col. F)", categoria = dplyr::coalesce(as.character(estrato), estrato_raw)) |>
+      dplyr::count(variable, categoria, estado_lista_musical),
+    cuestionario_estado |>
+      dplyr::mutate(variable = "Ingreso hogar (Col. J)", categoria = dplyr::coalesce(as.character(ingreso_hogar), ingreso_hogar_raw)) |>
+      dplyr::count(variable, categoria, estado_lista_musical),
+    cuestionario_estado |>
+      dplyr::mutate(variable = "Práctica instrumental (Col. T)", categoria = dplyr::coalesce(as.character(practica_instrumental), "Sin dato")) |>
+      dplyr::count(variable, categoria, estado_lista_musical)
+  ) |>
+    tidyr::pivot_wider(names_from = estado_lista_musical, values_from = n, values_fill = 0L) |>
+    dplyr::mutate(Total_formulario = rowSums(dplyr::across(where(is.numeric))))
+  
+  print(knitr::kable(
+    perfil_vars,
+    caption = "Distribución de variables clave del formulario según disponibilidad de lista musical."
+  ))
+  
+  # Visualización comparativa de cobertura (útil con n = 10 o n = 100)
+  # Orden lógico de categorías (no alfabético): estratos 1-6, tramos de SMMLV ordinales y práctica instrumental;
+  # al final van las respuestas sin valor analítico ("Prefiero no responder", "No sabe o no aplica", "Sin dato")
+  orden_categorias <- c(
+    as.character(1:6),
+    levels(cuestionario_estado$ingreso_hogar),
+    levels(cuestionario_estado$practica_instrumental)
+  )
+  
+  df_plot_cob <- cuestionario_estado |>
+    dplyr::transmute(
+      estado_lista_musical,
+      `Estrato (Col. F)` = dplyr::coalesce(as.character(estrato), estrato_raw, "Sin dato"),
+      `Ingreso mensual (Col. J)` = dplyr::coalesce(as.character(ingreso_hogar), ingreso_hogar_raw, "Sin dato"),
+      `Práctica instrumental (Col. T)` = dplyr::coalesce(as.character(practica_instrumental), practica_instrumental_raw, "Sin dato")
+    ) |>
+    tidyr::pivot_longer(
+      cols = -estado_lista_musical,
+      names_to = "variable",
+      values_to = "categoria"
+    ) |>
+    dplyr::count(variable, categoria, estado_lista_musical) |>
+    dplyr::mutate(
+      categoria = factor(
+        categoria,
+        levels = c(orden_categorias, setdiff(sort(unique(categoria)), orden_categorias))
+      )
+    )
+  
+  print(
+    ggplot(df_plot_cob, aes(x = categoria, y = n, fill = estado_lista_musical)) +
+      geom_col() +
+      facet_wrap(~ variable, scales = "free") +
+      coord_flip() +
+      scale_fill_manual(values = c("Con lista musical" = "#1DB954", "Pendiente de lista" = "#B0BEC5"), name = "Estado") +
+      labs(
+        title = "Cobertura actual de listas musicales sobre el formulario aplicado",
+        subtitle = paste0("Participantes únicos en formulario: ", nrow(cuestionario_estado),
+                          " | Emparejados con canciones: ", sum(cuestionario_estado$estado_lista_musical == "Con lista musical")),
+        x = NULL,
+        y = "Número de participantes"
+      )
+  )
+} else {
+  texto_md("No hay archivo de formulario cargado.")
+}
+```
+
+## Pregunta específica 1 (E1): Estrato socioeconómico (Col. F) y proporción de canciones en inglés
+
+```{r}
+#| label: objetivo-e1-estrato-ingles
+#| results: asis
+
+# [NUEVO - 2026-12-09] Bloque E1 automático (requiere formulario + codificacion_idioma.csv)
+if (tiene_cuestionario && tiene_idioma) {
+  df_e1 <- base_personas |>
+    dplyr::filter(!is.na(estrato) & !is.na(prop_ingles))
+  
+  texto_md("Participantes válidos para E1 (estrato válido + idioma clasificado):", nrow(df_e1))
+  
+  if (nrow(df_e1) >= 1L) {
+    resumen_e1 <- df_e1 |>
+      dplyr::group_by(estrato) |>
+      dplyr::summarise(
+        n_participantes = dplyr::n(),
+        mediana_prop_ingles = round(stats::median(prop_ingles), 3),
+        ric_prop_ingles = round(stats::IQR(prop_ingles), 3),
+        media_prop_ingles = round(mean(prop_ingles), 3),
+        .groups = "drop"
+      )
+    print(knitr::kable(resumen_e1, caption = "E1: Proporción individual de canciones en inglés según estrato de vivienda."))
+    
+    if (nrow(df_e1) >= 3L && dplyr::n_distinct(df_e1$estrato_num) >= 2L) {
+      sp_e1 <- suppressWarnings(stats::cor.test(df_e1$estrato_num, df_e1$prop_ingles, method = "spearman", exact = FALSE))
+      texto_md(paste0("Correlación de Spearman (estrato vs. proporción en inglés): rho = ",
+                      round(as.numeric(sp_e1$estimate), 3), "; n = ", nrow(df_e1)))
+    }
+    
+    print(
+      ggplot(df_e1, aes(x = estrato, y = prop_ingles)) +
+        geom_boxplot(fill = "#2B5B84", alpha = 0.25, outlier.shape = NA) +
+        geom_jitter(width = 0.15, size = 2.5, color = "#2B5B84") +
+        scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
+        labs(
+          title = "E1: Proporción de canciones en inglés por estrato socioeconómico",
+          subtitle = paste0("n = ", nrow(df_e1), " participantes (unidad de análisis: persona)"),
+          x = "Estrato de la vivienda (Col. F)",
+          y = "Proporción de canciones en inglés"
+        )
+    )
+  }
+} else {
+  texto_md(paste0(
+    "**E1 en espera de codificación manual de idioma.**\n\n",
+    "- Formulario disponible: ", tiene_cuestionario, "\n",
+    "- Archivo data/codificacion_idioma.csv disponible: ", tiene_idioma, "\n\n",
+    "Regla: no se infiere el idioma automáticamente por artista ni por país."
+  ))
+}
+```
+
+## Pregunta específica 2 (E2): Ingreso mensual del hogar (Col. J) y género musical predominante
+
+```{r}
+#| label: objetivo-e2-ingreso-genero
+#| results: asis
+
+# [NUEVO - 2026-12-09] Bloque E2 ejecutable desde ya con los emparejados actuales y escalable a 100+
+if (tiene_cuestionario) {
+  df_e2 <- base_personas |>
+    dplyr::filter(!is.na(ingreso_hogar) & !is.na(genero_predominante)) |>
+    dplyr::mutate(genero_cruce = agrupar_generos_para_cruce(genero_predominante, max_cats = 6L))
+  
+  texto_md("Participantes válidos para E2 (ingreso válido + género Deezer):", nrow(df_e2), "de", nrow(base_personas), "con canciones.")
+  
+  if (nrow(df_e2) >= 2L) {
+    tabla_e2 <- df_e2 |>
+      dplyr::count(ingreso_hogar, genero_cruce) |>
+      dplyr::group_by(ingreso_hogar) |>
+      dplyr::mutate(pct_en_ingreso = round(100 * n / sum(n), 1)) |>
+      dplyr::ungroup()
+    
+    tabla_e2_ancha <- tabla_e2 |>
+      dplyr::mutate(etiqueta = paste0(n, " (", pct_en_ingreso, "%)")) |>
+      dplyr::select(ingreso_hogar, genero_cruce, etiqueta) |>
+      tidyr::pivot_wider(names_from = genero_cruce, values_from = etiqueta, values_fill = "0 (0%)")
+    
+    print(knitr::kable(
+      tabla_e2_ancha,
+      caption = "E2: Distribución de género predominante (Deezer) según ingreso mensual del hogar."
+    ))
+    
+    cv_e2 <- cramer_v_seguro(df_e2$ingreso_hogar, df_e2$genero_cruce)
+    texto_md(paste0(
+      "E2 V de Cramér = ", cv_e2$v, "; n = ", cv_e2$n,
+      "; celdas esperadas < 5: ", cv_e2$celdas_bajas_pct, " %; nota: ", cv_e2$nota
+    ))
+    
+    print(
+      ggplot(tabla_e2, aes(x = ingreso_hogar, y = n, fill = genero_cruce)) +
+        geom_col(position = "fill") +
+        scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+        coord_flip() +
+        labs(
+          title = "E2: Género musical predominante según ingreso mensual del hogar",
+          subtitle = paste0("n = ", nrow(df_e2), " participantes con dato válido", ifelse(nrow(df_e2) < 20, " (PILOTO PRELIMINAR)", "")),
+          x = "Ingreso mensual total del hogar (Col. J)",
+          y = "Proporción dentro del tramo de ingreso",
+          fill = "Género predominante"
+        )
+    )
+  } else {
+    texto_md("Se requieren al menos 2 participantes con ingreso válido y género identificado para E2.")
+  }
+}
+```
+
+## Pregunta específica 3 (E3): Práctica instrumental (Col. T) frente a género predominante e idioma
+
+```{r}
+#| label: objetivo-e3-instrumento
+#| results: asis
+
+# [NUEVO - 2026-12-09] Bloque E3 escalable: parte de género corre desde ya; parte de idioma se activa con codificacion_idioma.csv
+if (tiene_cuestionario) {
+  df_e3_gen <- base_personas |>
+    dplyr::filter(!is.na(practica_instrumental) & !is.na(genero_predominante)) |>
+    dplyr::mutate(genero_cruce = agrupar_generos_para_cruce(genero_predominante, max_cats = 6L))
+  
+  texto_md("Participantes válidos para E3 (género):", nrow(df_e3_gen))
+  
+  if (nrow(df_e3_gen) >= 2L) {
+    tabla_e3_gen <- df_e3_gen |>
+      dplyr::count(practica_instrumental_bin, genero_cruce) |>
+      dplyr::group_by(practica_instrumental_bin) |>
+      dplyr::mutate(pct_grupo = round(100 * n / sum(n), 1)) |>
+      dplyr::ungroup()
+    
+    print(knitr::kable(
+      tabla_e3_gen |>
+        dplyr::mutate(etiqueta = paste0(n, " (", pct_grupo, "%)")) |>
+        dplyr::select(practica_instrumental_bin, genero_cruce, etiqueta) |>
+        tidyr::pivot_wider(names_from = genero_cruce, values_from = etiqueta, values_fill = "0 (0%)"),
+      caption = "E3: Género predominante según práctica instrumental (Sí vs. No)."
+    ))
+    
+    cv_e3 <- cramer_v_seguro(df_e3_gen$practica_instrumental_bin, df_e3_gen$genero_cruce)
+    texto_md(paste0(
+      "E3 (género vs. práctica instrumental binaria) V de Cramér = ", cv_e3$v,
+      "; n = ", cv_e3$n, "; nota: ", cv_e3$nota
+    ))
+    
+    print(
+      ggplot(tabla_e3_gen, aes(x = practica_instrumental_bin, y = n, fill = genero_cruce)) +
+        geom_col(position = "fill") +
+        scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
+        labs(
+          title = "E3: Género musical predominante según práctica instrumental",
+          subtitle = paste0("n = ", nrow(df_e3_gen), " participantes", ifelse(nrow(df_e3_gen) < 20, " (PILOTO PRELIMINAR)", "")),
+          x = "¿Toca o ha tocado algún instrumento musical? (Col. T)",
+          y = "Proporción de participantes",
+          fill = "Género predominante"
+        )
+    )
+  }
+  
+  if (tiene_idioma) {
+    df_e3_idm <- base_personas |>
+      dplyr::filter(!is.na(practica_instrumental) & !is.na(prop_ingles))
+    if (nrow(df_e3_idm) >= 2L) {
+      res_e3_idm <- df_e3_idm |>
+        dplyr::group_by(practica_instrumental_bin) |>
+        dplyr::summarise(
+          n = dplyr::n(),
+          mediana_prop_ingles = round(stats::median(prop_ingles), 3),
+          ric_prop_ingles = round(stats::IQR(prop_ingles), 3),
+          media_prop_ingles = round(mean(prop_ingles), 3),
+          .groups = "drop"
+        )
+      print(knitr::kable(res_e3_idm, caption = "E3: Proporción de canciones en inglés según práctica instrumental."))
+      
+      print(
+        ggplot(df_e3_idm, aes(x = practica_instrumental_bin, y = prop_ingles, fill = practica_instrumental_bin)) +
+          geom_boxplot(alpha = 0.35, outlier.shape = NA) +
+          geom_jitter(width = 0.15, size = 2.5) +
+          scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
+          guides(fill = "none") +
+          labs(
+            title = "E3: Proporción de canciones en inglés según práctica instrumental",
+            x = "¿Toca o ha tocado algún instrumento musical? (Col. T)",
+            y = "Proporción en inglés"
+          )
+      )
+    }
+  } else {
+    texto_md("E3 (componente de idioma) pendiente de data/codificacion_idioma.csv.")
+  }
+}
+```
+
+## Pregunta general: Perfil musical integral según contexto del hogar y formación musical
+
+```{r}
+#| label: objetivo-general-integrado
+#| results: asis
+
+# [NUEVO - 2026-12-09] Síntesis integral escalable a nivel persona (métricas acústicas, diversidad, género e idioma)
+if (tiene_cuestionario && nrow(base_personas) >= 2L) {
+  tabla_persona_completa <- base_personas |>
+    dplyr::select(
+      codigo_persona, origen_lista, n_canciones, estrato, ingreso_hogar,
+      practica_instrumental, genero_predominante, pct_genero_predominante,
+      prop_ingles, artistas_esperados_k30, shannon_generos, shannon_generos_bruto,
+      mediana_danceability, mediana_energy, mediana_valence, mediana_tempo
+    )
+  
+  print(knitr::kable(
+    tabla_persona_completa,
+    caption = paste0("Base integrada a nivel persona (n = ", nrow(tabla_persona_completa),
+                     ifelse(nrow(tabla_persona_completa) < 20, ", PILOTO PRELIMINAR", ""), ").")
+  ))
+  
+  resumen_gen_inst <- base_personas |>
+    dplyr::filter(!is.na(practica_instrumental_bin)) |>
+    dplyr::group_by(practica_instrumental_bin) |>
+    dplyr::summarise(
+      n_personas = dplyr::n(),
+      mediana_danceability = round(stats::median(mediana_danceability, na.rm = TRUE), 3),
+      mediana_energy = round(stats::median(mediana_energy, na.rm = TRUE), 3),
+      mediana_valence = round(stats::median(mediana_valence, na.rm = TRUE), 3),
+      mediana_tempo = round(stats::median(mediana_tempo, na.rm = TRUE), 1),
+      mediana_shannon_gen = round(stats::median(shannon_generos, na.rm = TRUE), 3),
+      mediana_prop_ingles = ifelse(all(is.na(prop_ingles)), NA_real_, round(stats::median(prop_ingles, na.rm = TRUE), 3)),
+      .groups = "drop"
+    )
+  
+  print(knitr::kable(
+    resumen_gen_inst,
+    caption = "Perfil musical comparado por práctica instrumental (Pregunta General)."
+  ))
+} else {
+  texto_md("Se requiere el formulario y al menos 2 participantes emparejados para generar la síntesis integral.")
 }
 ```
