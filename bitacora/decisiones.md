@@ -3,8 +3,19 @@
 > **Estado actual:** Fase de recolección abierta. Todo análisis numérico actual debe rotularse como **PRELIMINAR** hasta completar la muestra y adjuntar la base socioeconómica (`data/cuestionario.xlsx`).
 
 ## 1. Registro y trazabilidad de preguntas de investigación
-- Las cuatro preguntas originales (general + específicas 1, 2 y 3) se conservan **intactas** sin modificaciones unilaterales.
-- **Pendiente de verificación por el grupo:** confirmar con la fecha real del envío del formulario Google Forms / acta del grupo la fecha exacta de registro previo de las preguntas antes de iniciar la recolección.
+- Las cuatro preguntas iniciales (formuladas antes de revisar la estructura final de columnas del cuestionario) consultaban contexto familiar, tipo de familia y frecuencia de escucha parental.
+<!-- [NUEVO - 2026-12-09] Replanteamiento oficial alineado con columnas A–U del formulario aplicado -->
+- **Actualización 2026-12-09 (alineación con el formulario real `EDAED - Respuestas del estudio musical`):** Dado que el instrumento aplicado en Google Forms (columnas A–U) no incluyó tipo de familia ni frecuencia de escucha parental, sino **estrato (Col. F)**, **ingreso mensual total del hogar (Col. J)** y **práctica instrumental (Col. T)**, se replantean las preguntas **General**, **E2** y **E3** para corresponder fielmente a las variables realmente medidas (manteniendo intacta la **E1**).
+- **Pendiente de verificación por el grupo:** confirmar con el acta del grupo la fecha exacta de cierre de recolección y recuperación de las listas faltantes (`P05`, `P11`, `P13`–`P52`), ya que en el formulario exportado las columnas `Q–S` vienen vacías.
+
+<!-- [NUEVO - 2026-12-09] Reglas de estandarización y deduplicación del formulario real -->
+## 1B. Reglas de estandarización del formulario (`A–U`) y escalabilidad
+- **Detección flexible de fuente:** El reporte acepta automáticamente `data/EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv` o `data/cuestionario.xlsx` (hoja `Respuestas de formulario 1`).
+- **Limpieza y consentimiento:** Se descartan filas completamente vacías y se exige consentimiento afirmativo en la Columna B (`Sí, acepto participar`).
+- **Duplicados de código (`G04-PXX`):** En el corte de 54 filas válidas (50 códigos únicos), `G04-P01`, `G04-P28`, `G04-P30` y `G04-P31` registran 2 envíos. Regla determinística: conservar un registro único por `codigo_persona` (el más reciente según `marca_temporal`, priorizando registros completos) y reportar la tabla de duplicados detectados.
+- **Tratamiento de no respuesta:** El valor `"Prefiero no responder"` se convierte en `NA` analítico (sin imputación), reportando explícitamente la frecuencia de no respuesta.
+- **Género predominante (Cols. Q–S / E2 y E3):** Se calcula por participante como la moda de `dz_genero_principal` sobre canciones con género identificado en Deezer (resolviendo empates por orden alfabético/documentado como empate y conservando además la tasa de cobertura por persona).
+- **Escalabilidad (`n = 10` a `n = 100+`):** Todos los bloques analíticos (tablas, rarefacción, gráficos y medidas de asociación) incorporan resguardos para tamaños muestrales pequeños o categorías poco pobladas sin fallar al escalar.
 
 ## 2. Hallazgos en listas musicales (`data/canciones/`)
 1. **`G04-P01.csv` (84 canciones, Exportify en español):** Ordenada de forma **ascendente** por `Añadido en` (2023-06-09 a 2026-11-11). Para tomar las 50 más recientes no se debe usar `head(50)`, sino ordenar descendentemente por fecha o conservar las filas 35–84. Contiene un ISRC repetido dentro del bloque reciente (`Sexy Bitch` con dos URIs distintos de Spotify, mismo ISRC `FRZID0900500`) y dos versiones de `Free` con distinto ISRC.
