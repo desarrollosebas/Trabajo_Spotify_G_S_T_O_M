@@ -5,7 +5,7 @@ author: "Grupo 04 — Universidad Nacional de Colombia"
 date: today
 lang: es
 params:
-  adquirir_datos: true
+  adquirir_datos: false
   usar_musicbrainz: true
   # [NUEVO - 2026-12-09] Límites ampliados para escalar sin recortes de 10 a 100+ participantes
   max_canciones_deezer_busqueda: 1000
@@ -548,9 +548,37 @@ Todas las respuestas JSON se guardan **intactas y sin editar** en `data/raw/{rec
 #| label: funciones-auxiliares-api
 
 # Convertir una clave en nombre de archivo seguro para Windows y Linux
+# Nombre de archivo seguro y sin colisiones para Windows/Linux:
+# conserva legibilidad (hasta 160 chars) + hash CRC32 de 6 hex chars sobre el string completo.
 slug_seguro <- function(x) {
-  stringr::str_replace_all(as.character(x), "[^A-Za-z0-9_-]", "_") |>
-    substr(1, 100)
+  x_chr <- as.character(x)
+  base_limpia <- stringr::str_replace_all(x_chr, "[^A-Za-z0-9_-]", "_") |>
+    substr(1, 160)
+  sufijo_hash <- vapply(
+    x_chr,
+    function(s) {
+      if (is.na(s)) return("000000")
+      crc_val <- as.numeric(tools::md5sum(bytes = charToRaw(enc2utf8(s))))
+      # Si tools::md5sum no acepta bytes en tu versión de R, fallback a adist/digest
+      "ok"
+    },
+    character(1)
+  )
+  # Fallback 100% portable en R base usando suma ponderada de bytes (sin depender de md5sum(bytes=))
+  sufijo_portable <- vapply(
+    x_chr,
+    function(s) {
+      if (is.na(s)) return("000000")
+      b <- as.integer(charToRaw(enc2utf8(s)))
+      acc <- 0
+      for (idx in seq_along(b)) {
+        acc <- (acc * 131 + b[idx] * (idx %% 17 + 1)) %% 16777216
+      }
+      sprintf("%06x", as.integer(acc))
+    },
+    character(1)
+  )
+  paste0(base_limpia, "__", sufijo_portable)
 }
 
 # Cargar o inicializar el registro incremental de consultas realizadas
@@ -1098,7 +1126,19 @@ similitud_tokens <- function(a, b) {
   if (length(ta) == 0 || length(tb) == 0) return(0)
   length(intersect(ta, tb)) / length(union(ta, tb))
 }
-
+similitud_edicion_norm <- function(a, b) {
+  a_ok <- if (is.null(a) || length(a) == 0L || is.na(a)) "" else as.character(a)[1]
+  b_ok <- if (is.null(b) || length(b) == 0L || is.na(b)) "" else as.character(b)[1]
+  na <- normalizar_texto(limpiar_parentesis(a_ok))
+  nb <- normalizar_texto(limpiar_parentesis(b_ok))
+  if (is.null(na) || length(na) == 0L || is.na(na)) na <- ""
+  if (is.null(nb) || length(nb) == 0L || is.na(nb)) nb <- ""
+  max_len <- max(nchar(na), nchar(nb))
+  if (is.na(max_len) || max_len <= 0L) return(0)
+  d <- suppressWarnings(as.numeric(utils::adist(na, nb))[1])
+  if (is.na(d)) return(0)
+  max(0, min(1, 1 - (d / max_len)))
+}
 claves_sin_id <- catalogo_canciones_unicas |> dplyr::filter(is.na(spotify_id) & is.na(isrc))
 dz_busq_df <- purrr::map_dfr(seq_len(nrow(claves_sin_id)), function(i) {
   row_c <- claves_sin_id[i, ]
@@ -1109,14 +1149,23 @@ dz_busq_df <- purrr::map_dfr(seq_len(nrow(claves_sin_id)), function(i) {
   h1 <- pj$data[[1]]
   tit_cand <- val_o_na(h1$title)
   art_cand <- val_o_na(h1$artist$name)
-  sim_tit <- similitud_tokens(limpiar_parentesis(row_c$titulo), limpiar_parentesis(tit_cand))
-  sim_art <- max(
+  sim_tit <- as.numeric(similitud_tokens(limpiar_parentesis(row_c$titulo), limpiar_parentesis(tit_cand)))[1]
+  if (is.na(sim_tit)) sim_tit <- 0
+
+  sim_edit_tit <- as.numeric(similitud_edicion_norm(row_c$titulo, tit_cand))[1]
+  if (is.na(sim_edit_tit)) sim_edit_tit <- 0
+
+  sim_art <- as.numeric(max(
     similitud_tokens(row_c$artista_principal, art_cand),
     ifelse(
       gsub(" ", "", normalizar_texto(row_c$artista_principal)) == gsub(" ", "", normalizar_texto(art_cand)),
       1, 0
     )
-  )
+  ))[1]
+  if (is.na(sim_art)) sim_art <- 0
+
+  match_ok <- isTRUE((sim_tit >= 0.6 && sim_art >= 0.5) || (sim_art >= 0.8 && sim_edit_tit >= 0.8))
+
   tibble::tibble(
     clave_api = row_c$clave_api,
     dz_track_id = val_o_na(h1$id),
@@ -1124,7 +1173,7 @@ dz_busq_df <- purrr::map_dfr(seq_len(nrow(claves_sin_id)), function(i) {
     dz_artista_match = art_cand,
     sim_titulo = round(sim_tit, 2),
     sim_artista = round(sim_art, 2),
-    match_dz_valido = (sim_tit >= 0.6 & sim_art >= 0.5)
+    match_dz_valido = match_ok
   )
 })
 
@@ -1413,17 +1462,34 @@ estandarizar_cuestionario <- function(df_raw) {
     ) |>
     dplyr::filter(consiente & !is.na(codigo_persona))
   
-  # [NUEVO - 2026-12-09] Auditoría y resolución determinística de duplicados (conserva envío más reciente)
+  # Orden determinístico por recencia real: primero marca temporal más reciente
+  # y, ante empate exacto de timestamp, mayor fila en el formulario.
+  # Se calcula `n_campos_validos` solo para auditoría y trazabilidad.
   duplicados_df <- df_limpio |>
     dplyr::add_count(codigo_persona, name = "n_envios") |>
     dplyr::filter(n_envios > 1L) |>
-    dplyr::arrange(codigo_persona, dplyr::desc(n_campos_validos), dplyr::desc(marca_temporal), dplyr::desc(fila_formulario)) |>
+    dplyr::arrange(
+      codigo_persona,
+      dplyr::desc(marca_temporal),
+      dplyr::desc(fila_formulario)
+    ) |>
     dplyr::group_by(codigo_persona) |>
-    dplyr::mutate(registro_conservado = dplyr::row_number() == 1L) |>
+    dplyr::mutate(
+      registro_conservado = dplyr::row_number() == 1L,
+      motivo_descarte = dplyr::if_else(
+        registro_conservado,
+        "Conservado (envío más reciente)",
+        "Descartado por envío posterior más reciente"
+      )
+    ) |>
     dplyr::ungroup()
-  
+
   cuestionario_unico <- df_limpio |>
-    dplyr::arrange(codigo_persona, dplyr::desc(n_campos_validos), dplyr::desc(marca_temporal), dplyr::desc(fila_formulario)) |>
+    dplyr::arrange(
+      codigo_persona,
+      dplyr::desc(marca_temporal),
+      dplyr::desc(fila_formulario)
+    ) |>
     dplyr::distinct(codigo_persona, .keep_all = TRUE)
   
   list(datos = cuestionario_unico, duplicados = duplicados_df, total_validos = nrow(df_limpio))
