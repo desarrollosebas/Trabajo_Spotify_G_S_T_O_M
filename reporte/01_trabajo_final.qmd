@@ -5,7 +5,7 @@ author: "Grupo 04 — Universidad Nacional de Colombia"
 date: today
 lang: es
 params:
-  adquirir_datos: false
+  adquirir_datos: true
   usar_musicbrainz: true
   # [NUEVO - 2026-12-09] Límites ampliados para escalar sin recortes de 10 a 100+ participantes
   max_canciones_deezer_busqueda: 1000
