@@ -1,0 +1,245 @@
+# Gráficas complementarias por pregunta {#sec-graficas}
+
+Estas gráficas complementan las de las secciones E1, E2 y E3. Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
+
+```{r}
+#| label: graf-preparacion
+
+dir_figs <- here::here("reporte", "figuras")
+dir.create(dir_figs, showWarnings = FALSE, recursive = TRUE)
+
+etiquetas_idioma <- c(espanol = "Español", ingles = "Inglés", multilingue = "Mixto",
+                      otro = "Otro", instrumental = "Instrumental")
+pal_idioma <- c("Español" = "#1b9e77", "Inglés" = "#d95f02", "Mixto" = "#7570b3",
+                "Otro" = "#e7298a", "Instrumental" = "#999999")
+pal_instrumento <- c("#bdbdbd", "#2B5B84")
+
+tema_graf <- theme_minimal(base_size = 11) +
+  theme(plot.title.position = "plot", plot.title = element_text(face = "bold"),
+        panel.grid.minor = element_blank())
+
+# Agrega "(n = k)" a cada categoría para que el tamaño de cada grupo quede visible
+con_n <- function(x) {
+  x <- droplevels(as.factor(x))
+  n <- table(x)
+  factor(x, levels = levels(x), labels = paste0(levels(x), "\n(n = ", n[levels(x)], ")"))
+}
+
+guardar_fig <- function(g, nombre, ancho = 8, alto = 5) {
+  ggplot2::ggsave(file.path(dir_figs, paste0(nombre, ".png")), g,
+                  width = ancho, height = alto, dpi = 300, bg = "white")
+  invisible(g)
+}
+
+pct_etq <- function(p) ifelse(p >= 0.05, scales::percent(p, accuracy = 1), "")
+
+graf_ok <- isTRUE(tiene_cuestionario) && exists("base_personas") && nrow(base_personas) > 0
+
+if (graf_ok) {
+  personas_g <- base_personas |>
+    dplyr::transmute(
+      codigo_persona,
+      prop_ingles,
+      genero_predominante,
+      estrato_g = con_n(factor(ifelse(is.na(estrato_num), NA, paste("Estrato", estrato_num)),
+                               levels = paste("Estrato", 1:6))),
+      ingreso_g = con_n(ingreso_hogar),
+      instrumento_g = con_n(factor(practica_instrumental_bin, levels = c("No", "Sí"),
+                                   labels = c("No toca", "Toca o ha tocado")))
+    )
+
+  canciones_g <- base_canciones |>
+    dplyr::inner_join(
+      personas_g |> dplyr::select(codigo_persona, estrato_g, ingreso_g, instrumento_g),
+      by = "codigo_persona"
+    ) |>
+    dplyr::mutate(
+      idioma = factor(unname(etiquetas_idioma[tolower(trimws(idioma_cancion))]),
+                      levels = unname(etiquetas_idioma)),
+      genero = agrupar_generos_para_cruce(dz_genero_principal, max_cats = 7L)
+    )
+
+  niveles_gen <- union(levels(canciones_g$genero), "Otros géneros")
+  personas_g <- personas_g |>
+    dplyr::mutate(genero_pred = factor(
+      dplyr::case_when(is.na(genero_predominante) ~ NA_character_,
+                       genero_predominante %in% niveles_gen ~ genero_predominante,
+                       TRUE ~ "Otros géneros"),
+      levels = niveles_gen))
+
+  hay_idioma_g <- any(!is.na(canciones_g$idioma))
+  hay_genero_g <- any(!is.na(canciones_g$genero))
+} else {
+  hay_idioma_g <- FALSE
+  hay_genero_g <- FALSE
+}
+
+# Composición promedio por grupo (cada persona pesa igual)
+comp_por <- function(datos, grupo, categoria) {
+  g_nom <- rlang::as_name(rlang::enquo(grupo))
+  c_nom <- rlang::as_name(rlang::enquo(categoria))
+  d <- datos |>
+    dplyr::transmute(codigo_persona, .grupo = {{ grupo }}, .cat = {{ categoria }}) |>
+    dplyr::filter(!is.na(.grupo), !is.na(.cat)) |>
+    dplyr::count(codigo_persona, .grupo, .cat) |>
+    dplyr::group_by(codigo_persona) |>
+    dplyr::mutate(p = n / sum(n)) |>
+    dplyr::ungroup() |>
+    tidyr::complete(tidyr::nesting(codigo_persona, .grupo), .cat, fill = list(n = 0, p = 0)) |>
+    dplyr::group_by(.grupo, .cat) |>
+    dplyr::summarise(p = mean(p), .groups = "drop")
+  names(d)[names(d) == ".grupo"] <- g_nom
+  names(d)[names(d) == ".cat"] <- c_nom
+  d
+}
+
+graf_idiomas <- function(grupo, titulo) {
+  comp_por(canciones_g, {{ grupo }}, idioma) |>
+    ggplot(aes({{ grupo }}, p, fill = idioma)) +
+    geom_col(width = 0.7) +
+    geom_text(aes(label = pct_etq(p)), position = position_stack(vjust = 0.5),
+              size = 3.2, color = "white") +
+    scale_fill_manual(values = pal_idioma) +
+    scale_y_continuous(labels = scales::percent) +
+    labs(title = titulo, subtitle = "Composición promedio de las listas (cada persona pesa igual)",
+         x = NULL, y = "% de la lista", fill = "Idioma") +
+    tema_graf
+}
+
+graf_generos_calor <- function(grupo, titulo) {
+  comp_por(canciones_g, {{ grupo }}, genero) |>
+    ggplot(aes(genero, {{ grupo }}, fill = p)) +
+    geom_tile(color = "white") +
+    geom_text(aes(label = scales::percent(p, accuracy = 1)), size = 3.2) +
+    scale_fill_gradient(low = "white", high = "#2B5B84") +
+    guides(fill = "none") +
+    labs(title = titulo, subtitle = "% promedio de cada género (Deezer) dentro de las listas del grupo",
+         x = NULL, y = NULL) +
+    tema_graf +
+    theme(axis.text.x = element_text(angle = 35, hjust = 1), panel.grid = element_blank())
+}
+
+graf_generos_barras <- function(grupo, titulo) {
+  comp_por(canciones_g, {{ grupo }}, genero) |>
+    dplyr::mutate(genero = factor(genero, levels = rev(levels(genero)))) |>
+    ggplot(aes(genero, p, fill = {{ grupo }})) +
+    geom_col(position = position_dodge(width = 0.8), width = 0.75) +
+    geom_text(aes(label = scales::percent(p, accuracy = 1), group = {{ grupo }}),
+              position = position_dodge(width = 0.8), hjust = -0.15, size = 3) +
+    scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.15))) +
+    scale_fill_manual(values = pal_instrumento) +
+    coord_flip() +
+    labs(title = titulo, subtitle = "% promedio de cada género (Deezer) dentro de las listas",
+         x = NULL, y = "% de la lista", fill = NULL) +
+    tema_graf
+}
+```
+
+```{r}
+#| label: graf-estado
+#| results: asis
+if (!graf_ok) {
+  texto_md("Las gráficas complementarias requieren el formulario y al menos un participante con lista.")
+} else {
+  texto_md(paste0(
+    "**Cobertura para las gráficas:** ", nrow(personas_g), " participantes con formulario y lista; ",
+    round(100 * mean(!is.na(canciones_g$idioma))), " % de las canciones con idioma codificado; ",
+    round(100 * mean(!is.na(canciones_g$genero))), " % con género de Deezer."
+  ))
+}
+```
+
+## Panorama general: canciones en inglés según cada variable
+
+```{r}
+#| label: graf-panorama
+#| fig-cap: "Porcentaje promedio de canciones en inglés según estrato, ingreso y práctica instrumental."
+#| fig-height: 7
+#| results: asis
+if (hay_idioma_g) {
+  niveles_cat <- c(levels(personas_g$estrato_g), levels(personas_g$ingreso_g), levels(personas_g$instrumento_g))
+  g0 <- personas_g |>
+    dplyr::select(codigo_persona, prop_ingles,
+                  Estrato = estrato_g, Ingreso = ingreso_g, Instrumento = instrumento_g) |>
+    dplyr::mutate(dplyr::across(Estrato:Instrumento, as.character)) |>
+    tidyr::pivot_longer(Estrato:Instrumento, names_to = "variable", values_to = "categoria") |>
+    dplyr::filter(!is.na(categoria), !is.na(prop_ingles)) |>
+    dplyr::group_by(variable, categoria) |>
+    dplyr::summarise(media = mean(prop_ingles), .groups = "drop") |>
+    dplyr::mutate(categoria = factor(categoria, levels = niveles_cat)) |>
+    ggplot(aes(media, categoria)) +
+    geom_segment(aes(x = 0, xend = media, yend = categoria), color = "grey70") +
+    geom_point(size = 3, color = "#d95f02") +
+    geom_text(aes(label = scales::percent(media, accuracy = 1)), hjust = -0.4, size = 3.2) +
+    facet_grid(variable ~ ., scales = "free_y", space = "free_y") +
+    scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
+    labs(title = "Panorama: % promedio de canciones en inglés",
+         x = "% promedio de canciones en inglés", y = NULL) +
+    tema_graf
+  guardar_fig(g0, "G0_panorama_ingles", alto = 7)
+  print(g0)
+} else {
+  texto_md("Pendiente: completar data/codificacion_idioma.csv.")
+}
+```
+
+## E1. Composición por idioma según estrato
+
+```{r}
+#| label: graf-e1-idiomas
+#| fig-cap: "Composición por idioma de las listas según estrato."
+#| results: asis
+if (hay_idioma_g) {
+  g1 <- graf_idiomas(estrato_g, "E1. Composición por idioma, según estrato")
+  guardar_fig(g1, "E1b_idiomas_estrato")
+  print(g1)
+} else {
+  texto_md("Pendiente: completar data/codificacion_idioma.csv.")
+}
+```
+
+## E2. Peso de cada género según ingreso del hogar
+
+```{r}
+#| label: graf-e2-calor
+#| fig-cap: "Peso promedio de cada género en las listas según ingreso mensual del hogar."
+#| fig-width: 9
+#| fig-height: 6
+#| results: asis
+if (hay_genero_g) {
+  g2 <- graf_generos_calor(ingreso_g, "E2. Peso de cada género, según ingreso del hogar")
+  guardar_fig(g2, "E2b_generos_ingreso_calor", ancho = 9, alto = 6)
+  print(g2)
+} else {
+  texto_md("Pendiente: géneros de Deezer (renderizar una vez con adquirir_datos: true).")
+}
+```
+
+## E3. Idioma y género según práctica instrumental
+
+```{r}
+#| label: graf-e3-idiomas
+#| fig-cap: "Composición por idioma según práctica instrumental."
+#| fig-width: 6
+#| results: asis
+if (hay_idioma_g) {
+  g3a <- graf_idiomas(instrumento_g, "E3. Composición por idioma, según práctica instrumental")
+  guardar_fig(g3a, "E3b_idiomas_instrumento", ancho = 6)
+  print(g3a)
+} else {
+  texto_md("Pendiente: completar data/codificacion_idioma.csv.")
+}
+```
+
+```{r}
+#| label: graf-e3-generos
+#| fig-cap: "Peso promedio de cada género según práctica instrumental."
+#| results: asis
+if (hay_genero_g) {
+  g3b <- graf_generos_barras(instrumento_g, "E3. Peso de cada género, según práctica instrumental")
+  guardar_fig(g3b, "E3c_generos_instrumento")
+  print(g3b)
+} else {
+  texto_md("Pendiente: géneros de Deezer (renderizar una vez con adquirir_datos: true).")
+}
+```

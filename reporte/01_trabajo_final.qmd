@@ -40,7 +40,7 @@ execute:
 ---
 
 ::: {.callout-warning title="Aviso de etapa del proyecto (PRELIMINAR)"}
-El proyecto se encuentra actualmente en **fase de recolección abierta**. La base socioeconómica ya está integrada (CSV exportado de Google Forms con 50 participantes únicos), pero los resultados numéricos y visuales presentados en este documento corresponden exclusivamente a las listas musicales recolectadas hasta la fecha, que aún no cubren a todos los participantes del formulario. Deben interpretarse como **preliminares** hasta completar la muestra objetivo de listas y finalizar la codificación manual de idiomas.
+Ya se recibieron las 55 listas musicales (G04-P01 a G04-P55) y la base socioeconómica está integrada (CSV exportado de Google Forms). Los resultados sobre idioma dependen de completar la codificación manual en `data/codificacion_idioma.csv`; mientras esté incompleta, deben interpretarse como **preliminares**.
 :::
 
 ---
@@ -131,7 +131,7 @@ matriz_op <- tibble::tribble(
   "Resúmenes por grupo (mediana, RIC, media, DE); ICC y fiabilidad Spearman-Brown para validar estabilidad individual",
   "Panel múltiple de cajas con puntos individuales y perfiles por grupo",
   "Correlación de Spearman (ordinal), V de Cramér y diferencias de medianas",
-  "Las listas musicales actuales cubren n = 10 de los 50 participantes únicos del formulario; posible confusión entre método de lista (Spotify vs. declarada) y nivel socioeconómico",
+  "Las listas exportadas de Spotify y las declaradas se recolectan de forma distinta; posible confusión entre método de lista (Spotify vs. declarada) y nivel socioeconómico",
   "E1: Estratos y proporción de canciones en inglés",
   "Estrato de la vivienda (Col. F: 1–6; 'Prefiero no responder' / 'No sabe o no aplica' -> NA); idioma manual por canción (ingles, espanol, otro, instrumental, multilingue, desconocido)",
   "Ordinal (estrato) × Proporción continua [0, 1] por participante",
@@ -172,17 +172,19 @@ knitr::kable(
 
 # Importación y depuración de listas musicales {#sec-importacion}
 
-La inspección empírica de `data/canciones/` identificó **cinco variantes reales de archivo** que el código debe unificar sin perder trazabilidad ni eliminar registros originales:
+La inspección empírica de `data/canciones/` identificó **cinco variantes reales de archivo** que el código debe unificar sin perder trazabilidad:
 
-1. **CSV de Exportify en español** (`G04-P01.csv`, `G04-P04.csv`, `G04-P06.csv`, `G04-P09.csv`): columnas con encabezados en español (`URI de la canción`, `Añadido en`, etc.); en `G04-P09.csv` se detectó además el escape `\,` dentro de nombres (`Tyler\, The Creator`), y en `G04-P01.csv` (84 filas) el orden es **ascendente** de la más antigua a la más reciente.
-2. **CSV de Exportify en inglés** (`G04-P10.csv`, `G04-P12.csv`): encabezados en inglés (`Track URI`, `Added At`, etc.) y orden **descendente**; `G04-P10.csv` tiene 380 canciones y `G04-P12.csv` tiene 71.
-3. **Excel de Exportify sin fila de encabezados** (`G04-P08.xlsx`): 50 canciones directamente desde la fila 1 (si no se usa `col_names = FALSE` se pierde la primera canción), y la columna 9 (`Fecha de lanzamiento`) mezcla fechas seriales numéricas de Excel (`40179..46346`) con un año entero de 4 dígitos (`2012` para *Swimming Pools*).
-4. **Texto plano declarado** (`G04-P02.txt` con tabuladores y numeración; `G04-P03.txt` con formato `Título- Artista`): `G04-P03.txt` contiene **38 canciones** (excede la referencia de 30 para listas declaradas), presenta un guion dentro del nombre del artista en la fila 5 (`Lorraine-dietrich`) y una posible errata en la fila 33 (`Talj to me-zach templar`).
-5. **CSV declarado estructurado desde capturas** (`G04-P07.csv`): contiene notas de verificación, posibles duplicados internos y 2 URLs de Spotify.
+1. **CSV de Exportify en español** (`G04-P01.csv`, `G04-P04.csv`, `G04-P06.csv`, `G04-P09.csv`, entre otros): columnas con encabezados en español (`URI de la canción`, `Añadido en`, etc.); en varios archivos se detectó además el escape `\,` dentro de nombres (`Tyler\, The Creator`), y en `G04-P01.csv` el orden es **ascendente** de la más antigua a la más reciente.
+2. **CSV de Exportify en inglés** (`G04-P10.csv`, `G04-P12.csv`, entre otros): encabezados en inglés (`Track URI`, `Added At`, etc.) y orden **descendente**.
+3. **Excel de Exportify sin fila de encabezados** (`G04-P08.xlsx`): 50 canciones directamente desde la fila 1 (si no se usa `col_names = FALSE` se pierde la primera canción), y la columna 9 (`Fecha de lanzamiento`) mezcla fechas seriales numéricas de Excel con un año entero de 4 dígitos.
+4. **Texto plano declarado** (con tabuladores y numeración, o con formato `Título- Artista`): algunos títulos contienen guiones (`Anti-Hero`), algunos artistas también (`Lorraine-dietrich`) y algunos archivos traen caracteres dañados por codificación (`Mańana`, `Castańo`).
+5. **CSV declarado estructurado desde capturas** (`G04-P07.csv`): contiene notas de verificación, posibles duplicados internos y URLs de Spotify.
 
 Reglas aplicadas en el bloque siguiente:
+
+- Se descartan las filas sin título (canciones locales o no disponibles en Spotify) y las canciones repetidas dentro de la lista de una misma persona.
 - Para **listas de Spotify** (`Exportify`), se ordenan por `fecha_agregado` descendente (más reciente primero) y se conservan hasta las **50 más recientes** (`origen_lista = "spotify"`).
-- Para **listas declaradas**, se conservan en su orden original con una bandera `dentro_tope_30 = (fila <= 30)` para documentar los casos con exceso (como las 8 canciones adicionales de `G04-P03.txt`) sin destruir datos originales.
+- Para **listas declaradas**, se conservan en su orden original hasta un máximo de **50 canciones**.
 
 ```{r}
 #| label: importar-listas-musicales
@@ -293,16 +295,12 @@ leer_archivo_canciones <- function(ruta_archivo) {
       progress = FALSE
     )
     cols <- names(crudo)
-    if ("URI de la canción" %in% cols) {
-      # Exportify en español (nota: limpiamos escapes literales '\,' como en Tyler\, The Creator)
+    if ("URI de la canción" %in% cols || "Track URI" %in% cols) {
+      # Exportify en español o inglés; se limpian escapes literales '\,' (p. ej. "Tyler\, The Creator")
+      variante <- if ("URI de la canción" %in% cols) "exportify_csv_es" else "exportify_csv_en"
       crudo <- crudo |> dplyr::mutate(dplyr::across(dplyr::everything(), ~ stringr::str_replace_all(.x, "\\\\,", ",")))
       names(crudo)[seq_len(19)] <- cols_exportify
       df_std <- crudo
-      variante <- "exportify_csv_es"
-    } else if ("Track URI" %in% cols) {
-      names(crudo)[seq_len(19)] <- cols_exportify
-      df_std <- crudo
-      variante <- "exportify_csv_en"
     } else if ("codigo_persona" %in% cols && "origen_lista" %in% cols) {
       variante <- "declarada_csv_capturas"
       n_filas <- nrow(crudo)
@@ -338,12 +336,14 @@ leer_archivo_canciones <- function(ruta_archivo) {
     }
   } else if (ext == "txt") {
     lineas <- readr::read_lines(ruta_archivo, progress = FALSE)
+    # Caracteres dañados por codificación en algunos .txt (Mańana, Castańo, Jřtta)
+    lineas <- stringr::str_replace_all(lineas, c("ń" = "ñ", "Ń" = "Ñ", "ř" = "ø"))
     lineas_validas <- lineas[nzchar(trimws(lineas))]
     # Eliminamos encabezados conocidos de texto plano (con o sin tabuladores previos)
     lineas_validas <- lineas_validas[
       !stringr::str_detect(trimws(lineas_validas), stringr::regex("^(las 30 canciones|canción:\\s*artista:)", ignore_case = TRUE))
     ]
-    
+        
     # Detectamos si las líneas siguen formato numerado con tabulador ("1. Título\tArtista")
     es_tab_num <- mean(stringr::str_detect(lineas_validas, "^\\s*\\d+\\.\\s*.+\\t+.+$")) > 0.7
     if (es_tab_num) {
@@ -354,8 +354,14 @@ leer_archivo_canciones <- function(ruta_archivo) {
       artistas <- stringr::str_squish(m[, 4])
     } else {
       variante <- "declarada_txt_guion"
-      # El cuantificador no codicioso (.*?) divide en el PRIMER guion: protege artistas como "Lorraine-dietrich"
-      m <- stringr::str_match(lineas_validas, "^(.*?)\\s*-\\s*(.+)$")
+      # Se separa en el ÚLTIMO guion seguido de espacio: protege títulos con guion ("Anti-Hero - Taylor Swift")
+      # y artistas con guion pegado ("Lorraine-dietrich"). Si no hay guion seguido de espacio
+      # ("Talj to me-zach templar"), se usa el primer guion.
+      m_ult <- stringr::str_match(lineas_validas, "^(.*\\S)\\s*-\\s+(.+)$")
+      m_pri <- stringr::str_match(lineas_validas, "^(.*?)\\s*-\\s*(.+)$")
+      usar_pri <- is.na(m_ult[, 1])
+      m <- m_ult
+      m[usar_pri, ] <- m_pri[usar_pri, ]
       m <- m[!is.na(m[, 1]), , drop = FALSE]
       titulos  <- stringr::str_squish(m[, 2])
       artistas <- stringr::str_squish(m[, 3])
@@ -421,13 +427,30 @@ leer_archivo_canciones <- function(ruta_archivo) {
   )
 }
 
-archivos_canciones <- sort(list.files(ruta_canciones, full.names = TRUE))
+# Solo se leen archivos con el patrón GXX-PXX (ignora desktop.ini, .DS_Store u otros archivos sueltos)
+archivos_canciones <- sort(list.files(
+  ruta_canciones,
+  pattern = "^G\\d{2}-P\\d+\\.(csv|txt|xlsx)$",
+  ignore.case = TRUE,
+  full.names = TRUE
+))
 listas_crudas <- purrr::map_dfr(archivos_canciones, leer_archivo_canciones)
 
-# Regla de ordenamiento y recorte sin perder el conteo total original del archivo:
-# - Spotify: ordenar descendentemente por 'fecha_agregado' (si existe) y tomar hasta 50 más recientes
-# - Declarada: respetar orden declarado, marcando si excede 30 canciones
-listas_procesadas <- listas_crudas |>
+# Depuración: filas sin título (canciones locales o no disponibles, p. ej. en G04-P49) y
+# canciones repetidas dentro de la lista de una misma persona
+listas_depuradas <- listas_crudas |>
+  dplyr::filter(!is.na(titulo) & nzchar(titulo)) |>
+  dplyr::mutate(llave_duplicado = dplyr::coalesce(
+    spotify_id,
+    paste(normalizar_texto(titulo), normalizar_texto(artista_principal))
+  )) |>
+  dplyr::distinct(codigo_persona, llave_duplicado, .keep_all = TRUE) |>
+  dplyr::select(-llave_duplicado)
+
+# Regla de ordenamiento y recorte (tope de 50 canciones por persona):
+# - Spotify: ordenar descendentemente por 'fecha_agregado' y tomar las 50 más recientes
+# - Declarada: respetar el orden declarado y tomar las primeras 50
+listas_procesadas <- listas_depuradas |>
   dplyr::group_by(codigo_persona) |>
   dplyr::mutate(total_archivo = dplyr::n()) |>
   dplyr::arrange(
@@ -439,18 +462,12 @@ listas_procesadas <- listas_crudas |>
   dplyr::group_by(codigo_persona) |>
   dplyr::mutate(
     posicion_ordenada = dplyr::row_number(),
-    retenida_recorte = dplyr::case_when(
-      origen_lista == "spotify" ~ posicion_ordenada <= 50L,
-      TRUE ~ TRUE
-    ),
-    en_tope_regla = dplyr::case_when(
-      origen_lista == "spotify" ~ posicion_ordenada <= 50L,
-      origen_lista == "declarada" ~ posicion_ordenada <= 30L
-    )
+    retenida_recorte = posicion_ordenada <= 50L,
+    en_tope_regla = posicion_ordenada <= 50L
   ) |>
   dplyr::ungroup()
 
-# Base analítica principal (Spotify recortado a 50 recientes; declaradas completas con bandera en_tope_regla)
+# Base analítica principal (máximo 50 canciones por persona)
 canciones_participantes <- listas_procesadas |>
   dplyr::filter(retenida_recorte) |>
   dplyr::mutate(
@@ -467,12 +484,11 @@ canciones_participantes <- listas_procesadas |>
     )
   )
 ```
-
-**Resumen de carga:** `r dplyr::n_distinct(canciones_participantes$codigo_persona)` participantes cargados; `r nrow(listas_crudas)` filas totales en los archivos; `r nrow(canciones_participantes)` filas retenidas tras el recorte a las 50 más recientes (Spotify); `r dplyr::n_distinct(canciones_participantes$clave_api)` claves únicas para consultar las APIs.
+**Resumen de carga:** `r dplyr::n_distinct(canciones_participantes$codigo_persona)` participantes cargados; `r nrow(listas_crudas)` filas totales en los archivos; `r nrow(listas_depuradas)` filas tras descartar canciones sin título y repetidas; `r nrow(canciones_participantes)` filas retenidas tras el tope de 50 canciones por persona; `r dplyr::n_distinct(canciones_participantes$clave_api)` claves únicas para consultar las APIs.
 
 ## Auditoría inicial de calidad e integridad de las listas
 
-Antes de consultar fuentes externas, auditamos cada participante para identificar: orden temporal en Spotify, duplicados internos (por ejemplo, dos URIs distintos de Spotify para una misma canción o ISRC repetido), fechas añadidas sospechosas y excedentes frente a los límites operativos (50 en Spotify, 30 en listas declaradas).
+Antes de consultar fuentes externas, auditamos cada participante para identificar: orden temporal en Spotify, duplicados internos (por ejemplo, dos URIs distintos de Spotify para una misma canción con el mismo ISRC), fechas añadidas sospechosas y excedentes frente al tope operativo (50 canciones por persona).
 
 ```{r}
 #| label: auditoria-calidad-listas
@@ -508,7 +524,7 @@ auditoria_participantes <- listas_procesadas |>
   ) |>
   dplyr::mutate(
     alerta_metodologica = dplyr::case_when(
-      origen_lista == "declarada" & total_archivo > 30 ~ paste0("Excede 30 canciones (", total_archivo, ")"),
+      origen_lista == "declarada" & total_archivo > 50 ~ paste0("Excede 50 canciones (", total_archivo, ")"),
       origen_lista == "spotify" & amplitud_fechas_horas < 2 ~ "Lista creada/añadida en < 2 horas (verificar)",
       duplicados_isrc_retenidos > 0 ~ paste0(duplicados_isrc_retenidos, " ISRC repetido(s) en top 50"),
       TRUE ~ "Sin alertas críticas"
@@ -561,6 +577,7 @@ catalogo_canciones_unicas <- canciones_participantes |>
 # Adquisición incremental de APIs externas (`httr2` + `jsonlite`) {#sec-adquisicion-apis}
 
 Siguiendo las restricciones vigentes de las APIs musicales (verificadas en vivo el 7 de diciembre de 2026):
+
 - **ReccoBeats (`https://api.reccobeats.com/v1/`)**: aporta las 11 métricas de audio (`acousticness`, `danceability`, `energy`, `instrumentalness`, `key`, `liveness`, `loudness`, `mode`, `speechiness`, `tempo`, `valence`) y `popularity`/`durationMs`. Acepta lotes de IDs de Spotify **y también ISRCs**, lo que permite enriquecer incluso canciones declaradas una vez recuperado su ISRC en Deezer.
 - **Deezer (`https://api.deezer.com/`)**: sin clave API; `/track/isrc:{ISRC}` y `/search` + `/track/{id}` aportan `rank`, `bpm` (tratando `0` como `NA`), `explicit_lyrics`, `release_date`, `duration` e `isrc`, y `/album/{album_id}` aporta géneros estructurados del álbum (`genres$data`), muy útiles en música latina/colombiana.
 - **MusicBrainz (`https://musicbrainz.org/ws/2/`)**: sin clave API, exige encabezado `User-Agent` identificable, pausas mínimas de 1,3 s y reintentos ante códigos `429`/`503`. Se consulta por **artista principal único** (`/ws/2/artist/?query=...`) para obtener `country`/`area` y etiquetas comunitarias complementarias.
@@ -570,24 +587,12 @@ Todas las respuestas JSON se guardan **intactas y sin editar** en `data/raw/{rec
 ```{r}
 #| label: funciones-auxiliares-api
 
-# Convertir una clave en nombre de archivo seguro para Windows y Linux
 # Nombre de archivo seguro y sin colisiones para Windows/Linux:
-# conserva legibilidad (hasta 160 chars) + hash CRC32 de 6 hex chars sobre el string completo.
+# conserva legibilidad (hasta 160 caracteres) + hash portable de 6 caracteres hexadecimales.
 slug_seguro <- function(x) {
   x_chr <- as.character(x)
   base_limpia <- stringr::str_replace_all(x_chr, "[^A-Za-z0-9_-]", "_") |>
     substr(1, 160)
-  sufijo_hash <- vapply(
-    x_chr,
-    function(s) {
-      if (is.na(s)) return("000000")
-      crc_val <- as.numeric(tools::md5sum(bytes = charToRaw(enc2utf8(s))))
-      # Si tools::md5sum no acepta bytes en tu versión de R, fallback a adist/digest
-      "ok"
-    },
-    character(1)
-  )
-  # Fallback 100% portable en R base usando suma ponderada de bytes (sin depender de md5sum(bytes=))
   sufijo_portable <- vapply(
     x_chr,
     function(s) {
@@ -1849,7 +1854,7 @@ if (length(ids_50) >= 2) {
 
 ## Rarefacción a 30 canciones: diversidad de artistas y entropía de Shannon por géneros
 
-Como algunas personas reportan 30 canciones (listas declaradas), una tiene 49 (`G04-P06`) y otras 50 (`Spotify`), comparar directamente el conteo crudo de artistas distintos sesgaría la diversidad hacia quien aporta más canciones. Por ello aplicamos **rarefacción reproducible sin reemplazo** ($k = 30$, $B = 200$ repeticiones):
+Como las listas tienen tamaños distintos (algunas declaradas con 30 canciones o menos y otras exportadas de Spotify con 50), comparar directamente el conteo crudo de artistas distintos sesgaría la diversidad hacia quien aporta más canciones. Por ello aplicamos **rarefacción reproducible sin reemplazo** ($k = 30$, $B = 200$ repeticiones):
 
 - **Riqueza esperada de artistas en 30 canciones:** promedio de artistas principales distintos al muestrear 30 canciones de la lista del participante.
 - **Diversidad de Shannon sobre géneros Deezer ($H$):** $H = -\sum_{g} p_g \ln(p_g)$, calculada por rarefacción ($k = 30$) sobre las canciones que cuentan con etiqueta de género (`shannon_generos`). Quien tiene entre 10 y 29 canciones con género no puede rarefactarse a $k = 30$: su valor sin rarefacción se reporta aparte en `shannon_generos_bruto` y nunca se mezcla con `shannon_generos`.
@@ -2024,7 +2029,7 @@ knitr::kable(
 # Análisis del formulario y cumplimiento de objetivos {#sec-objetivos}
 
 <!-- [NUEVO - 2026-12-09] Sección escalable para n = 10 a n = 100+ participantes alineada con las preguntas replanteadas -->
-Este bloque integra el formulario socioeconómico estandarizado con la base musical por persona (`base_personas`). Cada subsección se adapta automáticamente al tamaño muestral disponible (ya sea un piloto con `n = 10` emparejados o la muestra ampliada de `50`–`100+` participantes) y reporta de forma transparente qué objetivos pueden evaluarse hoy y cuáles dependen de insumos aún pendientes.
+Este bloque integra el formulario socioeconómico estandarizado con la base musical por persona (`base_personas`). Cada subsección se adapta automáticamente al tamaño muestral disponible y reporta de forma transparente qué objetivos pueden evaluarse hoy y cuáles dependen de insumos aún pendientes.
 
 ```{r}
 #| label: utilidades-estadisticas-objetivos
@@ -2125,7 +2130,6 @@ if (tiene_cuestionario) {
     caption = "Distribución de variables clave del formulario según disponibilidad de lista musical."
   ))
   
-  # Visualización comparativa de cobertura (útil con n = 10 o n = 100)
   # Orden lógico de categorías (no alfabético): estratos 1-6, tramos de SMMLV ordinales y práctica instrumental;
   # al final van las respuestas sin valor analítico ("Prefiero no responder", "No sabe o no aplica", "Sin dato")
   orden_categorias <- c(
@@ -2233,7 +2237,7 @@ if (tiene_cuestionario && tiene_idioma) {
 #| label: objetivo-e2-ingreso-genero
 #| results: asis
 
-# [NUEVO - 2026-12-09] Bloque E2 ejecutable desde ya con los emparejados actuales y escalable a 100+
+# [NUEVO - 2026-12-09] Bloque E2 ejecutable con los emparejados actuales y escalable a 100+
 if (tiene_cuestionario) {
   df_e2 <- base_personas |>
     dplyr::filter(!is.na(ingreso_hogar) & !is.na(genero_predominante)) |>
@@ -2410,3 +2414,5 @@ if (tiene_cuestionario && nrow(base_personas) >= 2L) {
   texto_md("Se requiere el formulario y al menos 2 participantes emparejados para generar la síntesis integral.")
 }
 ```
+
+{{< include _graficas.qmd >}}
