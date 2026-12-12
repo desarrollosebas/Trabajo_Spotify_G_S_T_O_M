@@ -1,0 +1,881 @@
+# Análisis Descriptivo de Resultados {#sec-analisis-descriptivo-resultados}
+
+> **Módulo estadístico y descriptivo en R:** Esta sección consolida el análisis descriptivo, bivariado y multivariado completo dentro de [`01_trabajo_final.html`](01_trabajo_final.html) (tablas `Tabla 1` a `Tabla 6` y figuras `F1a`–`F5` sobre **$n = 55$ participantes pareados**; $2{,}445$ registros canción–persona; $2{,}301$ pistas únicas; $1{,}167$ artistas principales). La presentación editorial independiente con portada y tabla de contenido está en [**`informe_general_resultados.html`**](informe_general_resultados.html).
+
+```{r}
+#| label: lb-preparacion-base
+#| echo: false
+#| warning: false
+#| message: false
+
+es_standalone_lb <- !exists("paleta_grupo")
+
+# Carga autónoma: permite ejecutar o previsualizar este archivo directamente en Positron
+# evitando tidyr, lme4 y httr2 en entornos locales restringidos.
+suppressPackageStartupMessages({
+  library(here)
+  library(readr)
+  library(readxl)
+  library(dplyr)
+  library(stringr)
+  library(purrr)
+  library(jsonlite)
+  library(ggplot2)
+  library(scales)
+  library(knitr)
+  library(nlme)
+})
+
+if (!exists("tiene_cuestionario") || !exists("base_personas") || !exists("base_canciones")) {
+  here::i_am("reporte/_analisis_resultados.qmd")
+  ruta_canciones        <- here::here("data", "canciones")
+  ruta_raw              <- here::here("data", "raw")
+  ruta_rb               <- here::here("data", "raw", "reccobeats")
+  ruta_dz               <- here::here("data", "raw", "deezer")
+  ruta_mb               <- here::here("data", "raw", "musicbrainz")
+  ruta_registro         <- here::here("data", "raw", "registro_consultas.csv")
+  ruta_cuestionario     <- here::here("data", "cuestionario.xlsx")
+  ruta_cuestionario_csv <- here::here("data", "EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv")
+  ruta_idioma           <- here::here("data", "codificacion_idioma.csv")
+  semilla_proyecto      <- 3006927L
+  if (!exists("params")) {
+    params <- list(adquirir_datos = FALSE, usar_musicbrainz = TRUE,
+                   max_canciones_deezer_busqueda = 1000, max_artistas_mb = 1000)
+  }
+  if (!exists("texto_md")) {
+    texto_md <- function(...) cat("\n\n", paste(..., sep = " "), "\n\n", sep = "")
+  }
+
+  qmd_src <- readLines(here::here("reporte", "01_trabajo_final.qmd"), encoding = "UTF-8", warn = FALSE)
+  s_idx <- grep("^```\\{r", qmd_src)
+  e_idx <- grep("^```\\s*$", qmd_src)
+  chunks_req <- c(
+    "importar-listas-musicales", "auditoria-calidad-listas", "catalogo-canciones-unicas",
+    "funciones-auxiliares-api", "parsear-json-crudos-offline", "cuestionario-e-idioma",
+    "diagnostico-cobertura-apis", "rarefaccion-diversidad", "comparacion-spotify-vs-declarada",
+    "utilidades-estadisticas-objetivos"
+  )
+  for (s in s_idx) {
+    e <- e_idx[e_idx > s][1]
+    body <- qmd_src[(s + 1):(e - 1)]
+    lbl_line <- body[grepl("^#\\|\\s*label:", body)]
+    lbl <- if (length(lbl_line) > 0) trimws(sub("^#\\|\\s*label:\\s*", "", lbl_line[1])) else ""
+    if (lbl %in% chunks_req) {
+      eval(parse(text = paste(body[!grepl("^#\\|", body)], collapse = "\n")), envir = .GlobalEnv)
+    }
+  }
+}
+
+if (!exists("canciones_unicas_enr") && exists("base_canciones")) {
+  canciones_unicas_enr <- base_canciones |> dplyr::distinct(clave_api, .keep_all = TRUE)
+}
+
+dir_figs_lb <- here::here("reporte", "figuras")
+dir.create(dir_figs_lb, showWarnings = FALSE, recursive = TRUE)
+
+# Paleta editorial oficial del análisis (4 tonos azul–índigo solicitados)
+pal5 <- list(
+  bg    = "#EAF4FC",
+  light = "#A9D3F5",
+  mid   = "#1F5FA8",
+  steel = "#1F5FA8",
+  navy  = "#1F1B4D"
+)
+
+lb_ok <- exists("tiene_cuestionario") && isTRUE(tiene_cuestionario) &&
+  exists("base_personas") && exists("base_canciones") && nrow(base_personas) > 0
+
+tema_lb <- theme_minimal(base_size = 11) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", color = pal5$navy, size = 12.2),
+    plot.subtitle = element_text(color = pal5$steel, size = 9.3, margin = margin(b = 8)),
+    plot.caption = element_text(color = pal5$mid, size = 8, hjust = 0),
+    strip.background = element_rect(fill = pal5$bg, color = NA),
+    strip.text = element_text(face = "bold", color = pal5$navy),
+    axis.text = element_text(color = pal5$navy),
+    axis.title = element_text(color = pal5$navy, face = "bold", size = 9.8),
+    panel.grid.major = element_line(color = pal5$bg, linewidth = 0.65),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.title = element_text(color = pal5$navy, face = "bold", size = 9.2),
+    legend.text = element_text(color = pal5$navy, size = 8.8)
+  )
+
+guardar_fig_lb <- function(g, nombre, ancho = 9.5, alto = 5.5) {
+  ggplot2::ggsave(
+    filename = file.path(dir_figs_lb, paste0(nombre, ".png")),
+    plot = g,
+    width = ancho,
+    height = alto,
+    dpi = 300,
+    bg = "white"
+  )
+  invisible(g)
+}
+
+calc_asimetria <- function(x) {
+  x <- x[!is.na(x)]
+  if (length(x) < 3L || stats::sd(x) == 0) return(NA_real_)
+  round(mean(((x - mean(x)) / stats::sd(x))^3), 2)
+}
+
+bp_lb <- NULL
+if (lb_ok) {
+  # Agregación integral a nivel persona (medias, DE, medianas, RIC, popularidad y antigüedad)
+  metricas_extra_p <- base_canciones |>
+    dplyr::group_by(codigo_persona) |>
+    dplyr::summarise(
+      media_danceability     = round(mean(danceability, na.rm = TRUE), 3),
+      de_danceability        = round(stats::sd(danceability, na.rm = TRUE), 3),
+      ric_danceability       = round(stats::IQR(danceability, na.rm = TRUE), 3),
+      media_energy           = round(mean(energy, na.rm = TRUE), 3),
+      de_energy              = round(stats::sd(energy, na.rm = TRUE), 3),
+      ric_energy             = round(stats::IQR(energy, na.rm = TRUE), 3),
+      media_valence          = round(mean(valence, na.rm = TRUE), 3),
+      de_valence             = round(stats::sd(valence, na.rm = TRUE), 3),
+      ric_valence            = round(stats::IQR(valence, na.rm = TRUE), 3),
+      media_tempo            = round(mean(tempo, na.rm = TRUE), 1),
+      de_tempo               = round(stats::sd(tempo, na.rm = TRUE), 1),
+      ric_tempo              = round(stats::IQR(tempo, na.rm = TRUE), 1),
+      media_acousticness     = round(mean(acousticness, na.rm = TRUE), 3),
+      de_acousticness        = round(stats::sd(acousticness, na.rm = TRUE), 3),
+      med_acousticness       = round(stats::median(acousticness, na.rm = TRUE), 3),
+      ric_acousticness       = round(stats::IQR(acousticness, na.rm = TRUE), 3),
+      media_loudness         = round(mean(loudness, na.rm = TRUE), 2),
+      med_loudness           = round(stats::median(loudness, na.rm = TRUE), 2),
+      media_speechiness      = round(mean(speechiness, na.rm = TRUE), 3),
+      med_speechiness        = round(stats::median(speechiness, na.rm = TRUE), 3),
+      media_instrumentalness = round(mean(instrumentalness, na.rm = TRUE), 4),
+      med_instrumentalness   = round(stats::median(instrumentalness, na.rm = TRUE), 4),
+      media_liveness         = round(mean(liveness, na.rm = TRUE), 3),
+      med_liveness           = round(stats::median(liveness, na.rm = TRUE), 3),
+      media_duracion_min     = round(mean(duracion_min, na.rm = TRUE), 2),
+      media_dz_rank          = round(mean(dz_rank, na.rm = TRUE), 0),
+      popularidad_media_sp   = ifelse(all(is.na(popularidad_spotify)), NA_real_, round(mean(popularidad_spotify, na.rm = TRUE), 1)),
+      media_anio             = round(mean(anio_efectivo, na.rm = TRUE), 1),
+      antiguedad_media       = round(2026 - mean(anio_efectivo, na.rm = TRUE), 2),
+      .groups = "drop"
+    )
+
+  bp_lb <- base_personas |>
+    dplyr::left_join(metricas_extra_p, by = "codigo_persona") |>
+    dplyr::left_join(
+      auditoria_participantes |> dplyr::select(codigo_persona, amplitud_fechas_horas, duplicados_isrc_retenidos, alerta_metodologica),
+      by = "codigo_persona"
+    ) |>
+    dplyr::mutate(
+      estrato_grp = factor(
+        dplyr::case_when(
+          estrato_num %in% 1:2 ~ "Bajo (1-2)",
+          estrato_num == 3 ~ "Medio (3)",
+          estrato_num %in% 4:5 ~ "Medio-alto (4-5)",
+          TRUE ~ NA_character_
+        ),
+        levels = c("Bajo (1-2)", "Medio (3)", "Medio-alto (4-5)"),
+        ordered = TRUE
+      ),
+      ingreso_corto = factor(
+        dplyr::case_when(
+          ingreso_hogar == "Menos de 1 SMMLV" ~ "< 1 SMMLV",
+          ingreso_hogar == "De 1 a menos de 2 SMMLV" ~ "1-2 SMMLV",
+          ingreso_hogar == "De 2 a menos de 4 SMMLV" ~ "2-4 SMMLV",
+          ingreso_hogar == "De 4 a 6 SMMLV, inclusive" ~ "4-6 SMMLV",
+          ingreso_hogar == "Más de 6 SMMLV" ~ "> 6 SMMLV",
+          TRUE ~ NA_character_
+        ),
+        levels = c("< 1 SMMLV", "1-2 SMMLV", "2-4 SMMLV", "4-6 SMMLV", "> 6 SMMLV"),
+        ordered = TRUE
+      ),
+      modo_captura = factor(
+        dplyr::case_when(
+          origen_lista == "declarada" ~ "Declarada",
+          origen_lista == "spotify" & !is.na(amplitud_fechas_horas) & amplitud_fechas_horas < 2 ~ "Spotify ráfaga (<2 h)",
+          origen_lista == "spotify" ~ "Spotify orgánica (>=2 h)",
+          TRUE ~ NA_character_
+        ),
+        levels = c("Spotify orgánica (>=2 h)", "Spotify ráfaga (<2 h)", "Declarada")
+      ),
+      mun_norm = dplyr::case_when(
+        stringr::str_detect(tolower(municipio), "medell") ~ "Medellín",
+        stringr::str_detect(tolower(municipio), "bello") ~ "Bello",
+        stringr::str_detect(tolower(municipio), "prado") ~ "San Antonio de Prado",
+        stringr::str_detect(tolower(municipio), "bogot") ~ "Bogotá",
+        stringr::str_detect(tolower(municipio), "antioqu") ~ "Antioquia (genérico)",
+        TRUE ~ stringr::str_to_title(stringr::str_squish(municipio))
+      ),
+      ingreso_num = as.numeric(ingreso_hogar),
+      horas_num = as.numeric(horas_musica_dia),
+      inst_num = as.numeric(practica_instrumental)
+    )
+}
+```
+
+```{r}
+#| label: lb-estilo-standalone
+#| echo: false
+#| results: asis
+
+if (isTRUE(es_standalone_lb) && knitr::is_html_output()) {
+  cat('
+<style>
+:root { --pal-bg: #EAF4FC; --pal-sky: #A9D3F5; --pal-blue: #1F5FA8; --pal-indigo: #1F1B4D; }
+body { color: #1F1B4D; background-color: #FFFFFF; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.65; }
+main.content, body > main { max-width: 1060px; margin: 0 auto; }
+h1 { color: #1F1B4D; font-weight: 800; border-bottom: 2px solid #1F5FA8; padding-bottom: 0.35rem; margin-top: 1.6rem; }
+h2 { color: #1F5FA8; font-weight: 700; border-bottom: 1px solid #A9D3F5; padding-bottom: 0.25rem; margin-top: 1.6rem; }
+h3 { color: #1F5FA8; font-weight: 700; border-left: 4px solid #1F1B4D; padding-left: 0.6rem; margin-top: 1.4rem; }
+a { color: #1F5FA8; text-decoration: none; }
+a:hover { color: #1F1B4D; text-decoration: underline; }
+blockquote { background-color: #EAF4FC; border-left: 4px solid #1F5FA8; padding: 0.75rem 1.1rem; color: #1F1B4D; border-radius: 0 8px 8px 0; }
+table { width: 100%; font-size: 0.84rem; border-collapse: collapse; margin: 1rem 0 1.4rem 0; }
+table thead th { background-color: #1F1B4D; color: #EAF4FC; padding: 6px 8px; border-bottom: 3px solid #1F5FA8; text-align: left; }
+table tbody tr:nth-child(even) { background-color: #EAF4FC; }
+table td { padding: 5px 8px; border-bottom: 1px solid #A9D3F5; vertical-align: top; }
+table caption { caption-side: top; text-align: left; font-weight: 700; color: #1F5FA8; margin-bottom: 0.35rem; }
+img { max-width: 100%; height: auto; border: 1px solid #A9D3F5; border-radius: 8px; box-shadow: 0 3px 10px rgba(31, 27, 77, 0.06); }
+</style>
+')
+}
+```
+
+## Diagnóstico Metodológico: Puntos Críticos, Gobernanza Muestral y Trazabilidad {#sec-lb-calidad}
+
+Antes de interpretar cualquier cruce socio-acústico, la auditoría forense de la base integrada sintetiza **cinco puntos críticos estructurales** que definen la validez y trazabilidad de los hallazgos:
+
+- **Asimetría de cobertura entre APIs:** Sobre las `r nrow(base_canciones)` filas retenidas (`r nrow(catalogo_canciones_unicas)` pistas únicas), **Deezer** cubre el **`r round(100*mean(!is.na(base_canciones$dz_rank)), 1)` %** en ranking de popularidad (`dz_rank`) y el **`r round(100*mean(!is.na(base_canciones$dz_genero_principal)), 1)` %** en género de álbum (validando 645 de 710 búsquedas sin ID y descartando 65 coincidencias de baja similitud), **MusicBrainz** cubre el **`r round(100*mean(!is.na(base_canciones$mb_country) | !is.na(base_canciones$mb_area)), 1)` %** en país/área del artista, y **ReccoBeats** aporta rasgos de audio para el **`r round(100*mean(!is.na(base_canciones$danceability)), 1)` %** (`77.2 %` en Spotify y `77.8 %` en declaradas vía puente ISRC). El `22.6 %` faltante se preserva como `NA` sin imputación.
+- **Brecha lingüística operativa (bloqueo temporal de E1 y brazo idiomático de E3):** La plantilla `data/plantilla_codificacion_idioma.csv` consolida `r nrow(catalogo_canciones_unicas)` canciones únicas con `0` clasificadas hasta la fecha (y columnas Q–S vacías en el formulario). Cumpliendo la regla de no inferir idioma por artista ni país, **E1** y el componente idiomático de **E3** quedan programados pero en espera de `data/codificacion_idioma.csv`.
+- **Artefacto conductual de "listas ráfaga" en Spotify:** De las 34 listas exportadas desde Spotify, **14 participantes (41.2 %)** muestran una ventana `added_at` menor a 2 horas (`0.00` a `1.35` h), revelando compilación manual en una sola sesión más que acumulación histórica orgánica.
+- **Ampliación deliberada de la muestra ($n = 55$) y trazabilidad de preguntas:** El grupo superó intencionalmente el mínimo de 30 personas para ganar estabilidad en los cruces socioeconómicos. Tras depurar el doble envío de `G04-P11` (conservando el registro del `10/12/2026`) y aislar `G04-P56` (encuesta sin lista musical), quedan **`r nrow(base_personas)` perfiles pareados**, con **`r sum(bp_lb$estudiante_unal == "Sí")` estudiantes UNAL (`r round(100*mean(bp_lb$estudiante_unal == "Sí"), 1)` %)**. Asimismo, se deja constancia explícita de que las preguntas General, E2 y E3 fueron ajustadas el `2026-12-09` para alinearse con las variables realmente medidas en las columnas F, J y T del formulario.
+- **Repertorio compartido y anomalías puntuales:** Solo **132 de 2,301 canciones (5.7 %)** aparecen en 2 o más participantes (`12` en 3 personas y `120` en 2 personas). Se documentan sin modificar crudos: `G04-P33` con 25 canciones declaradas ($< 30$, excluida de rarefacción $k = 30$), `G04-P53` con contradicción entre tipo de cuenta (*Gratuita*) y canciones guardadas (*"No utilizo Spotify"*), y `2` no respuestas en estrato (`3.6 %`) y `2` en ingreso (`3.6 %`) tratadas como `NA`.
+
+```{r}
+#| label: lb-tabla-tablero
+#| echo: false
+#| warning: false
+#| message: false
+#| results: asis
+
+if (lb_ok) {
+  tablero_lb <- tibble::tibble(
+    Dimension = c(
+      "Muestra pareada efectiva",
+      "Vía de captura musical",
+      "Participación universitaria (UNAL)",
+      "Territorialidad (Urbana / Medellín)",
+      "Edad de la cohorte (años)",
+      "Distribución por sexo (H / M / NR)",
+      "Estratificación de la vivienda (1–3 vs. 4–5)",
+      "Ingreso mensual del hogar (1–4 SMMLV)",
+      "Ocupación principal",
+      "Capital educativo parental superior",
+      "Acceso digital a Spotify",
+      "Exposición diaria (> 1 hora)",
+      "Formación musical (Col. T)",
+      "Cobertura ReccoBeats / Deezer / MusicBrainz",
+      "Diversidad rarefactada (k = 30)"
+    ),
+    Indicador_observado = c(
+      paste0(nrow(bp_lb), " personas (", nrow(base_canciones), " filas; ", nrow(catalogo_canciones_unicas), " pistas únicas; ", nrow(catalogo_artistas_unicos), " artistas)"),
+      paste0(sum(bp_lb$origen_lista == "spotify"), " Spotify (61.8 %; 14 en ráfaga <2h) / ", sum(bp_lb$origen_lista == "declarada"), " Declaradas (38.2 %)"),
+      paste0(sum(bp_lb$estudiante_unal == "Sí"), " / ", nrow(bp_lb), " (", round(100*mean(bp_lb$estudiante_unal == "Sí"), 1), " %) UNAL vs. ", sum(bp_lb$estudiante_unal == "No"), " externos (80.0 %)"),
+      paste0(round(100*mean(bp_lb$zona_residencia == "Urbana"), 1), " % urbana (", sum(bp_lb$zona_residencia == "Urbana"), "); ", sum(bp_lb$zona_residencia == "Rural"), " rurales (5.5 %); Medellín 52.7 %"),
+      paste0("Mediana ", stats::median(bp_lb$edad), " (RIC ", stats::IQR(bp_lb$edad), "); Media ", round(mean(bp_lb$edad), 2), " (DE ", round(stats::sd(bp_lb$edad), 2), "); rango 15–27"),
+      paste0(sum(bp_lb$sexo == "Hombre"), " H (", round(100*mean(bp_lb$sexo == "Hombre"), 1), " %) / ", sum(bp_lb$sexo == "Mujer"), " M (", round(100*mean(bp_lb$sexo == "Mujer"), 1), " %) / 1 NR (1.8 %)"),
+      paste0("Estratos 1–3: ", sum(bp_lb$estrato_num %in% 1:3, na.rm = TRUE), " (76.4 %) | Estratos 4–5: ", sum(bp_lb$estrato_num %in% 4:5, na.rm = TRUE), " (20.0 %) | 2 NA"),
+      paste0("1–4 SMMLV: ", sum(bp_lb$ingreso_corto %in% c("1-2 SMMLV", "2-4 SMMLV"), na.rm = TRUE), " (74.5 %) | Extremos (<1 / >4): 12 (21.8 %) | 2 NA"),
+      paste0(sum(bp_lb$ocupacion == "Estudia"), " Estudia (72.7 %) | 7 Empleado (12.7 %) | 5 Indep. (9.1 %) | 2 Desemp. | 1 Hogar"),
+      paste0(sum(bp_lb$nivel_educativo_padres %in% c("Universitario", "Especialización", "Maestría")), " / 55 (32.7 %) con educación superior o posgrado"),
+      paste0("27 Premium (49.1 %) / 16 Gratuita (29.1 %) / 12 No usa (21.8 %)"),
+      paste0("49 / 55 (89.1 %): 50.9 % de 1–3 h y 38.2 % >3 h diarias"),
+      paste0("29 Sí (34.5 % antes, 18.2 % actual) vs. 26 Nunca (47.3 %)"),
+      paste0(round(100*mean(!is.na(base_canciones$danceability)), 1), " % / ", round(100*mean(!is.na(base_canciones$dz_rank)), 1), " % / ", round(100*mean(!is.na(base_canciones$mb_country) | !is.na(base_canciones$mb_area)), 1), " %"),
+      paste0("Artistas esperados med. = ", round(stats::median(bp_lb$artistas_esperados_k30, na.rm = TRUE), 2), " | Shannon H med. = ", round(stats::median(bp_lb$shannon_generos, na.rm = TRUE), 3))
+    )
+  )
+  print(knitr::kable(tablero_lb, col.names = c("Dimensión del Estudio", "Indicador Empírico Observado"),
+                     caption = "Tabla 1. Tablero sintético de indicadores socioeconómicos y acústicos (Grupo 04, n = 55)."))
+}
+```
+
+## Condiciones Generales de la Población y Paisaje Sonoro (Análisis Univariado Integral) {#sec-lb-univariado}
+
+### Perfil sociodemográfico y tablas de frecuencia de todas las variables ($n = 55$)
+
+Las tablas siguientes cubren la **totalidad de las variables del cuestionario** (Cols. A–U) con medidas de tendencia central, dispersión y asimetría para la variable cuantitativa (`edad`), y frecuencias absolutas y porcentuales para las nominales y ordinales.
+
+```{r}
+#| label: lb-univariado-socio-tablas
+#| echo: false
+#| warning: false
+#| message: false
+#| results: asis
+
+if (lb_ok) {
+  # Tabla 1A: Edad
+  t_edad <- tibble::tibble(
+    Variable = "Edad (años cumplidos)",
+    n = sum(!is.na(bp_lb$edad)),
+    Media = round(mean(bp_lb$edad, na.rm = TRUE), 2),
+    DE = round(stats::sd(bp_lb$edad, na.rm = TRUE), 2),
+    Mediana = stats::median(bp_lb$edad, na.rm = TRUE),
+    RIC = stats::IQR(bp_lb$edad, na.rm = TRUE),
+    Q25 = stats::quantile(bp_lb$edad, 0.25, na.rm = TRUE),
+    Q75 = stats::quantile(bp_lb$edad, 0.75, na.rm = TRUE),
+    Min = min(bp_lb$edad, na.rm = TRUE),
+    Max = max(bp_lb$edad, na.rm = TRUE),
+    Asimetria = calc_asimetria(bp_lb$edad)
+  )
+  print(knitr::kable(t_edad, caption = "Tabla 1A. Resumen univariado de la variable cuantitativa Edad (n = 55)."))
+
+  # Helper para tablas de frecuencia ordenadas
+  tabla_frec <- function(vec, nombre_var) {
+    df_tmp <- tibble::tibble(Categoria = dplyr::coalesce(as.character(vec), "No responde / NA")) |>
+      dplyr::count(Categoria, name = "n") |>
+      dplyr::mutate(
+        Variable = nombre_var,
+        Porcentaje = paste0(round(100 * n / sum(n), 1), " %")
+      ) |>
+      dplyr::select(Variable, Categoria, n, Porcentaje)
+    df_tmp
+  }
+
+  tab_socio_demo <- dplyr::bind_rows(
+    tabla_frec(bp_lb$sexo, "Sexo (Col. E)"),
+    tabla_frec(bp_lb$zona_residencia, "Zona de residencia (Col. K)"),
+    tabla_frec(bp_lb$mun_norm, "Municipio normalizado (Col. L)"),
+    tabla_frec(bp_lb$estudiante_unal, "Estudiante UNAL (Col. M)"),
+    tabla_frec(bp_lb$estrato_raw, "Estrato de vivienda (Col. F)"),
+    tabla_frec(bp_lb$ingreso_hogar_raw, "Ingreso mensual hogar (Col. J)"),
+    tabla_frec(bp_lb$ocupacion, "Ocupación principal (Col. I)"),
+    tabla_frec(bp_lb$nivel_educativo, "Nivel educativo propio (Col. G)"),
+    tabla_frec(bp_lb$nivel_educativo_padres, "Nivel educativo padres (Col. H)")
+  )
+  print(knitr::kable(tab_socio_demo, caption = "Tabla 1B. Frecuencias univariadas de variables demográficas, territoriales y socioeconómicas (n = 55)."))
+
+  tab_socio_hab <- dplyr::bind_rows(
+    tabla_frec(bp_lb$tipo_cuenta_spotify, "Tipo de cuenta Spotify (Col. N)"),
+    tabla_frec(bp_lb$horas_musica_dia, "Horas diarias de música (Col. O)"),
+    tabla_frec(bp_lb$cantidad_guardadas_cat, "Canciones guardadas en Spotify (Col. P)"),
+    tabla_frec(bp_lb$practica_instrumental, "Práctica instrumental — Propia 1 (Col. T)"),
+    tabla_frec(bp_lb$situacion_escucha, "Situación de escucha — Propia 2 (Col. U)"),
+    tabla_frec(bp_lb$origen_lista, "Origen efectivo de la lista (metodológico)")
+  )
+  print(knitr::kable(tab_socio_hab, caption = "Tabla 1C. Frecuencias univariadas de hábitos digitales, variables propias del grupo y origen de lista (n = 55)."))
+}
+```
+
+```{r}
+#| label: lb-fig-perfil-socioeconomico
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Condiciones generales de la cohorte encuestada (n = 55): estructura etaria y perfil categórico completo."
+#| fig-width: 11
+#| fig-height: 9.5
+#| results: asis
+
+if (lb_ok) {
+  p_edad <- ggplot(bp_lb, aes(x = edad)) +
+    geom_histogram(binwidth = 1, fill = pal5$steel, color = "white", alpha = 0.95) +
+    geom_vline(xintercept = stats::median(bp_lb$edad), color = pal5$navy, linetype = "dashed", linewidth = 1) +
+    annotate("text", x = stats::median(bp_lb$edad) + 0.35, y = Inf, vjust = 1.6, hjust = 0,
+             label = paste0("Mediana = ", stats::median(bp_lb$edad), " años (RIC = ", stats::IQR(bp_lb$edad), "; Asimetría = ", calc_asimetria(bp_lb$edad), ")"),
+             color = pal5$navy, size = 3.3, fontface = "bold") +
+    scale_x_continuous(breaks = seq(15, 27, 1)) +
+    labs(
+      title = "Cohorte juvenil concentrada entre 18 y 22 años (mediana = 19 años)",
+      subtitle = paste0("n = 55 participantes pareados | Media = ", round(mean(bp_lb$edad), 2), " años (DE = ", round(stats::sd(bp_lb$edad), 2), "); rango 15 a 27 años"),
+      x = "Edad (años cumplidos)", y = "Número de participantes"
+    ) +
+    tema_lb
+
+  guardar_fig_lb(p_edad, "F1a_estructura_etaria", ancho = 8.2, alto = 4.3)
+  print(p_edad)
+
+  df_panel <- dplyr::bind_rows(
+    bp_lb |> dplyr::transmute(bloque = "Estrato de vivienda (Col. F)", cat = dplyr::coalesce(as.character(estrato), "NR / No aplica")),
+    bp_lb |> dplyr::transmute(bloque = "Ingreso mensual del hogar (Col. J)", cat = dplyr::coalesce(as.character(ingreso_corto), "Pref. no responder")),
+    bp_lb |> dplyr::transmute(bloque = "Ocupación principal (Col. I)", cat = as.character(ocupacion)),
+    bp_lb |> dplyr::transmute(bloque = "Nivel educativo propio (Col. G)", cat = as.character(nivel_educativo)),
+    bp_lb |> dplyr::transmute(bloque = "Cuenta de Spotify (Col. N)", cat = as.character(tipo_cuenta_spotify)),
+    bp_lb |> dplyr::transmute(bloque = "Horas diarias de música (Col. O)", cat = as.character(horas_musica_dia)),
+    bp_lb |> dplyr::transmute(bloque = "Práctica instrumental (Col. T)", cat = as.character(practica_instrumental)),
+    bp_lb |> dplyr::transmute(bloque = "Situación de escucha (Col. U)", cat = as.character(situacion_escucha))
+  ) |>
+    dplyr::count(bloque, cat) |>
+    dplyr::group_by(bloque) |>
+    dplyr::mutate(pct = n / sum(n),
+                  tono = dplyr::if_else(pct == max(pct), "Principal", dplyr::if_else(pct >= 0.20, "Secundario", "Base"))) |>
+    dplyr::ungroup()
+
+  g_f1 <- ggplot(df_panel, aes(x = stats::reorder(cat, pct), y = pct, fill = tono)) +
+    geom_col(width = 0.72) +
+    geom_text(aes(label = paste0(n, " (", scales::percent(pct, accuracy = 1), ")")), hjust = -0.08, size = 2.75, color = pal5$navy) +
+    facet_wrap(~ bloque, scales = "free_y", ncol = 2) +
+    coord_flip() +
+    scale_fill_manual(values = c("Principal" = pal5$navy, "Secundario" = pal5$steel, "Base" = pal5$light), guide = "none") +
+    scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.30))) +
+    labs(
+      title = "Perfil socioeconómico y digital concentrado en estratos 1–3, ingresos 1–4 SMMLV y estudiantes",
+      subtitle = "Distribución porcentual y conteo absoluto (n = 55; barra más oscura indica categoría modal de cada dimensión)",
+      x = NULL,
+      y = "Porcentaje de participantes",
+      caption = "Fuente: Formulario Grupo 04 (EDAED 2026-2). Sexo: 61.8 % H, 36.4 % M, 1.8 % NR | Zona: 94.5 % urbana | UNAL: 20.0 %."
+    ) +
+    tema_lb
+
+  guardar_fig_lb(g_f1, "F1_perfil_sociodemografico", ancho = 11, alto = 9.5)
+  print(g_f1)
+}
+```
+
+### Arquitectura univariada de métricas musicales ($n_{\text{pistas}} = 2{,}301$ vs. $n_{\text{personas}} = 55$)
+
+En las `r nrow(canciones_unicas_enr)` canciones únicas sobresale una impronta contemporánea, vocal y energética (`danceability` mediana `0.661`, asimetría `-0.46`; `energy` `0.699`, `-0.63`; `loudness` `-6.215 dB`, `-2.90`; `anio_efectivo` `2017`, `-1.68`), contrastando con la fuerte asimetría positiva de `instrumentalness` (`+3.68`), `speechiness` (`+2.55`), `liveness` (`+2.14`) y `acousticness` (`+1.01`). Al agregar por participante ($n = 55$), las medianas comprimen las colas extremas observadas en pistas aisladas.
+
+```{r}
+#| label: lb-tabla-y-fig-acustica
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Diagramas de caja de todos los rasgos musicales (pistas únicas) y comparación de densidad pista vs. persona."
+#| fig-width: 10.5
+#| fig-height: 6.5
+#| results: asis
+
+if (lb_ok) {
+  vars_pistas <- c("danceability", "energy", "valence", "tempo", "acousticness",
+                   "loudness", "speechiness", "instrumentalness", "liveness",
+                   "duracion_min", "anio_efectivo", "popularidad_spotify", "dz_rank", "dz_bpm")
+  res_pistas_as <- purrr::map_dfr(vars_pistas, function(v) {
+    x <- canciones_unicas_enr[[v]]
+    x_ok <- x[!is.na(x)]
+    tibble::tibble(
+      Metrica = v,
+      n_validos = length(x_ok),
+      Pct_NA = round(100 * mean(is.na(x)), 1),
+      Media = round(mean(x_ok), 3),
+      DE = round(stats::sd(x_ok), 3),
+      Mediana = round(stats::median(x_ok), 3),
+      RIC = round(stats::IQR(x_ok), 3),
+      Min = round(min(x_ok), 3),
+      Max = round(max(x_ok), 3),
+      Asimetria = calc_asimetria(x)
+    )
+  })
+  print(knitr::kable(res_pistas_as, caption = "Tabla 2A. Resumen univariado completo sobre pistas únicas (n <= 2,301), incluyendo forma (asimetría)."))
+
+  # Tabla 2B: resumen a nivel persona con medias, DE, medianas, RIC, popularidad y antigüedad
+  vars_p <- c("media_danceability", "mediana_danceability", "de_danceability", "ric_danceability",
+              "media_energy", "mediana_energy", "de_energy", "ric_energy",
+              "media_valence", "mediana_valence", "de_valence", "ric_valence",
+              "media_tempo", "mediana_tempo", "de_tempo", "ric_tempo",
+              "media_acousticness", "med_acousticness", "de_acousticness", "ric_acousticness",
+              "media_loudness", "med_loudness", "media_speechiness", "med_speechiness",
+              "media_instrumentalness", "med_instrumentalness", "media_liveness", "med_liveness",
+              "media_duracion_min", "mediana_duracion_min", "media_anio", "mediana_anio", "antiguedad_media",
+              "prop_explicito", "popularidad_media_sp", "media_dz_rank", "mediana_dz_rank",
+              "artistas_esperados_k30", "shannon_generos", "shannon_generos_bruto")
+  resumen_personas_num <- purrr::map_dfr(vars_p, function(v) {
+    x <- bp_lb[[v]]
+    x_ok <- x[!is.na(x)]
+    tibble::tibble(
+      Metrica_persona = v,
+      n = length(x_ok),
+      Media = round(mean(x_ok), 3),
+      DE = round(stats::sd(x_ok), 3),
+      Mediana = round(stats::median(x_ok), 3),
+      RIC = round(stats::IQR(x_ok), 3),
+      Min = round(min(x_ok), 3),
+      Max = round(max(x_ok), 3),
+      Asimetria = calc_asimetria(x)
+    )
+  })
+  print(knitr::kable(resumen_personas_num, caption = "Tabla 2B. Distribución univariada de métricas musicales a nivel persona (n = 55): medias, DE, medianas, RIC y diversidad."))
+
+  # F2a: Diagramas de caja de TODOS los rasgos de audio (acotados [0,1] y continuos)
+  vars_01 <- c("danceability", "energy", "valence", "acousticness", "speechiness", "instrumentalness", "liveness")
+  df_box_01 <- purrr::map_dfr(vars_01, function(v) {
+    val <- canciones_unicas_enr[[v]]
+    tibble::tibble(bloque = "Rasgos normalizados [0, 1] (ReccoBeats)", metrica = v, valor = val[!is.na(val)])
+  })
+  g_box01 <- ggplot(df_box_01, aes(x = stats::reorder(metrica, valor, stats::median), y = valor)) +
+    geom_boxplot(fill = pal5$light, color = pal5$navy, alpha = 0.72, outlier.color = pal5$steel, outlier.alpha = 0.28, outlier.size = 0.8) +
+    coord_flip() +
+    labs(title = "A. Dispersión de rasgos ReccoBeats en escala [0, 1]", x = NULL, y = "Valor (0 a 1)") +
+    tema_lb
+
+  vars_escala <- c(tempo = "Tempo (BPM)", loudness = "Loudness (dB)", duracion_min = "Duración (min)",
+                   anio_efectivo = "Año lanzamiento", popularidad_spotify = "Popularidad Spotify", dz_rank = "Deezer Rank")
+  df_box_esc <- purrr::map_dfr(names(vars_escala), function(v) {
+    val <- canciones_unicas_enr[[v]]
+    tibble::tibble(metrica = vars_escala[[v]], valor = val[!is.na(val)])
+  })
+  g_box_esc <- ggplot(df_box_esc, aes(x = metrica, y = valor)) +
+    geom_boxplot(fill = pal5$light, color = pal5$navy, alpha = 0.65, outlier.color = pal5$steel, outlier.alpha = 0.28, outlier.size = 0.8) +
+    facet_wrap(~ metrica, scales = "free", ncol = 3) +
+    labs(title = "B. Diagramas de caja de métricas físicas y de catálogo", x = NULL, y = "Valor") +
+    tema_lb +
+    theme(axis.text.x = element_blank(), axis.ticks.x = element_blank())
+
+  guardar_fig_lb(g_box01, "F2a_boxplots_rasgos_01", ancho = 8.5, alto = 4.6)
+  guardar_fig_lb(g_box_esc, "F2b_boxplots_escala_libre", ancho = 10.0, alto = 5.5)
+  print(g_box01); print(g_box_esc)
+
+  # F2: Densidad pista vs persona en paleta institucional
+  m_map <- c(danceability = "Danceability", energy = "Energy", valence = "Valence",
+             acousticness = "Acousticness", tempo = "Tempo (BPM)", anio_efectivo = "Año lanzamiento")
+  df_pistas_long <- purrr::map_dfr(names(m_map), function(v) {
+    val <- canciones_unicas_enr[[v]]
+    tibble::tibble(nivel = "Pistas únicas (n <= 2,301)", metrica = m_map[[v]], valor = val[!is.na(val)])
+  })
+  p_map <- c(mediana_danceability = "Danceability", mediana_energy = "Energy", mediana_valence = "Valence",
+             med_acousticness = "Acousticness", mediana_tempo = "Tempo (BPM)", mediana_anio = "Año lanzamiento")
+  df_pers_long <- purrr::map_dfr(names(p_map), function(v) {
+    val <- bp_lb[[v]]
+    tibble::tibble(nivel = "Personas (medianas, n = 55)", metrica = p_map[[v]], valor = val[!is.na(val)])
+  })
+  df_univ_comp <- dplyr::bind_rows(df_pistas_long, df_pers_long)
+
+  g_f2 <- ggplot(df_univ_comp, aes(x = valor, fill = nivel, color = nivel)) +
+    geom_density(alpha = 0.45, linewidth = 0.85) +
+    facet_wrap(~ metrica, scales = "free", ncol = 3) +
+    scale_fill_manual(values = c("Pistas únicas (n <= 2,301)" = pal5$light, "Personas (medianas, n = 55)" = pal5$steel), name = "Unidad") +
+    scale_color_manual(values = c("Pistas únicas (n <= 2,301)" = pal5$light, "Personas (medianas, n = 55)" = pal5$navy), name = "Unidad") +
+    labs(
+      title = "Las medianas individuales comprimen los extremos observados en pistas aisladas",
+      subtitle = "Comparación de densidad entre canciones únicas (n <= 2,301) y perfiles personales (n = 55)",
+      x = "Valor de la métrica", y = "Densidad"
+    ) +
+    tema_lb
+
+  guardar_fig_lb(g_f2, "F2_paisaje_acustico_univariado", ancho = 10.5, alto = 6.0)
+  print(g_f2)
+}
+```
+
+## Resultados Estratégicos: Ejes de Convergencia Socio-Acústica {#sec-lb-ejes}
+
+### Eje 1: Cohesión intrapersonal vs. firma identitaria (ICC, Spearman-Brown y estabilidad 30 vs. 50)
+
+La varianza acústica es mayoritariamente **intrapersonal**: los ICC de ReccoBeats oscilan entre `0.009` (`liveness`) y `0.027` (`tempo`), subiendo a `0.106`–`0.160` en `loudness`, `energy`, `instrumentalness`, `danceability`, `speechiness`, `valence` y `acousticness`. En cambio, **`dz_rank` (`0.327`)** y **`anio_efectivo` (`0.260`)** son las dimensiones que más diferencian a unas personas de otras. Con **Spearman-Brown**, $k = 30$ canciones alcanzan ya fiabilidad `0.781`–`0.851` en rasgos centrales (`0.913`–`0.936` en año y ranking), subiendo a `0.856`–`0.905` en $k = 50$, lo cual coincide con la comparación directa de medias 30 vs. 50 en 29 usuarios Spotify ($r = 0.925$–$0.956$).
+
+### Eje 2: Memoria declarada vs. rastro algorítmico (y efecto de listas ráfaga)
+
+Las listas `declarada` ($n = 21$) y `spotify` ($n = 34$) presentan medianas acústicas prácticamente indistinguibles (`danceability` `0.678` vs. `0.645`, Wilcoxon $p = 0.82$; `energy` `0.711` vs. `0.694`, $p = 0.82$; `valence` `0.588` vs. `0.561`, $p = 0.38$; `anio` `2015` vs. `2017`, $p = 0.52$). La diferencia aparece en la **diversidad**: sobre listas con cobertura $\ge 30$ en Deezer, las declaradas ($n = 9$) logran mayor entropía de Shannon que Spotify (`1.615` vs. `1.470`, $p = 0.0493$) y mayor riqueza de artistas (`26.68` vs. `23.42`); además, dentro de Spotify, las **14 listas ráfaga ($< 2$ h)** contraen tanto la riqueza artística (`19.77` vs. `23.80`) como la entropía de géneros (`1.187` vs. `1.550`).
+
+```{r}
+#| label: lb-fig-icc-origen
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Estabilidad intrapersonal (ICC y Spearman-Brown) y efecto del método de recolección sobre la riqueza artística."
+#| fig-width: 10.5
+#| fig-height: 5.2
+#| results: asis
+
+if (lb_ok) {
+  m_icc_v <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness",
+               "speechiness", "instrumentalness", "liveness", "duracion_min",
+               "anio_efectivo", "popularidad_spotify", "dz_rank")
+  df_icc_plot <- purrr::map_dfr(m_icc_v, function(m) {
+    sub <- base_canciones |> dplyr::select(codigo_persona, valor = dplyr::all_of(m)) |> dplyr::filter(!is.na(valor))
+    if (exists("tabla_icc") && nrow(tabla_icc) > 0 && m %in% tabla_icc$metrica) {
+      fila_ex <- tabla_icc |> dplyr::filter(metrica == m) |> dplyr::slice(1)
+      if (!is.na(fila_ex$icc)) {
+        return(tibble::tibble(metrica = m, icc = fila_ex$icc,
+                              fiabilidad_k30 = fila_ex$fiabilidad_k30,
+                              fiabilidad_k50 = fila_ex$fiabilidad_k50))
+      }
+    }
+    aj <- nlme::lme(valor ~ 1, random = ~ 1 | codigo_persona, data = sub, method = "REML")
+    vc <- nlme::VarCorr(aj)
+    v_e <- as.numeric(vc[1, "Variance"]); v_i <- as.numeric(vc[2, "Variance"])
+    icc_v <- v_e / (v_e + v_i)
+    tibble::tibble(metrica = m, icc = round(icc_v, 3),
+                   fiabilidad_k30 = round((30 * icc_v) / (1 + 29 * icc_v), 3),
+                   fiabilidad_k50 = round((50 * icc_v) / (1 + 49 * icc_v), 3))
+  }) |> dplyr::filter(!is.na(icc))
+
+  ord_m <- df_icc_plot$metrica[order(df_icc_plot$icc)]
+  df_icc_plot <- df_icc_plot |> dplyr::mutate(metrica = factor(metrica, levels = ord_m))
+  df_icc_long <- dplyr::bind_rows(
+    df_icc_plot |> dplyr::transmute(metrica, medida = "ICC (varianza entre personas)", valor = icc),
+    df_icc_plot |> dplyr::transmute(metrica, medida = "Fiabilidad Spearman-Brown (k = 30)", valor = fiabilidad_k30),
+    df_icc_plot |> dplyr::transmute(metrica, medida = "Fiabilidad Spearman-Brown (k = 50)", valor = fiabilidad_k50)
+  ) |>
+    dplyr::mutate(metrica = factor(metrica, levels = ord_m))
+
+  g_icc <- ggplot(df_icc_long, aes(x = valor, y = metrica, color = medida, shape = medida)) +
+    geom_vline(xintercept = 0.80, linetype = "dotted", color = pal5$steel, alpha = 0.55, linewidth = 0.9) +
+    geom_segment(data = df_icc_plot, aes(x = icc, xend = fiabilidad_k50, y = metrica, yend = metrica),
+                 inherit.aes = FALSE, color = pal5$light, linewidth = 1.2) +
+    geom_point(size = 3.1) +
+    scale_color_manual(values = c(
+      "ICC (varianza entre personas)" = pal5$light,
+      "Fiabilidad Spearman-Brown (k = 30)" = pal5$steel,
+      "Fiabilidad Spearman-Brown (k = 50)" = pal5$navy
+    ), name = NULL) +
+    scale_shape_manual(values = c(16, 17, 15), name = NULL) +
+    scale_x_continuous(limits = c(0, 1)) +
+    labs(
+      title = "Época (año) y popularidad (dz_rank) discriminan más entre personas que el tempo",
+      subtitle = "ICC y proyección de fiabilidad Spearman-Brown para ventanas de 30 y 50 canciones",
+      x = "Coeficiente (0 a 1)", y = NULL
+    ) +
+    tema_lb +
+    theme(legend.direction = "vertical")
+
+  g_raf <- bp_lb |>
+    dplyr::filter(!is.na(artistas_esperados_k30)) |>
+    ggplot(aes(x = modo_captura, y = artistas_esperados_k30, fill = modo_captura)) +
+    geom_boxplot(alpha = 0.65, outlier.shape = NA, width = 0.55, color = pal5$navy) +
+    geom_jitter(width = 0.14, size = 2.2, alpha = 0.9, color = pal5$navy) +
+    scale_fill_manual(values = c("Spotify orgánica (>=2 h)" = pal5$steel, "Spotify ráfaga (<2 h)" = pal5$light, "Declarada" = pal5$bg), guide = "none") +
+    labs(
+      title = "Las listas Spotify armadas en ráfaga (<2 h) comprimen la diversidad esperada",
+      subtitle = "Riqueza artística esperada por rarefacción (k = 30) según vía real de recolección",
+      x = NULL, y = "Artistas únicos esperados (k = 30)"
+    ) +
+    tema_lb +
+    theme(axis.text.x = element_text(angle = 12, hjust = 1))
+
+  print(g_icc)
+  print(g_raf)
+  guardar_fig_lb(g_icc, "F3a_icc_spearman_brown", ancho = 8.5, alto = 5.2)
+  guardar_fig_lb(g_raf, "F3b_diversidad_origen_rafaga", ancho = 7.5, alto = 5.0)
+}
+```
+
+### Eje 3: Justificación estadística y convergencias socio-acústicas (General, E1, E2, E3 y cruces ampliados)
+
+La matriz siguiente documenta por qué se eligió cada gráfico y medida de asociación según la escala de las variables y el tamaño muestral ($n = 55$), evitando supuestos paramétricos injustificados:
+
+```{r}
+#| label: lb-justificacion-y-fig-convergencias
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Convergencias socio-acústicas principales a nivel persona (n = 55): estrato vs. tempo, paradoja de escucha intensiva y confusión ingreso–instrumento."
+#| fig-width: 11
+#| fig-height: 4.8
+#| results: asis
+
+if (lb_ok) {
+  justif_df <- tibble::tibble(
+    Cruce = c(
+      "E1: Estrato (ordinal) × % inglés / Tempo (cuantitativa)",
+      "E2: Ingreso del hogar (ordinal) × Género modal (nominal)",
+      "E3a: Práctica instrumental (binaria/3 niveles) × Género modal",
+      "E3b / Origen: Grupos independientes × Métricas continuas o proporciones",
+      "Horas diarias de música (ordinal) × Antigüedad y Shannon"
+    ),
+    Medida_elegida = c(
+      "Correlación de Spearman (rho) + cajas por estrato",
+      "Tabla de contingencia + V de Cramér descriptiva",
+      "Tabla de contingencia + V de Cramér descriptiva",
+      "Diferencia de medianas + prueba de Wilcoxon-Mann-Whitney",
+      "Correlación de Spearman (rho) + cajas con puntos"
+    ),
+    Justificacion_metodologica = c(
+      "El estrato es ordinal y las métricas acústicas/proporciones son asimétricas o acotadas; Spearman evalúa monotonía sin exigir normalidad ni linealidad (frente a Pearson).",
+      "Ambas variables se cruzan como categorías en tabla R×C; con n = 53 y 93.3 % de celdas esperadas < 5 no procede prueba inferencial chi-cuadrado formal, por lo que V de Cramér resume solo la intensidad descriptiva.",
+      "Para dos o tres grupos frente a múltiples géneros (75 % celdas esperadas < 5), V de Cramér mide magnitud relativa sin depender de supuestos asintóticos.",
+      "Las distribuciones por persona presentan asimetría y tamaños de grupo desiguales; Wilcoxon compara rangos sin asumir normalidad ni homocedasticidad (frente a t de Student).",
+      "Horas de música es una escala ordinal de 3 tramos frente a variables continuas no normales; Spearman captura dirección y fuerza monotónica de la tendencia."
+    )
+  )
+  print(knitr::kable(justif_df, col.names = c("Relación bivariada", "Gráfico y medida", "Justificación estadística (sustentación)"),
+                     caption = "Tabla 3. Matriz de justificación metodológica de medidas de asociación y contraste."))
+
+  g_c1 <- bp_lb |>
+    dplyr::filter(!is.na(estrato_grp)) |>
+    ggplot(aes(x = estrato_grp, y = mediana_tempo, fill = estrato_grp)) +
+    geom_boxplot(alpha = 0.78, outlier.shape = NA, width = 0.55, color = pal5$navy) +
+    geom_jitter(width = 0.14, size = 2.1, alpha = 0.9, color = pal5$navy) +
+    scale_fill_manual(values = c(pal5$bg, pal5$light, pal5$steel), guide = "none") +
+    labs(
+      title = "A mayor estrato socioeconómico disminuye el tempo mediano",
+      subtitle = "Estrato agrupado vs. tempo mediano por persona (Spearman rho = -0.361, p = 0.008, n = 53)",
+      x = "Estrato agrupado", y = "Tempo mediano (BPM)"
+    ) +
+    tema_lb
+
+  g_c2 <- bp_lb |>
+    ggplot(aes(x = horas_musica_dia, y = shannon_generos_bruto, fill = horas_musica_dia)) +
+    geom_boxplot(alpha = 0.35, outlier.shape = NA, width = 0.55, color = pal5$navy) +
+    geom_jitter(width = 0.14, size = 2.3, alpha = 0.92, aes(color = antiguedad_media)) +
+    scale_fill_manual(values = c(pal5$bg, pal5$light, pal5$steel), guide = "none") +
+    scale_color_gradientn(colors = c(pal5$light, pal5$steel, pal5$navy), name = "Antigüedad\nmedia (años)", guide = "legend") +
+    labs(
+      title = "Escuchar >3 h/día se asocia con menor entropía de géneros y música más nueva",
+      subtitle = "Horas diarias vs. Shannon (rho = -0.313, p = 0.020) y antigüedad media (rho = -0.352, p = 0.008)",
+      x = "Horas diarias de música", y = "Entropía de Shannon (géneros)"
+    ) +
+    tema_lb +
+    theme(axis.text.x = element_text(angle = 12, hjust = 1), legend.position = "right")
+
+  g_c3 <- bp_lb |>
+    dplyr::filter(!is.na(ingreso_corto)) |>
+    dplyr::count(ingreso_corto, practica_instrumental_bin) |>
+    dplyr::group_by(ingreso_corto) |>
+    dplyr::mutate(pct = n / sum(n)) |>
+    ggplot(aes(x = ingreso_corto, y = pct, fill = practica_instrumental_bin)) +
+    geom_col(width = 0.68) +
+    geom_text(aes(label = paste0(n), color = practica_instrumental_bin),
+              position = position_stack(vjust = 0.5), size = 3.3, fontface = "bold") +
+    scale_fill_manual(values = c("No" = pal5$light, "Sí" = pal5$navy), name = "Toca / tocó\ninstrumento") +
+    scale_color_manual(values = c("No" = pal5$navy, "Sí" = pal5$bg), guide = "none") +
+    scale_y_continuous(labels = scales::percent) +
+    labs(
+      title = "El ingreso del hogar confunde E3: 100 % en >6 SMMLV tocó instrumento",
+      subtitle = "Distribución de práctica instrumental según tramo de ingreso mensual (n = 53)",
+      x = "Ingreso del hogar", y = "Proporción de personas"
+    ) +
+    tema_lb +
+    theme(axis.text.x = element_text(angle = 18, hjust = 1))
+
+  print(g_c1); print(g_c2); print(g_c3)
+  guardar_fig_lb(g_c1, "F4a_estrato_tempo", ancho = 6.2, alto = 4.6)
+  guardar_fig_lb(g_c2, "F4b_paradoja_horas_shannon", ancho = 6.8, alto = 4.6)
+  guardar_fig_lb(g_c3, "F4c_confusion_ingreso_instrumento", ancho = 6.4, alto = 4.6)
+}
+```
+
+### Eje 4: Cartografía Multivariada (PCA y Clústeres de Ward) y Nodos Divergentes {#sec-lb-multivariado}
+
+El PCA sobre 10 métricas musicales por persona ($n = 55$) concentra el **65.0 %** de la varianza en tres dimensiones (`PC1 = 26.6 %`, `PC2 = 23.7 %`, `PC3 = 14.7 %`), y el agrupamiento jerárquico de Ward (`ward.D2`, $k = 3$) separa tres perfiles nítidos: **C1 Urbano-Pop de Alta Energía ($n = 37$)**, **C2 Acústico-Narrativo ($n = 16$, 68.8 % con formación musical)** y **C3 Atmosférico/Alternativo ($n = 2$, `G04-P03` y `G04-P35`, 100 % con práctica instrumental)**.
+
+```{r}
+#| label: lb-pca-clusters-y-atipicos
+#| echo: false
+#| warning: false
+#| message: false
+#| fig-cap: "Cartografía multivariada (PCA + Clústeres de Ward, k = 3) del perfil acústico personal (n = 55) y nodos divergentes."
+#| fig-width: 10
+#| fig-height: 6.8
+#| results: asis
+
+if (lb_ok) {
+  pca_vars <- c("mediana_danceability", "mediana_energy", "mediana_valence", "mediana_tempo",
+                "med_acousticness", "med_loudness", "med_speechiness", "med_instrumentalness",
+                "mediana_duracion_min", "prop_explicito")
+  pca_df <- bp_lb |> dplyr::select(codigo_persona, dplyr::all_of(pca_vars)) |> stats::na.omit()
+  pca_fit <- stats::prcomp(pca_df |> dplyr::select(-codigo_persona), scale. = TRUE, center = TRUE)
+  var_exp <- round(100 * (pca_fit$sdev^2 / sum(pca_fit$sdev^2)), 1)
+
+  # Tabla de cargas PCA (PC1 a PC4)
+  tab_cargas <- as.data.frame(round(pca_fit$rotation[, 1:4], 3))
+  tab_cargas$Variable <- rownames(tab_cargas)
+  tab_cargas <- tab_cargas[, c("Variable", "PC1", "PC2", "PC3", "PC4")]
+  print(knitr::kable(tab_cargas, row.names = FALSE,
+                     caption = paste0("Tabla 4. Cargas factoriales del PCA sobre perfiles musicales (varianza PC1–PC3 = ", sum(var_exp[1:3]), " %).")))
+
+  set.seed(semilla_proyecto)
+  hc_lb <- stats::hclust(stats::dist(scale(pca_df |> dplyr::select(-codigo_persona))), method = "ward.D2")
+  cl_vec <- factor(stats::cutree(hc_lb, k = 3),
+                   levels = c("1", "2", "3"),
+                   labels = c("C1: Urbano-Pop (n=37)", "C2: Acústico-Narrativo (n=16)", "C3: Atmosférico (n=2)"))
+
+  pca_scores <- dplyr::bind_cols(pca_df, tibble::as_tibble(pca_fit$x[, 1:3]), cluster = cl_vec) |>
+    dplyr::left_join(
+      bp_lb |> dplyr::select(codigo_persona, origen_lista, edad, estrato_num, ingreso_corto, practica_instrumental_bin,
+                             genero_predominante, mediana_anio, artistas_esperados_k30, shannon_generos_bruto, zona_residencia, municipio),
+      by = "codigo_persona"
+    )
+
+  tab_cl <- pca_scores |>
+    dplyr::group_by(cluster) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      Danceability = round(stats::median(mediana_danceability), 3),
+      Energy = round(stats::median(mediana_energy), 3),
+      Valence = round(stats::median(mediana_valence), 3),
+      Acousticness = round(stats::median(med_acousticness), 3),
+      Instrumentalness = round(stats::median(med_instrumentalness), 4),
+      Loudness_dB = round(stats::median(med_loudness), 2),
+      Anio_med = stats::median(mediana_anio, na.rm = TRUE),
+      Pct_Instr_Si = round(100 * mean(practica_instrumental_bin == "Sí"), 1),
+      .groups = "drop"
+    )
+  print(knitr::kable(tab_cl, caption = "Tabla 5. Perfiles acústicos y sociales de los tres clústeres jerárquicos de Ward (n = 55)."))
+
+  cargas <- as.data.frame(pca_fit$rotation[, 1:2])
+  cargas$var <- c("Danceability", "Energy", "Valence", "Tempo", "Acousticness",
+                  "Loudness", "Speechiness", "Instrumentalness", "Duración", "Explícito")
+  escala_flecha <- 4.0
+  cargas$xend <- cargas$PC1 * escala_flecha
+  cargas$yend <- cargas$PC2 * escala_flecha
+
+  nodos_dest <- c("G04-P09", "G04-P29", "G04-P34", "G04-P35", "G04-P03", "G04-P02", "G04-P07", "G04-P42")
+  df_etq <- pca_scores |> dplyr::filter(codigo_persona %in% nodos_dest)
+
+  g_f5 <- ggplot(pca_scores, aes(x = PC1, y = PC2, color = cluster, shape = origen_lista)) +
+    geom_hline(yintercept = 0, linetype = "dotted", color = pal5$light) +
+    geom_vline(xintercept = 0, linetype = "dotted", color = pal5$light) +
+    geom_segment(data = cargas, aes(x = 0, y = 0, xend = xend, yend = yend),
+                 inherit.aes = FALSE, arrow = arrow(length = unit(0.18, "cm")), color = pal5$steel, alpha = 0.7) +
+    geom_text(data = cargas, aes(x = xend * 1.12, y = yend * 1.12, label = var),
+              inherit.aes = FALSE, size = 2.8, color = pal5$navy, fontface = "italic", check_overlap = TRUE) +
+    geom_point(size = 3.1, alpha = 0.92) +
+    geom_text(data = df_etq, aes(x = PC1, y = PC2, label = codigo_persona),
+              inherit.aes = FALSE, size = 3.1, fontface = "bold", color = pal5$navy,
+              vjust = -0.8, show.legend = FALSE, check_overlap = TRUE) +
+    scale_color_manual(values = c(pal5$light, pal5$steel, pal5$navy), name = "Arquetipo Ward") +
+    scale_shape_manual(values = c("declarada" = 17, "spotify" = 16), name = "Origen") +
+    scale_x_continuous(expand = expansion(mult = 0.1)) +
+    scale_y_continuous(expand = expansion(mult = 0.1)) +
+    labs(
+      title = "Tres arquetipos sonoros emergen del PCA y separan a los músicos hacia el polo acústico",
+      subtitle = paste0("PC1 (", var_exp[1], " %) opone intensidad bailable vs. perfil acústico-instrumental; PC2 (", var_exp[2], " %) opone flujo urbano-explícito vs. ritmo veloz"),
+      x = paste0("PC1 (", var_exp[1], " % varianza)"),
+      y = paste0("PC2 (", var_exp[2], " % varianza)")
+    ) +
+    tema_lb +
+    theme(legend.box = "vertical", legend.margin = margin(t = 2, b = 2))
+
+  guardar_fig_lb(g_f5, "F5_cartografia_pca_clusters", ancho = 10, alto = 6.8)
+  print(g_f5)
+
+  tabla_atipicos <- bp_lb |>
+    dplyr::filter(codigo_persona %in% nodos_dest) |>
+    dplyr::transmute(
+      Codigo = codigo_persona,
+      Origen = origen_lista,
+      Edad = edad,
+      Estrato = estrato_num,
+      Ingreso = dplyr::coalesce(as.character(ingreso_corto), "NR"),
+      Instrumento = as.character(practica_instrumental),
+      Genero_modal = genero_predominante,
+      Anio_med = mediana_anio,
+      Artistas_k30 = artistas_esperados_k30,
+      Shannon = shannon_generos_bruto,
+      Explicito = prop_explicito,
+      Rasgo_distintivo = dplyr::case_when(
+        codigo_persona == "G04-P09" ~ "Paradoja retro: 17 años, estrato 2, mediana año 1988 (Guns N' Roses, Hall & Oates)",
+        codigo_persona == "G04-P29" ~ "Monolito K-Pop: >6 SMMLV, mínima entropía (0.230), 46/50 pistas Música Asiática",
+        codigo_persona == "G04-P34" ~ "Archivo polímata: máxima entropía (2.414, 15 géneros: John Williams, Jazz, Metal), 0 % explícito",
+        codigo_persona == "G04-P35" ~ "Clúster 3 extremo: menor valencia (0.312), Lana Del Rey / Cigarettes After Sex / Radiohead",
+        codigo_persona == "G04-P03" ~ "Clúster 3 instrumental: mayor instrumentalidad (0.063), duración breve (2.63 min), 38 declaradas",
+        codigo_persona == "G04-P02" ~ "Hiper-lealtad urbana: menor riqueza artística (7 artistas en 30 pistas; 15 Bad Bunny, 8 Buhodermia)",
+        codigo_persona == "G04-P07" ~ "Rural Santa Mónica: 76.9 % explícito, mediana 2026, 17/30 pistas Anuel AA",
+        codigo_persona == "G04-P42" ~ "Caso rural transnacional: Mar Chiquita (Argentina), estrato 5, 1-2 SMMLV, 50 % explícito urbano",
+        TRUE ~ ""
+      )
+    )
+  print(knitr::kable(tabla_atipicos, caption = "Tabla 6. Nodos divergentes identificados en el análisis exploratorio con contexto empírico."))
+}
+```
+
+## Síntesis de Hallazgos, Limitaciones y Pregunta Abierta {#sec-lb-conclusiones}
+
+El diagnóstico transversal del Grupo 04 confirma que el gusto musical juvenil no responde de forma determinista al estrato o al ingreso: **el núcleo Pop–Urbano–Latino atraviesa todos los segmentos**, mientras la diferenciación social se manifiesta en matices rítmicos (`tempo` menor en estratos altos y músicos), acceso a formación instrumental (`100 %` en `> 6 SMMLV`), contracción de diversidad bajo escucha intensiva ($> 3\text{ h/día}$) y mayor apertura genérica entre estudiantes UNAL y listas evocadas de memoria.
+
+### Limitaciones y reclutamiento
+
+1. **Muestreo no probabilístico por conveniencia:** Reclutamiento mediante redes cercanas de los cinco integrantes del grupo (ampliado intencionalmente a $n = 55$), generando concentración en jóvenes (`15–27` años), zona urbana (`94.5 %`), hombres (`61.8 %`) y estudiantes (`72.7 %`).
+2. **Vacío lingüístico y cobertura API:** Sin `data/codificacion_idioma.csv`, E1 y el brazo de idioma de E3 permanecen pendientes; ReccoBeats no cubre el `22.6 %` de pistas.
+3. **Listas ráfaga en Spotify:** El `41.2 %` de listas Spotify presenta compilación en $< 2\text{ h}$, reduciendo la diversidad observada frente a listas orgánicas.
+4. **Celdas dispersas y confusión:** En tablas de contingencia de ingreso por género el `93.3 %` de celdas esperadas es $< 5$, y el ingreso confunde el acceso a instrumentos musicales.
+
