@@ -70,13 +70,13 @@ dir_figs_lb <- here::here("reporte", "figuras")
 dir.create(dir_figs_lb, showWarnings = FALSE, recursive = TRUE)
 
 pal5 <- list(
-  bg     = "#EAF4FC",
-  light  = "#A9D3F5",
-  mid    = "#1F5FA8",
-  steel  = "#1F5FA8",
-  navy   = "#1F1B4D",
-  slate  = "#1E2A38",
-  orange = "#FF6B2C"
+  bg     = "#242424",
+  light  = "#2F5E41",
+  mid    = "#1DB954",
+  steel  = "#00C2C7",
+  navy   = "#1DB954",
+  slate  = "#E6E6E6",
+  orange = "#FF4FA3"
 )
 
 lb_ok <- exists("tiene_cuestionario") && isTRUE(tiene_cuestionario) &&
@@ -84,19 +84,23 @@ lb_ok <- exists("tiene_cuestionario") && isTRUE(tiene_cuestionario) &&
 
 tema_lb <- theme_minimal(base_size = 11) +
   theme(
+    plot.background = element_rect(fill = "#181818", color = NA),
+    panel.background = element_rect(fill = "#181818", color = NA),
     plot.title.position = "plot",
-    plot.title = element_text(face = "bold", color = pal5$navy, size = 12.2),
-    plot.subtitle = element_text(color = pal5$steel, size = 9.3, margin = margin(b = 8)),
-    plot.caption = element_text(color = pal5$mid, size = 8, hjust = 0),
-    strip.background = element_rect(fill = pal5$bg, color = NA),
-    strip.text = element_text(face = "bold", color = pal5$navy),
-    axis.text = element_text(color = pal5$navy),
-    axis.title = element_text(color = pal5$navy, face = "bold", size = 9.8),
-    panel.grid.major = element_line(color = pal5$bg, linewidth = 0.65),
+    plot.title = element_text(face = "bold", color = "#FFFFFF", size = 12.2),
+    plot.subtitle = element_text(color = "#B3B3B3", size = 9.3, margin = margin(b = 8)),
+    plot.caption = element_text(color = "#8C8C8C", size = 8, hjust = 0),
+    strip.background = element_rect(fill = "#242424", color = NA),
+    strip.text = element_text(face = "bold", color = "#1DB954"),
+    axis.text = element_text(color = "#E6E6E6"),
+    axis.title = element_text(color = "#E6E6E6", face = "bold", size = 9.8),
+    panel.grid.major = element_line(color = "#2A2A2A", linewidth = 0.65),
     panel.grid.minor = element_blank(),
     legend.position = "bottom",
-    legend.title = element_text(color = pal5$navy, face = "bold", size = 9.2),
-    legend.text = element_text(color = pal5$navy, size = 8.8)
+    legend.background = element_rect(fill = "#181818", color = NA),
+    legend.key = element_rect(fill = "#181818", color = NA),
+    legend.title = element_text(color = "#FFFFFF", face = "bold", size = 9.2),
+    legend.text = element_text(color = "#E6E6E6", size = 8.8)
   )
 
 guardar_fig_lb <- function(g, nombre, ancho = 9.5, alto = 5.5) {
@@ -106,7 +110,7 @@ guardar_fig_lb <- function(g, nombre, ancho = 9.5, alto = 5.5) {
     width = ancho,
     height = alto,
     dpi = 300,
-    bg = "white"
+    bg = "#181818"
   )
   invisible(g)
 }
@@ -378,35 +382,7 @@ if (lb_ok) {
 }
 ```
 
- **Módulo estadístico y descriptivo en R:** Esta sección consolida el análisis descriptivo y exploratorio dentro de [`01_trabajo_final.html`](01_trabajo_final.html) sobre **` r nrow(base_personas) ` participantes validados** (`r format(nrow(base_canciones), big.mark = ",")` registros canción–persona; `r format(nrow(catalogo_canciones_unicas), big.mark = ",")` pistas únicas; `r format(nrow(catalogo_artistas_unicos), big.mark = ",")` artistas principales). La presentación editorial independiente con portada y tabla de contenido está en [**`informe_general_resultados.html`**](informe_general_resultados.html).
-
-```{r}
-#| label: lb-estilo-standalone
-#| echo: false
-#| results: asis
-
-if (isTRUE(es_standalone_lb) && knitr::is_html_output()) {
-  cat('
-<style>
-:root { --pal-bg: #EAF4FC; --pal-sky: #A9D3F5; --pal-blue: #1F5FA8; --pal-indigo: #1F1B4D; }
-body { color: #1F1B4D; background-color: #FFFFFF; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.65; }
-main.content, body > main { max-width: 1060px; margin: 0 auto; }
-h1 { color: #1F1B4D; font-weight: 800; border-bottom: 2px solid #1F5FA8; padding-bottom: 0.35rem; margin-top: 1.6rem; }
-h2 { color: #1F5FA8; font-weight: 700; border-bottom: 1px solid #A9D3F5; padding-bottom: 0.25rem; margin-top: 1.6rem; }
-h3 { color: #1F5FA8; font-weight: 700; border-left: 4px solid #1F1B4D; padding-left: 0.6rem; margin-top: 1.4rem; }
-a { color: #1F5FA8; text-decoration: none; }
-a:hover { color: #1F1B4D; text-decoration: underline; }
-blockquote { background-color: #EAF4FC; border-left: 4px solid #1F5FA8; padding: 0.75rem 1.1rem; color: #1F1B4D; border-radius: 0 8px 8px 0; }
-table { width: 100%; font-size: 0.84rem; border-collapse: collapse; margin: 1rem 0 1.4rem 0; }
-table thead th { background-color: #1F1B4D; color: #EAF4FC; padding: 6px 8px; border-bottom: 3px solid #1F5FA8; text-align: left; }
-table tbody tr:nth-child(even) { background-color: #EAF4FC; }
-table td { padding: 5px 8px; border-bottom: 1px solid #A9D3F5; vertical-align: top; }
-table caption { caption-side: top; text-align: left; font-weight: 700; color: #1F5FA8; margin-bottom: 0.35rem; }
-img { max-width: 100%; height: auto; border: 1px solid #A9D3F5; border-radius: 8px; box-shadow: 0 3px 10px rgba(31, 27, 77, 0.06); }
-</style>
-')
-}
-```
+ **Módulo estadístico y descriptivo en R:** Esta sección consolida el análisis descriptivo y exploratorio dentro de [`01_trabajo_final.html`](01_trabajo_final.html) sobre **`r nrow(base_personas)` participantes validados** (`r format(nrow(base_canciones), big.mark = ",")` registros canción–persona; `r format(nrow(catalogo_canciones_unicas), big.mark = ",")` pistas únicas; `r format(nrow(catalogo_artistas_unicos), big.mark = ",")` artistas principales).
 
 ## Diagnóstico Metodológico: Calidad de Datos, Ponderación y Cobertura {#sec-lb-calidad}
 
@@ -636,9 +612,9 @@ if (lb_ok) {
 }
 ```
 
-### Arquitectura univariada del idioma y paisaje sonoro ($n_{\text{pistas}} = `r format(res_lb$n_pistas_unicas, big.mark = ",")`$)
+### Distribución del idioma de las canciones ($n_{\text{pistas}} = `r format(res_lb$n_pistas_unicas, big.mark = ",")`$)
 
-En las **`r format(res_lb$n_pistas_unicas, big.mark = ",")` canciones únicas** (`r format(res_lb$n_registros_tot, big.mark = ",")` registros canción–persona), el repertorio muestra predominio del **inglés (`r res_lb$pct_ing_unicas` %)** y del **español (`r res_lb$pct_esp_unicas` %)**, que en conjunto concentran más del 92 % de las pistas catalogadas. En el plano acústico (cuyas tablas y diagramas detallados se trasladaron al **Anexo 1** para priorizar la lectura de los objetivos), predomina música contemporánea, vocal y enérgica (`danceability` mediana `r round(stats::median(canciones_unicas_enr$danceability, na.rm = TRUE), 3)`, `energy` `r round(stats::median(canciones_unicas_enr$energy, na.rm = TRUE), 3)`, año mediano `r stats::median(canciones_unicas_enr$anio_efectivo, na.rm = TRUE)`).
+En las **`r format(res_lb$n_pistas_unicas, big.mark = ",")` canciones únicas** (`r format(res_lb$n_registros_tot, big.mark = ",")` registros canción–persona), el repertorio se concentra en **español (`r res_lb$pct_esp_unicas` %)** y **inglés (`r res_lb$pct_ing_unicas` %)**, que suman el **`r round(res_lb$pct_esp_unicas + res_lb$pct_ing_unicas, 1)` %** de las pistas catalogadas. En cuanto a los rasgos de audio (cuyas tablas y diagramas detallados se presentan en el **Anexo 1**), predomina música contemporánea, vocal y enérgica (`danceability` mediana `r round(stats::median(canciones_unicas_enr$danceability, na.rm = TRUE), 3)`, `energy` `r round(stats::median(canciones_unicas_enr$energy, na.rm = TRUE), 3)`, año mediano `r stats::median(canciones_unicas_enr$anio_efectivo, na.rm = TRUE)`).
 
 ```{r}
 #| label: lb-tabla-y-fig-idioma
@@ -672,12 +648,12 @@ if (lb_ok) {
 
   # Paleta unificada de idiomas para Figura 2, E1 y E3
   pal_idiomas_unif <- c(
-    "Inglés" = pal5$navy,
-    "Español" = pal5$mid,
-    "Otro idioma (K-Pop/Japonés/etc.)" = pal5$orange,
-    "Instrumental" = pal5$light,
-    "Multilingüe / Mixto" = "#5B8EC9",
-    "Desconocido" = "#CBD5E1"
+    "Inglés" = "#1DB954",
+    "Español" = "#FF4FA3",
+    "Otro idioma (K-Pop/Japonés/etc.)" = "#00C2C7",
+    "Instrumental" = "#FFC300",
+    "Multilingüe / Mixto" = "#9D4EDD",
+    "Desconocido" = "#8C8C8C"
   )
 
   df_idm_plot <- tab_idioma_desc |>
@@ -756,101 +732,12 @@ if (lb_ok) {
   )
   print(knitr::kable(justif_df, col.names = c("Pregunta / Cruce", "Visualización empleada", "Hallazgo descriptivo y verificación exploratoria"),
                      caption = "Tabla 3. Matriz de síntesis descriptiva y verificación no paramétrica de las preguntas de investigación."))
-
-  # Figura F3a: E1 composición de idioma por estrato con los mismos colores de Figura 2
-  df_e1_bar <- res_lb$e1_resumen |>
-    dplyr::mutate(
-      otro_idm = pmax(0, round(100 - media_ing - media_esp, 1)),
-      estrato_etq = paste0("Estrato ", estrato_num, "\n(n = ", n, ")")
-    ) |>
-    dplyr::select(estrato_num, estrato_etq, `Inglés` = media_ing, `Español` = media_esp, `Otro / Instr. / Mixto` = otro_idm) |>
-    tidyr::pivot_longer(cols = c("Inglés", "Español", "Otro / Instr. / Mixto"), names_to = "Idioma", values_to = "Pct") |>
-    dplyr::mutate(
-      Idioma = factor(Idioma, levels = c("Inglés", "Español", "Otro / Instr. / Mixto")),
-      estrato_etq = factor(estrato_etq, levels = unique(estrato_etq[order(estrato_num)]))
-    )
-
-  pal_bar_idm <- c("Inglés" = pal5$navy, "Español" = pal5$mid, "Otro / Instr. / Mixto" = pal5$orange)
-
-  g_e1_bar <- ggplot(df_e1_bar, aes(x = estrato_etq, y = Pct / 100, fill = Idioma)) +
-    geom_col(width = 0.65) +
-    geom_text(aes(label = ifelse(Pct >= 8, paste0(round(Pct, 0), "%"), "")),
-              position = position_stack(vjust = 0.5), color = "white", fontface = "bold", size = 3.2) +
-    scale_fill_manual(values = pal_bar_idm, name = "Idioma") +
-    scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-    labs(
-      title = "E1: Composición idiomática promedio por estrato de vivienda",
-      subtitle = paste0("Sin evidencia de tendencia monotónica (n = ", nrow(res_lb$df_e1), "; Spearman p = ", round(res_lb$sp_e1$p.value, 3), ", KW p = ", round(res_lb$kw_e1$p.value, 3), ")"),
-      x = NULL, y = "Proporción promedio por persona"
-    ) +
-    tema_lb
-
-  # Figura F3b: E2 mapa de calor sin marcar "Otros géneros" como género modal
-  df_e2_heat <- res_lb$e2_tabla_gen |>
-    dplyr::left_join(
-      res_lb$e2_tabla_gen |>
-        dplyr::filter(gen_cat != "Otros géneros") |>
-        dplyr::group_by(ingreso_corto) |>
-        dplyr::summarise(max_especifico = max(pct_media), .groups = "drop"),
-      by = "ingreso_corto"
-    ) |>
-    dplyr::mutate(
-      es_modal_especifico = (gen_cat != "Otros géneros") & (pct_media == max_especifico),
-      tramo_etq = factor(paste0(as.character(ingreso_corto), "\n(n = ", n_tramo, ")"),
-                         levels = unique(paste0(as.character(ingreso_corto), "\n(n = ", n_tramo, ")")[order(ingreso_corto)])),
-      gen_cat = factor(gen_cat, levels = rev(c("Pop", "Latino", "Rap/Hip Hop", "Alternativo", "Música Asiática", "Rock", "Otros géneros")))
-    )
-
-  g_e2_heat <- ggplot(df_e2_heat, aes(x = tramo_etq, y = gen_cat, fill = pct_media)) +
-    geom_tile(color = "white", linewidth = 0.8) +
-    geom_tile(data = df_e2_heat |> dplyr::filter(es_modal_especifico),
-              color = pal5$orange, fill = NA, linewidth = 1.2) +
-    geom_text(aes(label = paste0(round(pct_media, 1), "%"),
-                  color = pct_media >= 20,
-                  fontface = ifelse(es_modal_especifico, "bold", "plain")),
-              size = 3.1, show.legend = FALSE) +
-    scale_fill_gradient(low = pal5$bg, high = pal5$navy, name = "% promedio") +
-    scale_color_manual(values = c("FALSE" = pal5$navy, "TRUE" = "white")) +
-    labs(
-      title = "E2: Peso promedio de géneros musicales según ingreso mensual del hogar",
-      subtitle = paste0("Borde naranja indica género específico modal por tramo (excluye 'Otros géneros'; n = ", res_lb$n_e2_validos, ")"),
-      x = NULL, y = NULL
-    ) +
-    tema_lb +
-    theme(legend.position = "right")
-
-  # Figura F3c: E3 composición idiomática por práctica instrumental con la misma paleta
-  df_e3_bar <- res_lb$e3_idioma |>
-    dplyr::mutate(
-      grupo_etq = paste0(ifelse(practica_instrumental_bin == "Sí", "Toca / tocó instrumento", "Nunca tocó instrumento"), "\n(n = ", n, ")")
-    ) |>
-    dplyr::select(grupo_etq, `Inglés` = media_ing, `Español` = media_esp, `Otro / Instr. / Mixto` = media_otro) |>
-    tidyr::pivot_longer(cols = c("Inglés", "Español", "Otro / Instr. / Mixto"), names_to = "Idioma", values_to = "Pct") |>
-    dplyr::mutate(Idioma = factor(Idioma, levels = c("Inglés", "Español", "Otro / Instr. / Mixto")))
-
-  g_e3_bar <- ggplot(df_e3_bar, aes(x = grupo_etq, y = Pct / 100, fill = Idioma)) +
-    geom_col(width = 0.52) +
-    geom_text(aes(label = paste0(round(Pct, 1), "%")),
-              position = position_stack(vjust = 0.5), color = "white", fontface = "bold", size = 3.3) +
-    scale_fill_manual(values = pal_bar_idm, name = "Idioma") +
-    scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-    labs(
-      title = "E3: Composición idiomática promedio según práctica instrumental",
-      subtitle = paste0("Sin evidencia de diferencias entre grupos (n = ", res_lb$n_personas_tot, "; Mann-Whitney p = ", round(res_lb$mw_e3_ing$p.value, 3), ")"),
-      x = NULL, y = "Proporción promedio por persona"
-    ) +
-    tema_lb
-
-  print(g_e1_bar); print(g_e2_heat); print(g_e3_bar)
-  guardar_fig_lb(g_e1_bar, "F3a_e1_estrato_idioma", ancho = 7.2, alto = 4.6)
-  guardar_fig_lb(g_e2_heat, "F3b_e2_ingreso_generos_heatmap", ancho = 8.4, alto = 4.8)
-  guardar_fig_lb(g_e3_bar, "F3c_e3_instrumento_idioma", ancho = 6.6, alto = 4.6)
 }
 ```
 
-## Perfiles Extremos y Dispersión Observada (Anonimizados) {#sec-lb-atipicos}
+## Casos Atípicos y Dispersión Observada {#sec-lb-atipicos}
 
-Para preservar la confidencialidad de los participantes y evitar cualquier posibilidad de reidentificación individual, los casos extremos que explican la dispersión de los diagramas de caja y de las celdas de tamaño reducido ($n \le 4$) se reportan de manera **agregada y anonimizada**, sin códigos individuales, edades exactas, combinaciones socioeconómicas puntuales ni municipios específicos:
+Para proteger la identidad de los participantes, los perfiles extremos que explican la dispersión en diagramas de caja y celdas pequeñas ($n \le 4$) se describen sin datos personales identificables; el caso puntual analizado en el póster se referencia únicamente por su código anónimo (**`G04-P29`**):
 
 ```{r}
 #| label: lb-tabla-atipicos
@@ -862,42 +749,30 @@ Para preservar la confidencialidad de los participantes y evitar cualquier posib
 if (lb_ok) {
   tabla_atipicos <- tibble::tibble(
     Arquetipo_extremo = c(
-      "Especialización monotemática en subgrupo pequeño (E2)",
+      "Caso G04-P29: especialización en música asiática (E2 / PCA)",
       "Repertorio de catálogo clásico / retro",
       "Alta diversidad inter-género",
       "Perfil alternativo / indie de baja valencia",
       "Alta concentración en artista único (lista declarada)"
     ),
     Frecuencia_observada = c(
-      "1 perfil en tramo > 6 SMMLV (n = 4)",
+      "G04-P29 en tramo > 6 SMMLV (n = 4)",
       "1 perfil en estrato bajo-medio",
       "1 perfil con cobertura amplia",
       "2 perfiles con repertorio alternativo/instrumental",
       "2 perfiles en listas declaradas y Spotify"
     ),
     Patron_musical_observado = c(
-      "Más del 90 % de sus pistas pertenecen a Música Asiática (entropía Shannon < 0.25), elevando el promedio del tramo extremo.",
+      "46 de sus 50 pistas pertenecen a Música Asiática y 43 están en otro idioma (entropía Shannon < 0.25), elevando el promedio del tramo > 6 SMMLV.",
       "Mediana de lanzamiento anterior a 1990 pese a pertenecer a cohorte juvenil, ampliando el rango inferior de antigüedad.",
       "Presencia simultánea de más de 12 géneros distintos (entropía Shannon > 2.3) y 0 % de contenido explícito.",
       "Predominio de pistas alternativas o instrumentales en inglés con baja valencia emocional (< 0.35).",
       "Más del 50 % de la lista concentrada en un solo intérprete urbano (riqueza menor a 10 artistas en 30 pistas)."
     )
   )
-  print(knitr::kable(tabla_atipicos, caption = "Tabla 4. Síntesis anonimizada de perfiles extremos que explican la dispersión muestral (n = 55)."))
+  print(knitr::kable(tabla_atipicos, caption = "Tabla 4. Síntesis de perfiles extremos que explican la dispersión muestral (n = 55)."))
 }
 ```
-
-## Conclusiones y Limitaciones Metodológicas {#sec-lb-conclusiones}
-
-1. **Predominio de la variabilidad individual sobre la segmentación sociodemográfica:** A lo largo de los **$n = `r res_lb$n_personas_tot`$ participantes validados**, la proporción promedio de música en inglés (alrededor de la mitad del repertorio bajo ponderación uniforme $1/n$) y la centralidad de **Pop y Latino** se mantienen transversales entre estratos socioeconómicos y tramos de ingreso. La dispersión dentro de cada estrato supera ampliamente las diferencias entre grupos, sin encontrarse evidencia de correlación monotónica entre estrato y proporción de inglés (Spearman $\rho = `r round(as.numeric(res_lb$sp_e1$estimate), 3)`$, $p = `r round(res_lb$sp_e1$p.value, 4)`$).
-2. **Estabilidad frente a la práctica instrumental:** No se encontró evidencia de diferencias relevantes en la composición idiomática entre quienes tocan o han tocado un instrumento y quienes nunca lo han hecho (`r res_lb$e3_idioma$media_ing[res_lb$e3_idioma$practica_instrumental_bin == "Sí"]` % vs. `r res_lb$e3_idioma$media_ing[res_lb$e3_idioma$practica_instrumental_bin == "No"]` % en inglés; Mann-Whitney $p = `r round(res_lb$mw_e3_ing$p.value, 4)`$), manteniéndose también una jerarquía de géneros muy similar entre ambos grupos.
-3. **Respaldo exploratorio no paramétrico y sesgo de celda pequeña:** Como verificación exploratoria frente a la asimetría de las proporciones y los tamaños reducidos en las categorías extremas ($n = `r res_lb$e1_resumen$n[res_lb$e1_resumen$estrato_num == 5]`$ en Estrato 5; $n = `r min(res_lb$e2_n_tramo$n_tramo)`$ en tramos extremos de ingreso), se aplicaron pruebas basadas en rangos (Spearman, Kruskal-Wallis y Mann-Whitney), sin hallarse evidencia de diferencias significativas entre grupos ($p > 0.05$ en todos los cruces) y confirmando que los repuntes puntuales en E2 responden a casos extremos dentro de celdas pequeñas.
-
-### Limitaciones del estudio
-
-- **Muestreo no probabilístico por conveniencia:** Reclutamiento mediante redes cercanas de los integrantes del grupo ($n = `r res_lb$n_personas_tot`$), con concentración en jóvenes (`r min(bp_lb$edad)`–`r max(bp_lb$edad)` años, mediana `r stats::median(bp_lb$edad)`), zona urbana (`r round(100*mean(bp_lb$zona_residencia == "Urbana"), 1)` %), hombres (`r round(100*mean(bp_lb$sexo == "Hombre"), 1)` %) y estudiantes (`r round(100*mean(bp_lb$ocupacion == "Estudia"), 1)` %), por lo que los hallazgos describen exclusivamente a la muestra encuestada y no permiten inferencia poblacional.
-- **Desbalance entre subgrupos:** El `r round(100 * sum(res_lb$e2_n_tramo$n_tramo[res_lb$e2_n_tramo$ingreso_corto %in% c("1-2 SMMLV", "2-4 SMMLV")]) / res_lb$n_e2_validos, 1)` % de los participantes con ingreso reportado se concentra entre $1$ y menos de $4$ SMMLV, lo que limita la estabilidad de los promedios en categorías extremas ($n \le 4$).
-- **Cobertura parcial de APIs y listas ráfaga:** ReccoBeats no cubre el `r round(100*mean(is.na(base_canciones$danceability)), 1)` % de los registros (conservados como `NA` sin imputación) y el `r round(100 * sum(bp_lb$modo_captura == "Spotify ráfaga (<2 h)", na.rm = TRUE) / sum(bp_lb$origen_lista == "spotify"), 1)` % de las listas de Spotify fueron compiladas en menos de 2 horas.
 
 ## Anexo 1: Resumen Univariado y Dispersión de Rasgos Acústicos (ReccoBeats y Catálogo) {#sec-lb-anexo-acustico}
 

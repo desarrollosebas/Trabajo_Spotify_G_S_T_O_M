@@ -13,6 +13,7 @@ consentimientos/*
 .RData
 .Ruserdata
 .Renviron
+Rplots.pdf
 .quarto/
 *_cache/
 *_files/

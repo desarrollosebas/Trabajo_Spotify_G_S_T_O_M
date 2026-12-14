@@ -1,6 +1,6 @@
 clave_api,titulo,artista_principal,artistas,n_participantes,idioma_cancion
-sp_2rKkfc4VZ74FQDc1FF1Zo6,Body to Body,BTS,BTS,3,ingles
-sp_2IFND3phjzIG1RcPnHh2hP,Like Animals,BTS,BTS,3,ingles
+sp_2rKkfc4VZ74FQDc1FF1Zo6,Body to Body,BTS,BTS,3,otro
+sp_2IFND3phjzIG1RcPnHh2hP,Like Animals,BTS,BTS,3,otro
 sp_6rZno3nqeT7hv2PnSWRuYS,YOGURCITO,Blessd,Blessd,3,espanol
 sp_3w3y8KPTfNeOKPiqUTakBh,Locked out of Heaven,Bruno Mars,Bruno Mars,3,ingles
 sp_4xqrdfXkTW4T0RauPLv3WA,Heather,Conan Gray,Conan Gray,3,ingles
@@ -15,7 +15,7 @@ sp_1bjTEsJdDdbuA5JsdRRxhP,Wassup,A$AP Rocky,A$AP Rocky,2,ingles
 txt_the_winner_takes_it_all__abba,The Winner Takes it All,ABBA,ABBA,2,ingles
 sp_2kQuhkFX7uSVepCD3h29g5,Smack That,Akon,"Akon, Eminem",2,ingles
 sp_5WT2uE1Nd3m5nG3lhmyFfE,Medellificación,Alcolirykoz,"Alcolirykoz, Jeronimo",2,espanol
-sp_2Dj24olIFAq8Z9MlWndo6U,Normal,Alcolirykoz,Alcolirykoz,2,ingles
+sp_2Dj24olIFAq8Z9MlWndo6U,Normal,Alcolirykoz,Alcolirykoz,2,espanol
 sp_1p7m9H4H8s0Y7SgRm7j3ED,Flaca,Andrés Calamaro,Andrés Calamaro,2,espanol
 txt_flaca__andres_calamaro,Flaca,Andrés Calamaro,Andrés Calamaro,2,espanol
 txt_505__arctic_monkeys,505,Arctic Monkeys,Arctic Monkeys,2,ingles
@@ -23,12 +23,12 @@ sp_5TTGoX70AFrTvuEtqHK37S,No. 1 Party Anthem,Arctic Monkeys,Arctic Monkeys,2,ing
 sp_71w26UK674tLfGtJFfDSjE,Ganas De Ti,Arcángel,Arcángel,2,espanol
 sp_2BrfJdTXohQRtWBKsBTIp0,Por Amar A Ciegas,Arcángel,Arcángel,2,espanol
 sp_4Ws314Ylb27BVsvlZOy30C,Lovesick Girls,BLACKPINK,BLACKPINK,2,otro
-sp_3bmpXHVie1GTy37OkXJ7Vc,2.0,BTS,BTS,2,ingles
-sp_5tg21NdePCn5m8F9BXOEeJ,Aliens,BTS,BTS,2,ingles
-sp_0KmrKOdScRDVYwWS8hkkdv,FYA,BTS,BTS,2,ingles
-sp_1XpVhaI4HzWrhRWIpdfyJB,Please,BTS,BTS,2,ingles
-sp_68lbSrXDORS51pmyjZv712,SWIM,BTS,BTS,2,ingles
-sp_0b61A7v9agI08BG21jJPQ9,they don’t know ’bout us,BTS,BTS,2,ingles
+sp_3bmpXHVie1GTy37OkXJ7Vc,2.0,BTS,BTS,2,otro
+sp_5tg21NdePCn5m8F9BXOEeJ,Aliens,BTS,BTS,2,otro
+sp_0KmrKOdScRDVYwWS8hkkdv,FYA,BTS,BTS,2,otro
+sp_1XpVhaI4HzWrhRWIpdfyJB,Please,BTS,BTS,2,otro
+sp_68lbSrXDORS51pmyjZv712,SWIM,BTS,BTS,2,otro
+sp_0b61A7v9agI08BG21jJPQ9,they don’t know ’bout us,BTS,BTS,2,otro
 txt_moscow_mule__bad_bunny,Moscow Mule,Bad Bunny,Bad Bunny,2,espanol
 sp_41zXlQxzTi6cGAjpOXyLYH,idontwannabeyouanymore,Billie Eilish,Billie Eilish,2,ingles
 sp_5Otq7hczby9xJIplVweLBI,CAPCANA COCOA,Blessd,"Blessd, Anuel AA",2,espanol
@@ -133,7 +133,7 @@ sp_6xBb8VL1NIj6pq01KXwiAb,Cuando Me Dirá,Ñengo Flow,Ñengo Flow,2,espanol
 sp_127ozySECKXKSVUkcwUIdt,No Dice Na,Ñengo Flow,Ñengo Flow,2,espanol
 sp_5HQEmiV2lKnSO6qa2fsR7x,I'm Not In Love,10cc,10cc,1,ingles
 sp_6KEWtSOGKpIXGw6l1uJgsR,The Things We Do For Love,10cc,10cc,1,ingles
-sp_6zOg9gP62RJSsKFeOBAgvH,"Only You (feat. The Notorious B.I.G., Ma$e) - Bad Boy Remix",112,"112, The Notorious B.I.G., Ma$e",1,otro
+sp_6zOg9gP62RJSsKFeOBAgvH,"Only You (feat. The Notorious B.I.G., Ma$e) - Bad Boy Remix",112,"112, The Notorious B.I.G., Ma$e",1,ingles
 sp_36Hwcla06Q5BCr59CL0sBp,Ayo Technology,50 Cent,"50 Cent, Justin Timberlake, Timbaland",1,ingles
 txt_in_da_club__50_cent,In da Club,50 Cent,50 Cent,1,ingles
 sp_5Hg1m5uhSPL75ejQgPOmyc,Heaven Knows,54 Ultra,54 Ultra,1,ingles
@@ -179,13 +179,13 @@ txt_el_poder_nuestro_es__adrian_barba,El poder nuestro es,Adrián Barba,Adrián 
 sp_5Ih9gbqyxCzTJ43nuSuKnC,Dream On,Aerosmith,Aerosmith,1,ingles
 txt_dream_on__aerosmith,Dream On,Aerosmith,Aerosmith,1,ingles
 sp_5vRbCbCI6x69CmT7M0Dyjd,Caminito Serrano - Instrumental,Afrosound,Afrosound,1,instrumental
-sp_2TfQdeD0hXYLV6Nco71GJm,Rajada,Agents Of Time,"Agents Of Time, Miss Monique",1,ingles
+sp_2TfQdeD0hXYLV6Nco71GJm,Rajada,Agents Of Time,"Agents Of Time, Miss Monique",1,instrumental
 sp_1MXzojJav1N4cREWTFm1iZ,+ (MÁS),Aitana,"Aitana, Cali Y El Dandee",1,espanol
 sp_3ucHRbOnWonsQrelFHmmSA,= (IGUAL),Aitana,Aitana,1,espanol
 sp_4yWFdN9K3CgzPfMltDZ8Cj,CORAZÓN SIN VIDA,Aitana,"Aitana, Sebastian Yatra",1,espanol
 sp_3HwOh611McmotNJOLEb66y,CUANDO HABLES CON ÉL,Aitana,Aitana,1,espanol
 sp_2QJcrJNa4KGxQ6bw0MH3Zx,Con La Miel En Los Labios,Aitana,Aitana,1,espanol
-sp_7es67JIZ333OB30dYfjfal,SI NO VAS A VOLVER,Aitana,Aitana,1,multilingue
+sp_7es67JIZ333OB30dYfjfal,SI NO VAS A VOLVER,Aitana,Aitana,1,espanol
 sp_0fwIHsKXNEcb57u2um7z9I,Vas A Quedarte,Aitana,Aitana,1,espanol
 sp_4idOAy29R5Fjl2kt8MseWP,Astronautas,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
 sp_072yPZOZLx9HmR3pdEhNwn,Bonsai,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
@@ -193,7 +193,7 @@ sp_2mMlizGENm5czbZG7YsG5g,Dopamina,Alan Sutton y las criaturitas de la ansiedad,
 sp_6dzsBX9dJzIOaURSAgfYxH,El Héroe de Constitución,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
 sp_3QaLlAMZDXa2s8eyVoowjw,"No Tengo Hambre, Tengo Ansiedad",Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
 sp_3EqINdYgqCMeKzRwzQlHiJ,Paris Es Buen Lugar para Morir,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
-sp_6KDSrToeuM3UGiqEB1qNRN,Tutank’mon,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,otro
+sp_6KDSrToeuM3UGiqEB1qNRN,Tutank’mon,Alan Sutton y las criaturitas de la ansiedad,Alan Sutton y las criaturitas de la ansiedad,1,espanol
 sp_6SRWhUJcD2YKahCwHavz3X,Darkside,Alan Walker,"Alan Walker, Au/Ra, Tomine Harket",1,ingles
 txt_you_turn_the_night_gold__alan_walker_style_x_ava,You Turn The Night Gold,Alan Walker Style x AVA,Alan Walker Style x AVA,1,ingles
 txt_la_copa_rota__alci_acosta,La Copa Rota,Alci Acosta,Alci Acosta,1,espanol
@@ -221,7 +221,7 @@ sp_1S1HkSJ1ndy7Yvc4YPg0Bs,Tararea,Alcolirykoz,Alcolirykoz,1,espanol
 txt_tararea__alcolirykoz,Tararea,Alcolirykoz,Alcolirykoz,1,espanol
 sp_3vIsw56YkzZr2AmtP3Iz6i,Todo Lo Bueno Tarda,Alcolirykoz,Alcolirykoz,1,espanol
 txt_todo_lo_bueno_tarda__alcolirykoz,Todo Lo Bueno Tarda,Alcolirykoz,Alcolirykoz,1,espanol
-sp_1I4Tj5GjMBFOGd6HpwqSUF,Distancia,Ale Aguirre,Ale Aguirre,1,ingles
+sp_1I4Tj5GjMBFOGd6HpwqSUF,Distancia,Ale Aguirre,Ale Aguirre,1,espanol
 sp_4eRSrpFOgXugLRH0odKDej,Mi Peor Error - Primera Fila [En Vivo],Alejandra Guzman,Alejandra Guzman,1,espanol
 sp_6fgjHINGw77nBccZ0Fzj9n,Volverte a Amar,Alejandra Guzman,Alejandra Guzman,1,espanol
 sp_6kQYMqjobmB8MkWwa9OUyA,Amiga mía,Alejandro Sanz,Alejandro Sanz,1,espanol
@@ -229,13 +229,13 @@ txt_corazon_partio__alejandro_sanz,Corazón Partío,Alejandro Sanz,Alejandro San
 sp_0wQCKR9OFjYu5Kzrk7WivJ,Corazón partío,Alejandro Sanz,Alejandro Sanz,1,espanol
 sp_0TSO6afZViXH6OUlIMl6m4,"Te lo agradezco, pero no (feat. Shakira)",Alejandro Sanz,"Alejandro Sanz, Shakira",1,espanol
 sp_1DmlUpnkg4N1VWquSoffF1,"Y, ¿Si fuera ella?",Alejandro Sanz,Alejandro Sanz,1,espanol
-sp_5x0Mm5E7uIEdkxngM2jNHf,BLACK MAMBA,Alek Human,Alek Human,1,ingles
+sp_5x0Mm5E7uIEdkxngM2jNHf,BLACK MAMBA,Alek Human,Alek Human,1,instrumental
 sp_01Unsf4WI1RI6tLPhBllYC,FEEL THE LIFE,Alek Human,Alek Human,1,ingles
 sp_1X3I9szwPXGH3FqpQCjsbv,ILLUSION,Alek Human,Alek Human,1,ingles
 sp_5F9wOlFvXBZIPoKqqi5rVR,Queen,Alek Human,Alek Human,1,ingles
 sp_0tIpUUbOYIWqvI50Ksf7D5,Donde Estan las Gatas,Alex Gargolas,"Alex Gargolas, Daddy Yankee, Nicky Jam",1,espanol
 sp_0WdPWTC3zrNDF1Rhvu8gil,Pegala,Alex Gargolas,"Alex Gargolas, Trebol Clan",1,espanol
-sp_5TmFTHZp7HjBXjjsFvCY6h,Destination Calabria - Radio Edit,Alex Gaudino,"Alex Gaudino, Crystal Waters",1,ingles
+sp_5TmFTHZp7HjBXjjsFvCY6h,Destination Calabria - Radio Edit,Alex Gaudino,"Alex Gaudino, Crystal Waters",1,instrumental
 sp_2p3QvyvrdHGntOeBwQNJQP,She's Crazy but She's Mine,Alex Sparrow,Alex Sparrow,1,ingles
 sp_0Wow8A03JUTTeaMuYexCwi,Tumba la Casa - Remix,Alexio,"Alexio, Daddy Yankee, Nicky Jam, Farruko, Arcángel, De La Ghetto, Zion, Ñengo Flow",1,espanol
 sp_0tDSgSmZsbxCkdkfUPjg59,5 Letras,Alexis y Fido,Alexis y Fido,1,espanol
@@ -245,25 +245,25 @@ sp_4o4wEDRqotccDTXiQ7TORu,Un-thinkable (I'm Ready) (feat. Drake) - Remix,Alicia 
 sp_4SoWjp8svmHqtbnKBh8lIc,Monalisa,Alkilados,Alkilados,1,espanol
 sp_07hNUXX5QqXgOAbcst7CPP,Solitaria,Alkilados,Alkilados,1,espanol
 sp_1RpSbjVUElL8S2UADn8UNp,El Escandaloso,Alma Caucana,Alma Caucana,1,espanol
-sp_6P4XyViJkq9QGEHtzfMIrH,"Honey, Honey - From 'Mamma Mia!' Original Motion Picture Soundtrack",Amanda Seyfried,"Amanda Seyfried, Ashley Lilley, Rachel McDowall",1,instrumental
+sp_6P4XyViJkq9QGEHtzfMIrH,"Honey, Honey - From 'Mamma Mia!' Original Motion Picture Soundtrack",Amanda Seyfried,"Amanda Seyfried, Ashley Lilley, Rachel McDowall",1,ingles
 sp_5PT221X9AeOnkmfMgwtfRe,Mujeres en el Club,Amaro,Amaro,1,espanol
 sp_54eZmuggBFJbV7k248bTTt,A Horse with No Name,America,"America, George Martin",1,ingles
 sp_3N4DI1vuTSX1tz7fa2NQZw,Rehab,Amy Winehouse,Amy Winehouse,1,ingles
-txt_barco_negro__amalia_rodrigues,Barco Negro,Amália Rodrigues,Amália Rodrigues,1,espanol
+txt_barco_negro__amalia_rodrigues,Barco Negro,Amália Rodrigues,Amália Rodrigues,1,otro
 sp_0fC6Szw2CX8XZYsydOLmVC,¡Ay Amor!,Ana Gabriel,Ana Gabriel,1,espanol
 sp_1eVfNy1VczWZynPfZsMNTm,Murphy's Law,Ancient Dreams,Ancient Dreams,1,ingles
 sp_3iKXO5lOMPM74M51VhvN3T,Now We Are Free,Ancient Dreams,Ancient Dreams,1,ingles
 txt_altas_y_bajas__andiex,Altas y Bajas,Andiex,Andiex,1,espanol
 txt_con_te_partiro__andrea_bocelli,Con te partirò,Andrea Bocelli,Andrea Bocelli,1,otro
 sp_5NkqaMOyY36DIgSp1mKCjj,Besos Usados,Andrés Cepeda,Andrés Cepeda,1,espanol
-sp_2rHfAcU0XC4ACIFgcbSH6V,Mejor Que a Ti Me Va,Andrés Cepeda,Andrés Cepeda,1,multilingue
+sp_2rHfAcU0XC4ACIFgcbSH6V,Mejor Que a Ti Me Va,Andrés Cepeda,Andrés Cepeda,1,espanol
 txt_la_boquitrompona__andres_franco,La Boquitrompona,Andrés Franco,Andrés Franco,1,espanol
 sp_5Ulsi8075EHzP2chQqbv86,Desde Antes,Andy Rivera,"Andy Rivera, Valka",1,espanol
 sp_1bUTLkxM3nMUngIGP0M8ws,Monumento - Remix,Andy Rivera,"Andy Rivera, Ñejo, Ryan Castro",1,espanol
 txt_na_de_na__angel_y_khriz,Na De Na,Angel Y Khriz,"Angel Y Khriz, Gocho, John Eric",1,espanol
 sp_5RyPtEd7Ov0cmuL0MoPQW7,HOAX,Angerfist,"Angerfist, Furyan",1,ingles
 txt_solo_a_ti_mis_ojos_ven__anison_latino,"Sólo A Ti, Mis Ojos Ven",Anison Latino,"Anison Latino, Marisa De Lille",1,espanol
-sp_7fgmo2cHGzWLexkRhBeECj,WINDY SUMMER,Anri,Anri,1,ingles
+sp_7fgmo2cHGzWLexkRhBeECj,WINDY SUMMER,Anri,Anri,1,otro
 sp_4dq7XLDmFHNwc1yqL339qT,Wake Me Up In Paris,Anthony Keyrouz,"Anthony Keyrouz, Paradigm",1,ingles
 sp_17kom8nBmGkQd8HpcZfPAN,Get Up (It Doesn't Matter) - TR714,Antoine Clamaran,"Antoine Clamaran, D-Plac, Sabrynaah Pope",1,ingles
 txt_que_falta_me_hace_mi_padre__antonio_aguilar,Que falta me hace mi padre,Antonio Aguilar,Antonio Aguilar,1,espanol
@@ -286,14 +286,14 @@ txt_odio_cuando_te_vas__anuel_aa,Odio Cuando Te Vas,Anuel AA,Anuel AA,1,espanol
 txt_perdio_la_fe__anuel_aa,Perdió La Fe,Anuel AA,Anuel AA,1,espanol
 sp_48m48t4jXHpMbo805OOaj1,Se Toco El T#tito Con Mi Gl*ck,Anuel AA,Anuel AA,1,espanol
 txt_sexo_nama__anuel_aa,Sexo Nama,Anuel AA,"Anuel AA, De La Rose",1,espanol
-txt_si_me_matan_a_balazos__anuel_aa,Si Me Matan A Balazos,Anuel AA,"Anuel AA, Fuerza Regida",1,multilingue
+txt_si_me_matan_a_balazos__anuel_aa,Si Me Matan A Balazos,Anuel AA,"Anuel AA, Fuerza Regida",1,espanol
 sp_11t1vuAGzmJCbSBYMtKOaD,Sola,Anuel AA,Anuel AA,1,espanol
 txt_tal_vez_un_ignorante_fui__anuel_aa,Tal Vez Un Ignorante Fui,Anuel AA,"Anuel AA, ROA",1,espanol
 txt_tu_no_lo_amas__anuel_aa,Tú No Lo Amas,Anuel AA,Anuel AA,1,espanol
-txt_you_da_one__anuel_aa,You Da One,Anuel AA,Anuel AA,1,ingles
+txt_you_da_one__anuel_aa,You Da One,Anuel AA,Anuel AA,1,espanol
 txt_los_hombres_no_lloran__anuel_aa,¿Los Hombres No Lloran?,Anuel AA,Anuel AA,1,espanol
 sp_4xpRs7geTFykkr9Ehp66Fg,Explore Your Future,Anyma,Anyma,1,ingles
-txt_windowlicker__aphex_twin,Windowlicker,Aphex Twin,Aphex Twin,1,ingles
+txt_windowlicker__aphex_twin,Windowlicker,Aphex Twin,Aphex Twin,1,instrumental
 sp_4nM3NRbtpF2gQwI1pl7Y2T,Quiero Sentirlo Todo,Arath Herce,Arath Herce,1,espanol
 txt_505_slowed__arctic_monkeys,505 (Slowed),Arctic Monkeys,Arctic Monkeys,1,ingles
 txt_do_i_wanna_know__arctic_monkeys,Do I Wanna Know?,Arctic Monkeys,Arctic Monkeys,1,ingles
@@ -302,7 +302,7 @@ sp_336wiEk3eQuhWT7T0afTl8,Bonita,Arcángel,Arcángel,1,espanol
 sp_35Np5UtB6qYNOvM0c3I9Ow,Como Tiene Que Ser,Arcángel,Arcángel,1,espanol
 sp_2uOnsMb9wfSUKj5fkvCpIk,Flow Violento,Arcángel,Arcángel,1,espanol
 sp_2amAkuq2kUFgo87zQLMorw,Hace Mucho Tiempo,Arcángel,Arcángel,1,espanol
-sp_3GhmL9fuM8jwGcHCFbeo3v,Me Prefieres A Mi,Arcángel,Arcángel,1,multilingue
+sp_3GhmL9fuM8jwGcHCFbeo3v,Me Prefieres A Mi,Arcángel,Arcángel,1,espanol
 sp_1uCmGGKxwlZTixjCxQyges,Mi Testimonio,Arcángel,Arcángel,1,espanol
 txt_pa_que_la_pases_bien__arcangel,Pa' Que La Pases Bien,Arcángel,Arcángel,1,espanol
 sp_6NSMQFKgjpQb0KkjMDYIK0,Tu No Vive Asi (feat. Mambo Kingz & DJ Luian),Arcángel,"Arcángel, Bad Bunny, Mambo Kingz, DJ Luian",1,espanol
@@ -313,27 +313,27 @@ sp_6Im9k8u9iIzKMrmV7BWtlF,34+35,Ariana Grande,Ariana Grande,1,ingles
 txt_hate_that_i_made_you_love_me__ariana_grande,hate that i made you love me,Ariana Grande,Ariana Grande,1,ingles
 sp_372g2oRhOnSu1IcxqZe9m6,Let Go,Ark Patrol,"Ark Patrol, Veronika Redd",1,ingles
 sp_3jCs2v4kpfWdzGpv62jzHK,Por Dónde Andas,"Arnovis Alvarez C. ""El Astro""","Arnovis Alvarez C. ""El Astro"", Miguel Durán",1,espanol
-txt_moanin__art_blakey_the_jazz_messengers,Moanin',Art Blakey & The Jazz Messengers,Art Blakey & The Jazz Messengers,1,ingles
+txt_moanin__art_blakey_the_jazz_messengers,Moanin',Art Blakey & The Jazz Messengers,Art Blakey & The Jazz Messengers,1,instrumental
 sp_3JG1uFc40wfyrqaWC7iv0e,i like the way you kiss me,Artemas,Artemas,1,ingles
 sp_7FKLbfLP8JK1MXKRrYx4Kd,i like the way you kiss me - burnt,Artemas,Artemas,1,ingles
 sp_5NQw9mvEfBYOEmfl0A2A0i,prettygrunge.wav,Artemas,Artemas,1,ingles
-txt_ainsi_va_la_vida__artista_por_confirmar,Ainsi va la vida,Artista por confirmar,Artista por confirmar,1,espanol
-txt_demise__artista_por_confirmar,Demise,Artista por confirmar,Artista por confirmar,1,espanol
-txt_kizu_darake_no_ai__artista_por_confirmar,Kizu Darake No Ai,Artista por confirmar,Artista por confirmar,1,espanol
-txt_libertango__astor_piazzolla,Libertango,Astor Piazzolla,Astor Piazzolla,1,ingles
+txt_ainsi_va_la_vida__artista_por_confirmar,Ainsi va la vida,Artista por confirmar,Artista por confirmar,1,otro
+txt_demise__artista_por_confirmar,Demise,Artista por confirmar,Artista por confirmar,1,desconocido
+txt_kizu_darake_no_ai__artista_por_confirmar,Kizu Darake No Ai,Artista por confirmar,Artista por confirmar,1,otro
+txt_libertango__astor_piazzolla,Libertango,Astor Piazzolla,Astor Piazzolla,1,instrumental
 sp_2sfB7jmC62iTw5BL4WZxmo,Maliwa,Aureline,Aureline,1,ingles
 txt_sweet_but_psycho__ava_max,Sweet but psycho,Ava max,Ava max,1,ingles
-txt_lucero__avalanch,Lucero,Avalanch,Avalanch,1,ingles
+txt_lucero__avalanch,Lucero,Avalanch,Avalanch,1,espanol
 sp_2Bhmj4XK33InfhqKPxcJ1v,Dile al Amor,Aventura,Aventura,1,espanol
 txt_the_nights__avicii,The Nights,Avicii,Avicii,1,ingles
 sp_2P4OICZRVAQcYAV2JReRfj,Waiting For Love,Avicii,Avicii,1,ingles
 txt_wake_me_up__avicii,Wake Me Up,Avicii,Avicii,1,ingles
 sp_6Pgkp4qUoTmJIPn7ReaGxL,Without You (feat. Sandro Cavazza),Avicii,"Avicii, Sandro Cavazza",1,ingles
 txt_alice__avril_lavigne,Alice,Avril Lavigne,Avril Lavigne,1,ingles
-sp_14WYmNQWvR2TTWoRp8t9Ml,RATATATA,BABYMETAL,"BABYMETAL, Electric Callboy",1,ingles
-sp_6kKC35sKUh2FUx4M0qAL44,Candy,BAEKHYUN,BAEKHYUN,1,ingles
-sp_63gCdrDtZlt1PMIGrzYEqt,Love Options,BESTie,BESTie,1,ingles
-sp_7qq0EOPW4RRlqdvMBmdd73,Crazy Over You,BLACKPINK,BLACKPINK,1,otro
+sp_14WYmNQWvR2TTWoRp8t9Ml,RATATATA,BABYMETAL,"BABYMETAL, Electric Callboy",1,multilingue
+sp_6kKC35sKUh2FUx4M0qAL44,Candy,BAEKHYUN,BAEKHYUN,1,otro
+sp_63gCdrDtZlt1PMIGrzYEqt,Love Options,BESTie,BESTie,1,otro
+sp_7qq0EOPW4RRlqdvMBmdd73,Crazy Over You,BLACKPINK,BLACKPINK,1,ingles
 sp_4SFknyjLcyTLJFPKD2m96o,How You Like That,BLACKPINK,BLACKPINK,1,otro
 sp_5H1sKFMzDeMtXwND3V6hRY,JUMP,BLACKPINK,BLACKPINK,1,otro
 sp_4rsoLz7ZY1Ldz8dpm4Lqtg,Kick It,BLACKPINK,BLACKPINK,1,otro
@@ -364,22 +364,22 @@ sp_5QDLhrAOJJdNAmCTJ8xMyW,Dynamite,BTS,BTS,1,ingles
 txt_dynamite__bts,Dynamite,BTS,BTS,1,ingles
 sp_4bZZVcgWWMWPBwzTTp642w,Filter,BTS,BTS,1,otro
 sp_6Yc3tjFCVR2bfAQFRTZBef,HOME,BTS,BTS,1,otro
-sp_20dAJsyno9ZoBLJtqgQnUI,Hooligan,BTS,BTS,1,ingles
-sp_1ZNolq7VI7efGlh2hb2VVr,Into the Sun,BTS,BTS,1,ingles
+sp_20dAJsyno9ZoBLJtqgQnUI,Hooligan,BTS,BTS,1,otro
+sp_1ZNolq7VI7efGlh2hb2VVr,Into the Sun,BTS,BTS,1,otro
 sp_1jZZm43y7RPuwjJQ5LrGHe,Jump,BTS,BTS,1,otro
 sp_5FVbvttjEvQ8r2BgUcJgNg,Life Goes On,BTS,BTS,1,otro
 sp_2So2zLatKtnIP0cy3a4Fn0,Lost,BTS,BTS,1,otro
-sp_3VegC0PZiHjGxb80DER8XU,Merry Go Round,BTS,BTS,1,ingles
-sp_4B4Q7zfd0aHcuhQBfCRnH5,NORMAL,BTS,BTS,1,ingles
-sp_3plyGpDgzfrnZbpElpfioV,No. 29,BTS,BTS,1,ingles
-sp_6s3w7SUVtmm68Bw5KrKMh0,One More Night,BTS,BTS,1,ingles
+sp_3VegC0PZiHjGxb80DER8XU,Merry Go Round,BTS,BTS,1,otro
+sp_4B4Q7zfd0aHcuhQBfCRnH5,NORMAL,BTS,BTS,1,otro
+sp_3plyGpDgzfrnZbpElpfioV,No. 29,BTS,BTS,1,otro
+sp_6s3w7SUVtmm68Bw5KrKMh0,One More Night,BTS,BTS,1,otro
 sp_69xohKu8C1fsflYAiSNbwM,Run BTS,BTS,BTS,1,otro
 sp_2j1fFjWHCI9KJSwcuYAOyF,Spring Day,BTS,BTS,1,otro
 txt_spring_day__bts,Spring Day,BTS,BTS,1,otro
 sp_0JkTVcN5kilfMztDb3bKZk,Tomorrow,BTS,BTS,1,otro
 sp_29SjtKzBoJDgyIBusHylIS,War of Hormone,BTS,BTS,1,otro
 sp_133ocfbXXG4HTk76qgSeUb,We are Bulletproof : the Eternal,BTS,BTS,1,otro
-txt_harlem_shake__baauer,Harlem Shake,Baauer,Baauer,1,ingles
+txt_harlem_shake__baauer,Harlem Shake,Baauer,Baauer,1,instrumental
 sp_0dsViRiDTIuexAL42Nc1Kh,Irresponsables,Babasonicos,Babasonicos,1,espanol
 sp_0SaKhiBPgdRaQKA7Bxu3ek,Putita,Babasonicos,Babasonicos,1,espanol
 txt_agosto__bad_bunny,Agosto,Bad Bunny,Bad Bunny,1,espanol
@@ -389,7 +389,7 @@ sp_79x7xtoCLpf6l32Zz6mWo4,BOKeTE,Bad Bunny,Bad Bunny,1,espanol
 txt_bokete__bad_bunny,BOKeTe,Bad Bunny,Bad Bunny,1,espanol
 txt_callaita__bad_bunny,Callaita,Bad Bunny,Bad Bunny,1,espanol
 txt_dos_mil_16__bad_bunny,Dos Mil 16,Bad Bunny,Bad Bunny,1,espanol
-txt_dakiti__bad_bunny,DÁKITI,Bad Bunny,Bad Bunny,1,multilingue
+txt_dakiti__bad_bunny,DÁKITI,Bad Bunny,Bad Bunny,1,espanol
 txt_efecto__bad_bunny,Efecto,Bad Bunny,Bad Bunny,1,espanol
 txt_eoo__bad_bunny,EoO,Bad Bunny,Bad Bunny,1,espanol
 txt_kloufrens__bad_bunny,KLOuFRENS,Bad Bunny,Bad Bunny,1,espanol
@@ -405,7 +405,7 @@ txt_tarot__bad_bunny,Tarot,Bad Bunny,Bad Bunny,1,espanol
 txt_un_coco__bad_bunny,Un Coco,Bad Bunny,Bad Bunny,1,espanol
 txt_yo_no_soy_celoso__bad_bunny,Yo No Soy Celoso,Bad Bunny,Bad Bunny,1,espanol
 txt_yo_perreo_sola__bad_bunny,Yo Perreo Sola,Bad Bunny,Bad Bunny,1,espanol
-txt_despacio_prod_ac3__bad_gyal,Despacio - Prod. AC3,Bad Gyal,"Bad Gyal, Ms Nina",1,ingles
+txt_despacio_prod_ac3__bad_gyal,Despacio - Prod. AC3,Bad Gyal,"Bad Gyal, Ms Nina",1,espanol
 sp_3Y9fobwM6YM15IT0kNZPzH,Para Mi Viejo,Banda El Coronel,Banda El Coronel,1,espanol
 txt_pompeii__bastille,Pompeii,Bastille,Bastille,1,ingles
 txt_space_song__beach_house,Space Song,Beach House,Beach House,1,ingles
@@ -413,9 +413,9 @@ sp_2JIfkiU96Z25ERPoYhWirP,Chit Chat,Beach Weather,Beach Weather,1,ingles
 txt_mayores__becky_g,Mayores,Becky G,"Becky G, Bad Bunny",1,espanol
 txt_sin_pijama__becky_g,Sin Pijama,Becky G,"Becky G, Natti Natasha",1,espanol
 sp_5vwXQUwkpmnkJrfv69L6Mp,In My Head,Bedroom,Bedroom,1,ingles
-sp_49OMJ1prsRA7ZYgrAjz70c,"More Than A Woman - From ""Saturday Night Fever"" Soundtrack",Bee Gees,Bee Gees,1,instrumental
-txt_rosa_pastel__belanova,Rosa pastel,Belanova,Belanova,1,ingles
-sp_6c3yCaY09UIRJj2v5acK2a,Netsujou No Spectrum (Nanatsu No Taizai),Berioska,Berioska,1,ingles
+sp_49OMJ1prsRA7ZYgrAjz70c,"More Than A Woman - From ""Saturday Night Fever"" Soundtrack",Bee Gees,Bee Gees,1,ingles
+txt_rosa_pastel__belanova,Rosa pastel,Belanova,Belanova,1,espanol
+sp_6c3yCaY09UIRJj2v5acK2a,Netsujou No Spectrum (Nanatsu No Taizai),Berioska,Berioska,1,espanol
 sp_2wW53zzmDGmurWVvSImMKE,Your Name,Bernache,Bernache,1,ingles
 txt_blow__beyonce,Blow,Beyoncé,Beyoncé,1,ingles
 txt_crazy_in_love__beyonce,Crazy In Love,Beyoncé,Beyoncé,1,ingles
@@ -423,7 +423,7 @@ txt_single_ladies_put_a_ring_on_it__beyonce,Single Ladies (Put a Ring on It),Bey
 sp_3yjpv3Rk2gkHhfhgBjiUKS,Hi Bich,Bhad Bhabie,Bhad Bhabie,1,ingles
 sp_7HmLGEMS8PvQ8X3JWT0fJL,La Batea,Big Yamo,Big Yamo,1,espanol
 sp_3pKeAayEqU02pK7A1cCzKV,Tocarte Toa,Big Yamo,"Big Yamo, Natya",1,espanol
-sp_2d2jqLlDPOx4z1Ff1tlM2E,GALACTICOS,Bigg Danny,"Bigg Danny, El Americano 4KT, El Goldo",1,ingles
+sp_2d2jqLlDPOx4z1Ff1tlM2E,GALACTICOS,Bigg Danny,"Bigg Danny, El Americano 4KT, El Goldo",1,espanol
 sp_7BRD7x5pt8Lqa1eGYC4dzj,CHIHIRO,Billie Eilish,Billie Eilish,1,ingles
 sp_5w7wuzMzsDer96KqxafeRK,COPYCAT,Billie Eilish,Billie Eilish,1,ingles
 sp_4RVwu0g32PAqgUiJoXsdF8,Happier Than Ever,Billie Eilish,Billie Eilish,1,ingles
@@ -498,7 +498,7 @@ sp_1TL41sUOYlwB8kCpXsCFTe,En Otra Dimension,Bryant Myers,Bryant Myers,1,espanol
 sp_5Atc9qqO8EXX3EPe7T7JqD,Relax,Bryant Myers,Bryant Myers,1,espanol
 sp_6Jwdh5gh23gmJQ6MFPS0go,Vamos a Vernos,Bryant Myers,"Bryant Myers, Jon Z, Gigolo Y La Exce",1,espanol
 sp_592N8DGy8vv2I6VkQ7Wzy2,Tú Me Enamoraste,Brytiago,"Brytiago, Lary Over, Bryant Myers",1,espanol
-sp_4DVEYMsVvo8yNma4oZUM1Q,Baby Girl,Bubaseta,Bubaseta,1,ingles
+sp_4DVEYMsVvo8yNma4oZUM1Q,Baby Girl,Bubaseta,Bubaseta,1,espanol
 sp_1scpBF7HEPtEvqtR9kOa45,My Shugar,Bubaseta,Bubaseta,1,espanol
 sp_25Q2DiYTqAnrN1Bn94lKgW,Fever,Buckshot,"Buckshot, fakemink archive",1,ingles
 sp_1caT2YklnqZq35IcQ0oRLj,Candela,Buena Vista Social Club,Buena Vista Social Club,1,espanol
@@ -515,13 +515,13 @@ txt_osmosis__buhodermia,Ósmosis,Buhodermia,Buhodermia,1,espanol
 sp_1cNFwJ8hvTCz4k2BJCDyBW,Mad Again,BunnaB,BunnaB,1,ingles
 sp_7EVk9tRb6beJLTHrg6AkY9,Tuesday,Burak Yeter,"Burak Yeter, Danelle Sandoval",1,ingles
 txt_gonna_make_you_sweat_everybody_dance_now__c_c_music_factory,Gonna Make You Sweat (Everybody Dance Now),C+C Music Factory,C+C Music Factory,1,ingles
-sp_62hqNk13CuFLOpCw1cPMAF,Sexy Magic (from GTAVI: The Album),CA7RIEL & Paco Amoroso,"CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",1,ingles
-sp_2MtR3VBPlE3oIcLLDW80zk,EUROPEA,CARABIN3,"CARABIN3, SVNTI",1,ingles
+sp_62hqNk13CuFLOpCw1cPMAF,Sexy Magic (from GTAVI: The Album),CA7RIEL & Paco Amoroso,"CA7RIEL & Paco Amoroso, PinkPantheress, Fred again.., Etienne de Crécy , Grand Theft Auto VI",1,espanol
+sp_2MtR3VBPlE3oIcLLDW80zk,EUROPEA,CARABIN3,"CARABIN3, SVNTI",1,espanol
 sp_4bQL1OH7qkzuWDyqYNbbZU,CARAMEL GiRLS,CARAMEL CANDiD,CARAMEL CANDiD,1,otro
 sp_0jRnSvYidtmvaQZYX1Q5Hu,傷口にお砂糖,CARAMEL CANDiD,CARAMEL CANDiD,1,otro
 sp_6DBSLZM0XwIeRtlb5RaFw7,Love is Blind (Feat. Jung Kook of BTS),CODE KUNST,"CODE KUNST, Jung Kook",1,otro
 sp_7iooxPmnLY6wZynSplHUah,O (Feat. LEE HI),CODE KUNST,"CODE KUNST, LEEHI",1,otro
-sp_0Pi25p5FLxx9oLWvkbqL9U,Writings On The Wall (Feat. Mack Keane),CODE KUNST,"CODE KUNST, Mack Keane",1,ingles
+sp_0Pi25p5FLxx9oLWvkbqL9U,Writings On The Wall (Feat. Mack Keane),CODE KUNST,"CODE KUNST, Mack Keane",1,otro
 txt_bonita__cabas,Bonita,Cabas,Cabas,1,espanol
 sp_4K9fCsfAZmLogvDKKIRgCa,Tek It,Cafuné,Cafuné,1,ingles
 txt_tek_it__cafune,Tek It,Cafuné,Cafuné,1,ingles
@@ -542,11 +542,11 @@ sp_05SBRd4fXgn8FX7bf8BCAE,I Need Your Love (feat. Ellie Goulding),Calvin Harris,
 sp_5eTaQYBE1yrActixMAeLcZ,Miracle (with Ellie Goulding),Calvin Harris,"Calvin Harris, Ellie Goulding",1,ingles
 sp_24LS4lQShWyixJ0ZrJXfJ5,Sweet Nothing (feat. Florence Welch),Calvin Harris,"Calvin Harris, Florence Welch",1,ingles
 sp_2LgGkK27qwPG4ls3OsNmuj,Perdón,Camila,Camila,1,espanol
-txt_havana__camila_cabello,Havana,Camila Cabello,Camila Cabello,1,multilingue
+txt_havana__camila_cabello,Havana,Camila Cabello,Camila Cabello,1,ingles
 sp_0pgj4EzB1XRqgZemoMNG5D,Por Primera Vez,Camilo,"Camilo, Evaluna Montaner",1,espanol
 sp_7BIy3EGQhg98CsRdKYHnJC,Ropa Cara,Camilo,Camilo,1,espanol
 txt_tutu__camilo,Tutu,Camilo,Camilo,1,espanol
-txt_indigo__camilo_evaluna_montaner,Indigo,Camilo Evaluna Montaner,Camilo Evaluna Montaner,1,ingles
+txt_indigo__camilo_evaluna_montaner,Indigo,Camilo Evaluna Montaner,Camilo Evaluna Montaner,1,espanol
 sp_1B7A6h3mQ1UsWIlryDgUjT,"Donde Estés, Con Quien Estés",Camilo Sesto,Camilo Sesto,1,espanol
 sp_4o0LyB69tylqDG6eTGhmig,Fire for You,Cannons,Cannons,1,ingles
 sp_2nkt9YEkylrH40pFCeOVJd,Cuando Vayas Conmigo,Canserbero,"Canserbero, Afromak",1,espanol
@@ -557,26 +557,26 @@ sp_4JLxHIpx5RABaxsk4yHcxb,Hasta la Piel,Carla Morrison,Carla Morrison,1,espanol
 txt_no_se_me_raje_mi_compa__carlos_mejia_godoy,No se me raje mi compa,Carlos Mejía Godoy,Carlos Mejía Godoy,1,espanol
 sp_2L2zLsybbySytu4RI5z3aK,Ella Es Mi Fiesta,Carlos Vives,Carlos Vives,1,espanol
 sp_2DnJjbjNTV9Nd5NOa1KGba,You're So Vain,Carly Simon,Carly Simon,1,ingles
-sp_5X59WGX5TB3GWe6AwW3yh6,The Killer's Song - Radio Version,Carolina Marquez,Carolina Marquez,1,ingles
+sp_5X59WGX5TB3GWe6AwW3yh6,The Killer's Song - Radio Version,Carolina Marquez,Carolina Marquez,1,instrumental
 sp_3fJHbMUnzceimOnNjp63fF,Primera Cita,Carín León,Carín León,1,espanol
 sp_7d05Cx72W1WsWUw7MAD7ia,Shorty,Casa De Leones,Casa De Leones,1,espanol
 txt_seasons_of_love__cast_of_rent,Seasons of Love,Cast Of Rent,Cast Of Rent,1,ingles
 sp_2ETbjNBevlD59bH1KhIGMB,Capricho,Cazzu,Cazzu,1,espanol
-sp_6b38njkY1j48fruqRqrm6d,Me Prefiere A Mi,Cazzu,"Cazzu, Myke Towers",1,multilingue
+sp_6b38njkY1j48fruqRqrm6d,Me Prefiere A Mi,Cazzu,"Cazzu, Myke Towers",1,espanol
 txt_finally__cece_peniston,Finally,CeCe Peniston,CeCe Peniston,1,ingles
 txt_keep_on_walkin_12_original_mix__cece_peniston,"Keep On Walkin - 12"" Original Mix",CeCe Peniston,CeCe Peniston,1,ingles
 txt_we_got_a_love_thang__cece_peniston,We Got A Love Thang,CeCe Peniston,CeCe Peniston,1,ingles
 txt_murder_she_wrote__chaka_demus_pliers,Murder She Wrote,Chaka Demus & Pliers,Chaka Demus & Pliers,1,ingles
 txt_ain_t_nobody__chaka_khan,Ain't Nobody,Chaka Khan,Chaka Khan,1,ingles
 sp_7cqVUD4lhh2mXH6yoyGssn,El Amor Y La Felicidad,Chakal Del Sur,Chakal Del Sur,1,espanol
-sp_5uu2OCGGrTRS1sIvlMgKwe,i am not who i was,Chance Peña,Chance Peña,1,espanol
+sp_5uu2OCGGrTRS1sIvlMgKwe,i am not who i was,Chance Peña,Chance Peña,1,ingles
 sp_0WbMK4wrZ1wFSty9F7FCgu,"Good Luck, Babe!",Chappell Roan,Chappell Roan,1,ingles
-txt_yo_estoy_confundido_pachanga__charles_fox,Yo Estoy Confundido (Pachanga),Charles Fox,Charles Fox,1,ingles
+txt_yo_estoy_confundido_pachanga__charles_fox,Yo Estoy Confundido (Pachanga),Charles Fox,Charles Fox,1,espanol
 txt_el_abogado_corrupto__charles_king,El Abogado Corrupto,Charles King,Charles King,1,espanol
 sp_7982sGZuvo5OXsY6REzgIn,Boom Clap,Charli xcx,Charli xcx,1,ingles
 sp_0N7tCm0qrH7JFmDfwkRfRI,Yeah,Charli xcx,Charli xcx,1,ingles
 txt_how_long__charlie_puth,How long,Charlie puth,Charlie puth,1,ingles
-sp_2Y2Ydnk6XPTe4IpOTNs5Xh,One Mind,Charlotte de Witte,"Charlotte de Witte, Amelie Lens",1,ingles
+sp_2Y2Ydnk6XPTe4IpOTNs5Xh,One Mind,Charlotte de Witte,"Charlotte de Witte, Amelie Lens",1,instrumental
 sp_7uDUb37h7Xdhza1eWMkoJv,Friends,Chase Atlantic,Chase Atlantic,1,ingles
 sp_2VyaGJJI8dOiv36F8vHZIL,Slow Down,Chase Atlantic,Chase Atlantic,1,ingles
 sp_3M0lSi5WW79CXQamgSBIjx,Swim,Chase Atlantic,Chase Atlantic,1,ingles
@@ -590,9 +590,9 @@ txt_andas_en_mi_cabeza__chino_nacho,Andas En Mi Cabeza,Chino & Nacho,"Chino & Na
 txt_nina_bonita__chino_nacho,Niña Bonita,Chino & Nacho,Chino & Nacho,1,espanol
 sp_3hHIhcimLKF4tpq9JxiEsG,Hasta el Techo,ChocQuibTown,ChocQuibTown,1,espanol
 sp_2y42xAsl6dfMeVXQgOYsUw,Wicked Game,Chris Isaak,Chris Isaak,1,ingles
-sp_2SN0s7nWKxQPqvKwrC1ssK,Ahora Dice (Remix),Chris Jedi,"Chris Jedi, J Balvin, Ozuna, Anuel AA, Cardi B, Offset, Arcángel",1,ingles
+sp_2SN0s7nWKxQPqvKwrC1ssK,Ahora Dice (Remix),Chris Jedi,"Chris Jedi, J Balvin, Ozuna, Anuel AA, Cardi B, Offset, Arcángel",1,espanol
 sp_5Ctzx0mMiUPAu9JqbAOY9n,Be Like a Woman,Chris Rainbow,Chris Rainbow,1,ingles
-sp_7CnmrsgrDklemSrdq8tuzL,Ya No Somos Ni Seremos,Christian Nodal,Christian Nodal,1,ingles
+sp_7CnmrsgrDklemSrdq8tuzL,Ya No Somos Ni Seremos,Christian Nodal,Christian Nodal,1,espanol
 sp_11mwFrKvLXCbcVGNxffGyP,Genie In a Bottle,Christina Aguilera,Christina Aguilera,1,ingles
 sp_6L2TOTO0JjlVuKBnIuWcVY,Bad,Christopher,Christopher,1,ingles
 sp_6Hu6dzwlvoyg3zBUC8k4BK,Sailing,Christopher Cross,Christopher Cross,1,ingles
@@ -607,19 +607,19 @@ sp_2KhrPRV0V1FS2l4eQMJUWt,Sweet,Cigarettes After Sex,Cigarettes After Sex,1,ingl
 txt_what_would_you_do__city_high,What Would You Do?,City High,City High,1,ingles
 sp_3hvXlbgLkj9JqdxicDPXSd,The Barrel Of Her Gun,Citycreed,"Citycreed, Cloē Hubbard",1,ingles
 sp_4aZaWJaTKIGeEiRwZ3e0bS,Seya (Say You Love Me),Civara,"Civara, Mosaïque",1,ingles
-sp_0FLFE8mxBn1yWAX8s2L8ru,All I Need,Clams Casino,Clams Casino,1,ingles
+sp_0FLFE8mxBn1yWAX8s2L8ru,All I Need,Clams Casino,Clams Casino,1,instrumental
 sp_4wBMyE9c1m77FlOJxoARR2,BABAYAGA,Clarent,Clarent,1,espanol
 sp_7zwgHkTKv86nMOREN5k1hx,BIENVENIDA,Clarent,Clarent,1,espanol
 sp_3YmFH8V7TUtLAYhnlswkdQ,LOVE,Clarent,Clarent,1,espanol
 sp_4tAwuKIsQeflnb51Er77cU,Ojos Brujos,Clarent,"Clarent, Omar Courtz",1,espanol
-txt_clair_de_lune__claude_debussy,Clair de Lune,Claude Debussy,Claude Debussy,1,espanol
+txt_clair_de_lune__claude_debussy,Clair de Lune,Claude Debussy,Claude Debussy,1,instrumental
 txt_rather_be__clean_bandit,Rather Be,Clean Bandit,Clean Bandit,1,ingles
 txt_fix_you__coldplay,Fix You,Coldplay,Coldplay,1,ingles
 sp_3RiPr603aXAoi4GHyXx0uy,Hymn for the Weekend,Coldplay,Coldplay,1,ingles
 sp_5priGGklHVnnJX1kKJOEsb,Sparks,Coldplay,Coldplay,1,ingles
-sp_1mea3bSkSGXuIRvnydlB5b,Viva La Vida,Coldplay,Coldplay,1,espanol
-txt_viva_la_vida__coldplay,Viva La Vida,Coldplay,Coldplay,1,espanol
-sp_44PL9CqmxZ3tcbNJgrsqzb,After,Conep,Conep,1,ingles
+sp_1mea3bSkSGXuIRvnydlB5b,Viva La Vida,Coldplay,Coldplay,1,ingles
+txt_viva_la_vida__coldplay,Viva La Vida,Coldplay,Coldplay,1,ingles
+sp_44PL9CqmxZ3tcbNJgrsqzb,After,Conep,Conep,1,espanol
 txt_gangsta_s_paradise__coolio,Gangsta's Paradise,Coolio,Coolio,1,ingles
 sp_5ibiZslnNy5i1AJLIvqJvW,I Need Your Love,Coopex,"Coopex, Felixx",1,ingles
 sp_2nGFzvICaeEWjIrBrL2RAx,Put Your Records On,Corinne Bailey Rae,Corinne Bailey Rae,1,ingles
@@ -643,15 +643,15 @@ txt_anger__cruzer,Anger,Cruzer,Cruzer,1,ingles
 sp_3Z0qLOS0cqWKPHXkbTXmNF,Gilded Lily,Cults,Cults,1,ingles
 sp_3XDeeP9wBZzGhIPZmLfEEx,Karma Chameleon,Culture Club,Culture Club,1,ingles
 sp_1rluwEqsWp5tz0lgyOT9rE,Symphonia IX,Current Joys,Current Joys,1,ingles
-sp_3NrAgRyxGJ4wD4lIxspNjq,Zodiaco,Custom,"Custom, Luar La L, Almighty, La Exce",1,ingles
+sp_3NrAgRyxGJ4wD4lIxspNjq,Zodiaco,Custom,"Custom, Luar La L, Almighty, La Exce",1,espanol
 sp_4ByEFOBuLXpCqvO1kw8Wdm,(I Just) Died In Your Arms,Cutting Crew,Cutting Crew,1,ingles
-sp_1NAmcmfQs4KiqT2zYC3rQS,Can Can,D-Frek,D-Frek,1,ingles
+sp_1NAmcmfQs4KiqT2zYC3rQS,Can Can,D-Frek,D-Frek,1,instrumental
 sp_6EDO9iiTtwNv6waLwa1UUq,POPSTAR (feat. Drake),DJ Khaled,"DJ Khaled, Drake",1,ingles
 txt_bubalu__dj_luian,Bubalú,DJ Luian,"DJ Luian, Mambo Kingz, Anuel AA, Becky G, Prince Royce",1,espanol
 sp_0lYBSQXN6rCTvUZvg9S0lU,Let Me Love You,DJ Snake,"DJ Snake, Justin Bieber",1,ingles
 sp_7K5tOFxje8nlunmexOmWgo,"SG (with Ozuna, Megan Thee Stallion & LISA of BLACKPINK)",DJ Snake,"DJ Snake, Ozuna, Megan Thee Stallion, LISA",1,multilingue
 txt_taki_taki__dj_snake,Taki Taki,DJ Snake,"DJ Snake, Selena Gomez, Ozuna, Cardi B",1,multilingue
-txt_con_calma__daddy_yankee,Con Calma,Daddy Yankee,Daddy Yankee,1,multilingue
+txt_con_calma__daddy_yankee,Con Calma,Daddy Yankee,Daddy Yankee,1,espanol
 txt_el_ritmo_no_perdona__daddy_yankee,El Ritmo No Perdona,Daddy Yankee,Daddy Yankee,1,espanol
 txt_gasolina__daddy_yankee,Gasolina,Daddy Yankee,Daddy Yankee,1,espanol
 sp_0fqrZVSenCW6vD2eFMx5pt,La Despedida,Daddy Yankee,Daddy Yankee,1,espanol
@@ -662,7 +662,7 @@ txt_pose__daddy_yankee,Pose,Daddy Yankee,Daddy Yankee,1,espanol
 txt_ven_conmigo__daddy_yankee,Ven Conmigo,Daddy Yankee,"Daddy Yankee, Prince Royce",1,espanol
 sp_1Fov7JY0sDaxRKmgnDEaUI,Ven Conmigo (with Prince Royce),Daddy Yankee,"Daddy Yankee, Prince Royce",1,espanol
 sp_48AJSd42lXpicsGqcgopof,X ÚLTIMA VEZ,Daddy Yankee,"Daddy Yankee, Bad Bunny",1,espanol
-sp_4dd7hkuqTSkpSrEkhEB4YV,Love In Portofino,Dalida,Dalida,1,ingles
+sp_4dd7hkuqTSkpSrEkhEB4YV,Love In Portofino,Dalida,Dalida,1,otro
 sp_68XAS28gPcW9OHiyYLJuMR,Automovil,Dalmata,"Dalmata, Ñejo",1,espanol
 sp_2PdbPN4zOatxvhtT2cDGKx,DILE A TU AMIGA,Dalmata,Dalmata,1,espanol
 sp_54GbDdN9rzCLAtX1TAJthy,Manifiestate,Dani y Magneto,"Dani y Magneto, Alberto Style, SOG, Dj Nelo, Darkan",1,espanol
@@ -676,12 +676,12 @@ sp_4Bw3xc1FRVk1Hoy7vybYPW,Me Parte El Corazón,Daniel Calderón,"Daniel Calderó
 sp_4vdYpgtAhUQkOX6LYDRUg9,Qué Le Diré Al Corazón,Daniel Calderón,"Daniel Calderón, Los Gigantes Del Vallenato",1,espanol
 txt_amigo__dario_gomez,Amigo,Dario Gómez,Dario Gómez,1,espanol
 txt_nostalgia_del_ayer__dario_gomez,Nostalgia del ayer,Dario Gómez,Dario Gómez,1,espanol
-txt_sandstorm__darude,Sandstorm,Darude,Darude,1,ingles
+txt_sandstorm__darude,Sandstorm,Darude,Darude,1,instrumental
 sp_5HQ639Z3ms3hnZx0KfWnkp,Private Eyes,Daryl Hall & John Oates,Daryl Hall & John Oates,1,ingles
 sp_0qRR9d89hIS0MHRkQ0ejxX,Rich Girl,Daryl Hall & John Oates,Daryl Hall & John Oates,1,ingles
 sp_43Yote38KIgaUn22wY3vvb,Sobreviviré,Darío Gómez,Darío Gómez,1,espanol
 sp_3YngKcdrGOEXacjz84L7ZT,Corazón De Papel,Dasgotti,Dasgotti,1,espanol
-sp_2oBT9WPBVy5kGnMaFI8nyP,Till The Sky Falls Down - Dub Mix,Dash Berlin,Dash Berlin,1,ingles
+sp_2oBT9WPBVy5kGnMaFI8nyP,Till The Sky Falls Down - Dub Mix,Dash Berlin,Dash Berlin,1,instrumental
 sp_5agt9CgF8dTRXgNtn1zflm,Si Tú La Quieres,David Bisbal,"David Bisbal, Aitana",1,espanol
 sp_7Jh1bpe76CNTCgdgAdBw4Z,"""Heroes"" - 2017 Remaster",David Bowie,David Bowie,1,ingles
 txt_heroes__david_bowie,Heroes,David Bowie,David Bowie,1,ingles
@@ -698,16 +698,16 @@ sp_3pXm6bUCR2US1QN0XGYNvp,Ahi Ahi Ahi,De La Ghetto,De La Ghetto,1,espanol
 sp_2M92bACIlBqgeb4gxIzZUf,Dices,De La Ghetto,De La Ghetto,1,espanol
 sp_0LQsM0KYkSyCdN6TCo63vp,"Fronteamos Porque Podemos (feat. Daddy Yankee, Yandel & Nengo Flow)",De La Ghetto,"De La Ghetto, Yandel, Ñengo Flow, Daddy Yankee",1,espanol
 sp_1GRE3c47PJD77BfqC5MNFa,Sensacion Del Bloque,De La Ghetto,"De La Ghetto, Randy Nota Loca",1,espanol
-sp_7Bg90Jhm3Dhtu7m2YCpo6C,Children - Radio Edit,Deborah de Luca,"Deborah de Luca, Robert Miles",1,espanol
+sp_7Bg90Jhm3Dhtu7m2YCpo6C,Children - Radio Edit,Deborah de Luca,"Deborah de Luca, Robert Miles",1,instrumental
 sp_1SeMnyEb5dwCBLU3QUC0K2,Hearts / Wires,Deftones,Deftones,1,ingles
 txt_david__dei_v,David,Dei V,Dei V,1,espanol
 txt_quieren_ser_yo__dei_v,Quieren Ser Yo,Dei V,Dei V,1,espanol
 txt_enjoy_the_silence__depeche_mode,Enjoy the Silence,Depeche Mode,Depeche Mode,1,ingles
-sp_6txxaSNtTclrgY8ZQ2lIN1,Derb - Derbus Radio Edit,Derb,Derb,1,ingles
+sp_6txxaSNtTclrgY8ZQ2lIN1,Derb - Derbus Radio Edit,Derb,Derb,1,instrumental
 txt_say_my_name__destiny_s_child,Say My Name,Destiny's Child,Destiny's Child,1,ingles
 txt_si_no_la_tengo__diablos_locos,Si no la tengo,Diablos locos,Diablos locos,1,espanol
 txt_me_llevo_a_la_luna__diego_daza_carlos_rueda,Me Llevo A La Luna,Diego Daza & Carlos Rueda,Diego Daza & Carlos Rueda,1,espanol
-txt_color_esperanza__diego_torres,Color Esperanza,Diego Torres,Diego Torres,1,ingles
+txt_color_esperanza__diego_torres,Color Esperanza,Diego Torres,Diego Torres,1,espanol
 sp_3yitN5sWdrYJLATgHaPL1z,Lo Mas Bonito,Diomedes Diaz,"Diomedes Diaz, Juancho Rois",1,espanol
 sp_4I2zhz0HKxG1QdPh8UrZyD,Rayito De Amor (La Mona Lisa),Diomedes Diaz,"Diomedes Diaz, Juancho Rois",1,espanol
 txt_las_cuatro_fiestas__diomedes_diaz,Las Cuatro Fiestas,Diomedes Díaz,"Diomedes Díaz, Juancho Rois",1,espanol
@@ -724,11 +724,11 @@ sp_043dDJ9u0PQ3ooAXMgcwOe,MOOO!,Doja Cat,Doja Cat,1,ingles
 sp_60ynsPSSKe6O3sfwRnIBRf,Streets,Doja Cat,Doja Cat,1,ingles
 sp_0k4d5YPDr1r7FX77VdqWez,You Right,Doja Cat,"Doja Cat, The Weeknd",1,ingles
 txt_jolene__dolly_parton,Jolene,Dolly Parton,Dolly Parton,1,ingles
-sp_74wySERHHxB8Ul9A0CNBla,Lay All Your Love On Me - From 'Mamma Mia!' Original Motion Picture Soundtrack,Dominic Cooper,"Dominic Cooper, Amanda Seyfried",1,instrumental
+sp_74wySERHHxB8Ul9A0CNBla,Lay All Your Love On Me - From 'Mamma Mia!' Original Motion Picture Soundtrack,Dominic Cooper,"Dominic Cooper, Amanda Seyfried",1,ingles
 sp_7yNf9YjeO5JXUE3JEBgnYc,Babydoll,Dominic Fike,Dominic Fike,1,ingles
 txt_como_yo_le_doy__don_miguelo,Como Yo Le Doy,Don Miguelo,Don Miguelo,1,espanol
 sp_2wFEQXiWeB8li7ECU9spLk,Ayer La Vi - Live - Desde Puerto Rico/2007,Don Omar,Don Omar,1,espanol
-txt_danza_kuduro__don_omar,Danza Kuduro,Don Omar,Don Omar,1,multilingue
+txt_danza_kuduro__don_omar,Danza Kuduro,Don Omar,Don Omar,1,espanol
 txt_dile__don_omar,Dile,Don Omar,Don Omar,1,espanol
 sp_2oJH69cuNyWpCmZyTmvrEN,Dutty Love,Don Omar,"Don Omar, NATTI NATASHA",1,espanol
 sp_0Z2OhR9OoUdZ9rhEy9ECkq,Hasta Abajo,Don Omar,Don Omar,1,espanol
@@ -756,7 +756,7 @@ sp_7pRVNM5WhHr2P3aBzOsMaP,No Quiero Amarte,ELENA SOFIA,ELENA SOFIA,1,espanol
 sp_7mpdNiaQvygj2rHoxkzMfa,Bite Me,ENHYPEN,ENHYPEN,1,otro
 sp_0UzymivvUH5s8z4PeWZJaK,FEVER,ENHYPEN,ENHYPEN,1,otro
 sp_0yB4jrSwN0bFtFRDR5vyMj,Love Shot,EXO,EXO,1,otro
-sp_4gGZc6MMYavM5KFS2zwOVL,1 Billion Views,EXO-SC,"EXO-SC, Moon Sujin",1,ingles
+sp_4gGZc6MMYavM5KFS2zwOVL,1 Billion Views,EXO-SC,"EXO-SC, Moon Sujin",1,otro
 txt_hotel_california__eagles,Hotel California,Eagles,Eagles,1,ingles
 sp_6a44RET0b0enJMb5PVQlr8,Can't Let Go,Earth,"Earth, Wind & Fire",1,ingles
 txt_fuentes_de_ortiz__ed_maverick,Fuentes de Ortiz,Ed Maverick,Ed Maverick,1,espanol
@@ -829,20 +829,20 @@ sp_3t84sDh2rO5GplkWsmKqoc,La Duda,Enjambre,Enjambre,1,espanol
 sp_2yThUakfNYwaToGaKJxKEK,Vida En El Espejo,Enjambre,Enjambre,1,espanol
 sp_5VqZWb99hgO2aKmo3sWSTb,Último Tema,Enjambre,Enjambre,1,espanol
 sp_4DMExGI4z6D0ZTHg8i4UqE,Cool For The Summer - Slowed,Enmity,"Enmity, LXMINAL",1,ingles
-txt_bailando__enrique_iglesias,Bailando,Enrique Iglesias,Enrique Iglesias,1,multilingue
-txt_gymnopedie_no_1__erik_satie,Gymnopédie No. 1,Erik Satie,Erik Satie,1,espanol
-txt_ella_baila_sola__eslabon_armado,Ella Baila Sola,Eslabon Armado,"Eslabon Armado, Peso Pluma",1,ingles
+txt_bailando__enrique_iglesias,Bailando,Enrique Iglesias,Enrique Iglesias,1,espanol
+txt_gymnopedie_no_1__erik_satie,Gymnopédie No. 1,Erik Satie,Erik Satie,1,instrumental
+txt_ella_baila_sola__eslabon_armado,Ella Baila Sola,Eslabon Armado,"Eslabon Armado, Peso Pluma",1,espanol
 sp_6TaJZRQRgvjOtRb31BlPLd,Solare,Esperón,Esperón,1,espanol
 sp_2U9clWgCEFDCwUM5Rdw6dv,El Distractor,Esteman,Esteman,1,espanol
 sp_0COqiPhxzoWICwFCS4eZcp,Bring Me To Life,Evanescence,Evanescence,1,ingles
 sp_6pjWON6NgnSv1nU5inUlaf,Bring Me To Life - Remastered 2023,Evanescence,Evanescence,1,ingles
 sp_5MAK1nd8R6PWnle1Q1WJvh,I See Red,Everybody Loves an Outlaw,Everybody Loves an Outlaw,1,ingles
-sp_59WuWdDH06AYXgdoMENEa3,Mirror Mirror,F.HERO,"F.HERO, MILLI, Changbin",1,ingles
+sp_59WuWdDH06AYXgdoMENEa3,Mirror Mirror,F.HERO,"F.HERO, MILLI, Changbin",1,otro
 sp_4Jsus7N4d8hFB2G9gcRdBv,NOBLE,F3miii,F3miii,1,ingles
-sp_212fs8iOBUJO2a87Se2ytg,ALL WHITE,FANTA ROSARIO,"FANTA ROSARIO, Tommy Blanco",1,ingles
+sp_212fs8iOBUJO2a87Se2ytg,ALL WHITE,FANTA ROSARIO,"FANTA ROSARIO, Tommy Blanco",1,espanol
 sp_0YJyWgMaPwbhZmpXi8FBbf,DE MEDALLO PA MOROVIS,FANTA ROSARIO,"FANTA ROSARIO, Kris R.",1,espanol
 sp_5jdvxfWAZLYjL5qh1vPpYu,LUKA,FANTA ROSARIO,"FANTA ROSARIO, PONLOS",1,espanol
-txt_cupid__fifty_fifty,Cupid,FIFTY FIFTY,FIFTY FIFTY,1,ingles
+txt_cupid__fifty_fifty,Cupid,FIFTY FIFTY,FIFTY FIFTY,1,otro
 sp_2AeZKalqK8SYHE3AE3KOKP,Lollipop,FOVOS,FOVOS,1,ingles
 sp_04aAxqtGp5pv12UXAg4pkq,Centuries,Fall Out Boy,Fall Out Boy,1,ingles
 sp_4f6mBhsxjnRjiA6u2kJTGP,Camino Abierto,Farid Ortiz,"Farid Ortiz, Emilio Oviedo",1,espanol
@@ -850,7 +850,7 @@ sp_0DukHw4tVQCLIDNuFbe2fr,Como Tú Me Besas,Farid Ortiz,"Farid Ortiz, Jader Dura
 sp_5T5BBN9hf87ynP8DXvha1g,Dejame Goza Y Goza,Farid Ortiz,"Farid Ortiz, Dagoberto ""El Negrito"" Osorio",1,espanol
 sp_6poz7uYsm9QxM81nb8CJjm,En Busca de Ella,Farid Ortiz,"Farid Ortiz, Emilio Oviedo",1,espanol
 sp_1Rwb334WemhyiaNrie3aQW,Mis Hijos Y Ella,Farid Ortiz,"Farid Ortiz, Emilio Oviedo",1,espanol
-sp_4CEDckKhJz2Gtaz2es2WfN,No Me Falles,Farid Ortiz,"Farid Ortiz, Jader Duran",1,multilingue
+sp_4CEDckKhJz2Gtaz2es2WfN,No Me Falles,Farid Ortiz,"Farid Ortiz, Jader Duran",1,espanol
 sp_6UyKJRFljpwptFHqnhobwO,Solo Una Palabra,Farid Ortiz,"Farid Ortiz, Dagoberto ""El Negrito"" Osorio",1,espanol
 sp_0WA3hFsKWbOXElTunaHESb,Yo Vivo Solo,Farid Ortiz,"Farid Ortiz, Raul ""Chiche"" Martinez",1,espanol
 sp_5BrVJGkFTBPAMRl5hIE9A7,Cositas Que Haciamos,Farruko,Farruko,1,espanol
@@ -872,26 +872,26 @@ sp_7yttWsYHTlqBKNNLbaH9rA,PARADIXE - REMIX,Feid,"Feid, El Americano 4KT, Omar Co
 sp_6r2FMcPFa2sthCwAd0328y,SE PUSO FEO,Feid,"Feid, Divino, Baby Ranks",1,espanol
 sp_63pLfjK6FvcYJYMGwtHjd6,SORRY 4 THAT MUCH,Feid,Feid,1,espanol
 sp_5ktB9kTVHGFSMdJ2G0WdhN,YO AK,Feid,"Feid, Jhay P",1,espanol
-txt_water_no_get_enemy__fela_kuti,Water No Get Enemy,Fela Kuti,Fela Kuti,1,ingles
+txt_water_no_get_enemy__fela_kuti,Water No Get Enemy,Fela Kuti,Fela Kuti,1,otro
 txt_soldado_del_amor__fernando_burbano,Soldado del amor,Fernando Burbano,Fernando Burbano,1,espanol
 txt_visiones_de_la_muerte__fertil_miseria,Visiones de la Muerte,Fertil Miseria,Fertil Miseria,1,espanol
-txt_dan_dan_kokoro_hikareteku__field_of_view,Dan dan Kokoro hikareteku,Field of View,Field of View,1,ingles
+txt_dan_dan_kokoro_hikareteku__field_of_view,Dan dan Kokoro hikareteku,Field of View,Field of View,1,otro
 txt_extra_extra__finale,Extra Extra,Finale,Finale,1,ingles
 txt_dreams__fleetwood_mac,Dreams,Fleetwood Mac,Fleetwood Mac,1,ingles
 sp_5TDZyWDfbQFQJabbPwImVY,Dreams - 2004 Remaster,Fleetwood Mac,Fleetwood Mac,1,ingles
 sp_254bXAqt3zP6P50BdQvEsq,Everywhere - 2017 Remaster,Fleetwood Mac,Fleetwood Mac,1,ingles
 sp_456WNXWhDwYOSf5SpTuqxd,Dog Days Are Over,Florence + The Machine,Florence + The Machine,1,ingles
-txt_gata_only__floyymenor,Gata Only,FloyyMenor,"FloyyMenor, Cris MJ",1,ingles
+txt_gata_only__floyymenor,Gata Only,FloyyMenor,"FloyyMenor, Cris MJ",1,espanol
 sp_3YiF4GqPHrifMDhn7mUnD1,Arroyito,Fonseca,Fonseca,1,espanol
 sp_2in1gSZtv2lRbcZUmN9aAl,Te Mando Flores,Fonseca,Fonseca,1,espanol
 txt_te_mando_flores__fonseca,Te mando flores,Fonseca,Fonseca,1,espanol
 sp_6OciU5g0hekPBP9MqbCKFs,Marianne,Fontaines D.C.,Fontaines D.C.,1,ingles
 txt_everlong__foo_fighters,Everlong,Foo Fighters,Foo Fighters,1,ingles
-sp_4coZm5mbjzSc8wWHIA6IyA,Vielleicht Vielleicht - Hardtekk Edit,Forsaken,"Forsaken, David Emde",1,ingles
+sp_4coZm5mbjzSc8wWHIA6IyA,Vielleicht Vielleicht - Hardtekk Edit,Forsaken,"Forsaken, David Emde",1,otro
 sp_7w87IxuO7BDcJ3YUqCyMTT,Pumped Up Kicks,Foster The People,Foster The People,1,ingles
 sp_4xP6Foye8bEcdXNe89EtXb,Como Antes (Salas),FranMVP,"FranMVP, FrannSSJ",1,espanol
 sp_6iymzYcu9eadPGSp1PRFBv,Dentro de Ti,"Franco ""El Gorilla""","Franco ""El Gorilla"", Anonimus, Eloy, Bryant Myers",1,espanol
-sp_5DDPAkxwe9JxVgsVtiy5ZO,Diabla (Official Remix),Frank Miami,"Frank Miami, Farruko, Lary Over, Bad Bunny",1,ingles
+sp_5DDPAkxwe9JxVgsVtiy5ZO,Diabla (Official Remix),Frank Miami,"Frank Miami, Farruko, Lary Over, Bad Bunny",1,espanol
 sp_4QhWbupniDd44EDtnh2bFJ,Pyramids,Frank Ocean,Frank Ocean,1,ingles
 sp_2YkIDPL5lGhRhomCq4S2RO,My Way - 2008 Remastered,Frank Sinatra,Frank Sinatra,1,ingles
 sp_62KZRwymXq9Rgm8Cm5UCfx,The World We Knew (Over And Over),Frank Sinatra,Frank Sinatra,1,ingles
@@ -900,7 +900,7 @@ txt_deseandote__frankie_ruiz,Deseándote,Frankie Ruiz,Frankie Ruiz,1,espanol
 txt_tu_con_el__frankie_ruiz,Tu con el,Frankie Ruiz,Frankie Ruiz,1,espanol
 sp_7DcJXd2xxVcohwehWahFJJ,Tú Con Él,Frankie Ruiz,Frankie Ruiz,1,espanol
 sp_0bfvHnWWOeU1U5XeKyVLbW,Can't Take My Eyes off You,Frankie Valli,Frankie Valli,1,ingles
-sp_4KDZa2tzUhSSzAmbaQPcIS,Tumedice <3 (salas),FrannSSJ,FrannSSJ,1,ingles
+sp_4KDZa2tzUhSSzAmbaQPcIS,Tumedice <3 (salas),FrannSSJ,FrannSSJ,1,espanol
 sp_6WrnSlcN0dzTO80mVVbBto,Do You Want To,Franz Ferdinand,Franz Ferdinand,1,ingles
 sp_5dpGwO76CAPXE2ReVxwI6r,Love Illumination,Franz Ferdinand,Franz Ferdinand,1,ingles
 sp_20I8RduZC2PWMWTDCZuuAN,Take Me Out,Franz Ferdinand,Franz Ferdinand,1,ingles
@@ -909,10 +909,10 @@ sp_1gcESexgftSuLuML57Y69q,All Right Now,Free,Free,1,ingles
 txt_nocturne_in_e_flat_major_op_9_no_2__frederic_chopin,"Nocturne in E-Flat Major, Op. 9 No. 2",Frédéric Chopin,Frédéric Chopin,1,instrumental
 sp_1PREzVLuDT6PSE9sej4wnV,COQUETA,Fuerza Regida,"Fuerza Regida, Grupo Frontera",1,espanol
 txt_coqueta__fuerza_regida,COQUETA,Fuerza Regida,"Fuerza Regida, Grupo Frontera",1,espanol
-sp_6VDw2mGBIa4csypjOhS6JT,Suzuki (from GTAVI: The Album),Fuerza Regida,"Fuerza Regida, Grand Theft Auto VI",1,ingles
+sp_6VDw2mGBIa4csypjOhS6JT,Suzuki (from GTAVI: The Album),Fuerza Regida,"Fuerza Regida, Grand Theft Auto VI",1,espanol
 sp_6eLQXa6uk2EW8drsiKbABZ,TU SANCHO,Fuerza Regida,Fuerza Regida,1,espanol
 sp_0Q0IVlqMV64kNLlwjPj0Hl,Killing Me Softly With His Song,Fugees,"Fugees, Ms. Lauryn Hill",1,ingles
-sp_4jRxEVNituPZObHbCSBZL3,Guallando,Fulanito,Fulanito,1,ingles
+sp_4jRxEVNituPZObHbCSBZL3,Guallando,Fulanito,Fulanito,1,espanol
 txt_life_is_good__future,Life Is Good,Future,Future,1,ingles
 sp_6EeFvDep7s6An37tcF5fiq,80's Cocaine,Future Nobodies,Future Nobodies,1,ingles
 sp_0GO8y8jQk1PkHzS31d699N,Tongue Tied,GROUPLOVE,GROUPLOVE,1,ingles
@@ -929,7 +929,7 @@ sp_4wJIK6V5jFaXbOUbuJ7iPd,BABIDI,GeezyDee,"GeezyDee, Miky Woodz, Los Money Maker
 sp_2ROj8GoI45RQouYomaLDTm,Parche Tranqui,GeezyDee,"GeezyDee, Kris R., Flame 火炎",1,espanol
 txt_vamos_pa_belen_3__geezydee,Vamos pa Belén 3,GeezyDee,GeezyDee,1,espanol
 sp_0KZodeWxqxd88F9wY1cqgs,My Sweet Lord - 2014 Remaster,George Harrison,George Harrison,1,ingles
-sp_2MnLkFqY9Rpg9s3Zv6ZJdK,Botella Tras Botella,Gera MX,"Gera MX, Christian Nodal",1,ingles
+sp_2MnLkFqY9Rpg9s3Zv6ZJdK,Botella Tras Botella,Gera MX,"Gera MX, Christian Nodal",1,espanol
 txt_cirice__ghost,Cirice,Ghost,Ghost,1,ingles
 sp_2wBnZdVWa5jVpvYRfGU7rP,Mary On A Cross,Ghost,Ghost,1,ingles
 txt_mary_on_a_cross__ghost,Mary On A Cross,Ghost,Ghost,1,ingles
@@ -940,26 +940,26 @@ sp_0rRjGruFonCGOt0S5zAJNQ,The Other Side Of Paradise,Glass Animals,Glass Animals
 txt_i_m_so_excited_glee_cast_version__glee_cast,I'm So Excited (Glee Cast Version),Glee Cast,"Glee Cast, The Troubletones",1,ingles
 sp_7rIovIsXE6kMn629b7kDig,I Will Survive,Gloria Gaynor,Gloria Gaynor,1,ingles
 sp_2wDiktMejILuXe3rSy2DHV,No Querías Lastimarme,Gloria Trevi,Gloria Trevi,1,espanol
-sp_1Qp77m1Ai0jnuD7ojdYzr9,Freebola,Glup!,Glup!,1,ingles
+sp_1Qp77m1Ai0jnuD7ojdYzr9,Freebola,Glup!,Glup!,1,espanol
 sp_02S3OzC2roebiiMWLJt0uO,No Sé Como Se Llama,Golpe a Golpe,Golpe a Golpe,1,espanol
 sp_6BlEdTeWLngROHBvh1rWaJ,Cicada,Good Kid,Good Kid,1,ingles
 sp_1bxMHHxV6ghlLPCW06raOt,Eastside,Good Kid,Good Kid,1,ingles
 sp_2r9AR0xWWiARmVkwRWZq35,Everything Everything,Good Kid,Good Kid,1,ingles
 sp_6BJHsLiE47Sk0wQkuppqhr,From the Start,Good Kid,Good Kid,1,ingles
 txt_clint_eastwood__gorillaz,Clint Eastwood,Gorillaz,Gorillaz,1,ingles
-sp_4HnBNOfnPYCgRzB1dcAi3x,"Orange County (feat. Bizarrap, Kara Jackson and Anoushka Shankar)",Gorillaz,"Gorillaz, Bizarrap, Kara Jackson, Anoushka Shankar",1,multilingue
+sp_4HnBNOfnPYCgRzB1dcAi3x,"Orange County (feat. Bizarrap, Kara Jackson and Anoushka Shankar)",Gorillaz,"Gorillaz, Bizarrap, Kara Jackson, Anoushka Shankar",1,ingles
 txt_rhinestone_eyes__gorillaz,Rhinestone Eyes,Gorillaz,Gorillaz,1,ingles
 sp_3lIxtCaROdRDuTnNBDm3n2,She's My Collar (feat. Kali Uchis),Gorillaz,"Gorillaz, Kali Uchis",1,ingles
-sp_5hK2Ks25jW6aMmUAHpAN3F,"Falling for Ya - From ""Teen Beach Movie""/Soundtrack Version",Grace Phipps,Grace Phipps,1,instrumental
+sp_5hK2Ks25jW6aMmUAHpAN3F,"Falling for Ya - From ""Teen Beach Movie""/Soundtrack Version",Grace Phipps,Grace Phipps,1,ingles
 sp_3eR3lWuvQqOzhTn91nbRCa,Something That I Want,Grace Potter,"Grace Potter, Disney",1,ingles
 sp_2GNco2zPVEdgkC85SESXl3,Círculo Vicioso,Granuja,Granuja,1,espanol
 sp_77ozYKcoGc9Cc6M9wRZH9d,De Pe a Pa,Granuja,Granuja,1,espanol
 sp_3eg52bwJ7r5Ma9ZmLOGAts,Quién Pidió Pollo,Granuja,"Granuja, Doble Porcion",1,espanol
-sp_041Kcvnw8nOdq8xiRibPTG,Destino,Greeicy,"Greeicy, Nacho",1,ingles
+sp_041Kcvnw8nOdq8xiRibPTG,Destino,Greeicy,"Greeicy, Nacho",1,espanol
 sp_5brLdeJPqCAoS1Wukm96hk,Todavía - Remix,Green Cookie,"Green Cookie, iZaak, Marconi Impara, Amarion",1,espanol
 txt_basket_case__green_day,Basket Case,Green Day,Green Day,1,ingles
 txt_boulevard_of_broken_dreams__green_day,Boulevard of Broken Dreams,Green Day,Green Day,1,ingles
-sp_091xi5O32nBUDibviZJVnw,Da Moon,Groove Man,Groove Man,1,ingles
+sp_091xi5O32nBUDibviZJVnw,Da Moon,Groove Man,Groove Man,1,instrumental
 sp_41QD8eEf8HLLpy20d8j2Kx,El Tóxico,Grupo Firme,"Grupo Firme, Carín León",1,espanol
 sp_6IV5Y1eWaQZ1jV5apkUMS4,Qué Onda Perdida,Grupo Firme,"Grupo Firme, Gerardo Coronel",1,espanol
 txt_algo_que_se_quede__grupo_niche,Algo Que Se Quede,Grupo Niche,Grupo Niche,1,espanol
@@ -982,7 +982,7 @@ sp_6gwaa6ElIixNTvu6RwkMyo,Puente,Gustavo Cerati,Gustavo Cerati,1,espanol
 sp_66ZcOcouenzZEnzTJvoFmH,The Sweet Escape,Gwen Stefani,"Gwen Stefani, Akon",1,ingles
 sp_04XVl2n3CqMrVIEIL3tzi9,What You Waiting For?,Gwen Stefani,Gwen Stefani,1,ingles
 sp_0qOnSQQF0yzuPWsXrQ9paz,Stereo Hearts (feat. Adam Levine),Gym Class Heroes,"Gym Class Heroes, Adam Levine",1,ingles
-txt_resonance__home,Resonance,HOME,HOME,1,ingles
+txt_resonance__home,Resonance,HOME,HOME,1,instrumental
 sp_3cLXrotzCjYCkN73PewALM,Good Goodbye,HWASA,HWASA,1,otro
 sp_0ZeGfEAL5Rl4pd5LZBGuEK,Maria,HWASA,HWASA,1,otro
 sp_3xrpI0GqWNMjMDOdXUOnK3,Lo Aprendí de Ti - HA-ASH Primera Fila - Hecho Realidad [En Vivo],Ha*Ash,Ha*Ash,1,espanol
@@ -1000,27 +1000,27 @@ sp_1IF5UcqRO42D12vYwceOY6,From the Dining Table,Harry Styles,Harry Styles,1,ingl
 txt_sign_of_the_times__harry_styles,Sign of the Times,Harry Styles,Harry Styles,1,ingles
 sp_6UelLqGlWMcVH1E5c4H7lY,Watermelon Sugar,Harry Styles,Harry Styles,1,ingles
 txt_watermelon_sugar__harry_styles,Watermelon Sugar,Harry Styles,Harry Styles,1,ingles
-sp_7q3LolFezXFZttcirStxsD,Felina,Hector & Tito,Hector & Tito,1,ingles
-sp_2HG211v1GC0BIrswyq9wXC,Amo Aqui,Hector Nazza,Hector Nazza,1,ingles
+sp_7q3LolFezXFZttcirStxsD,Felina,Hector & Tito,Hector & Tito,1,espanol
+sp_2HG211v1GC0BIrswyq9wXC,Amo Aqui,Hector Nazza,Hector Nazza,1,espanol
 sp_1zFbBrZmJr1Z49HYe84dBg,Harvey,Her's,Her's,1,ingles
 sp_0l9nwoGmhk5ckCdRqJcPB8,Ya Fue,Herencia De Grandes,Herencia De Grandes,1,espanol
-sp_2E3itcCm7RGV10KPrla1HH,Esperanza,Hermanos Gutiérrez,Hermanos Gutiérrez,1,espanol
+sp_2E3itcCm7RGV10KPrla1HH,Esperanza,Hermanos Gutiérrez,Hermanos Gutiérrez,1,instrumental
 txt_tonto_amor__hernan_hernandez,Tonto amor,Hernán Hernández,Hernán Hernández,1,espanol
-txt_hero__hironobu_kageyama,Hero,Hironobu Kageyama,Hironobu Kageyama,1,ingles
+txt_hero__hironobu_kageyama,Hero,Hironobu Kageyama,Hironobu Kageyama,1,otro
 sp_4pMyfWdA0eo3JY5RqMotbw,Perfect Day,Hoku,Hoku,1,ingles
 sp_1Wrzhfa5bNlqvsnCztz190,Devuélveme a mi chica,Hombres G,Hombres G,1,espanol
 sp_1k3Y0fhjdYKjfPSacDJm0p,Lo noto,Hombres G,Hombres G,1,espanol
 sp_7Lsl2OfRZGXUNMtLn5aXgT,Vuelve a mí,Hombres G,Hombres G,1,espanol
 sp_31mzt4ZV8C0f52pIz1NSwd,Shut up My Moms Calling (Sped up),Hotel Ugly,Hotel Ugly,1,ingles
-sp_2wzrS1Y8Oy4NvUw8bnOfKi,Skokka,Huan62,Huan62,1,ingles
-sp_5iIpbD34k4wnuRMZDNnuWf,I'm Not Cool,HyunA,HyunA,1,ingles
-sp_0Z99Xe1lGBmq60RwJ5YU18,PING PONG,HyunA&DAWN,HyunA&DAWN,1,ingles
+sp_2wzrS1Y8Oy4NvUw8bnOfKi,Skokka,Huan62,Huan62,1,espanol
+sp_5iIpbD34k4wnuRMZDNnuWf,I'm Not Cool,HyunA,HyunA,1,otro
+sp_0Z99Xe1lGBmq60RwJ5YU18,PING PONG,HyunA&DAWN,HyunA&DAWN,1,otro
 txt_sacala__hector_el_father,Sácala,"Héctor ""El Father""","Héctor ""El Father"", Don Omar, Wisin, Yandel",1,espanol
 txt_tu_quieres_duro__hector_el_father,Tu Quieres Duro,"Héctor ""El Father""","Héctor ""El Father""",1,espanol
 sp_1r6oqZhRYStrYWSeGKuCFP,Ausencia,Héctor Lavoe,"Héctor Lavoe, Willie Colón",1,espanol
 sp_6uM3cqVSU6yzhkkXIvMGfs,De Ti Depende,Héctor Lavoe,Héctor Lavoe,1,espanol
 sp_5Uve0jm1RgxKWzdSvncBDO,El Cantante,Héctor Lavoe,Héctor Lavoe,1,espanol
-sp_4L4MttVsY1WaxSDzFiQefU,Ay Mi Dios,IAmChino,"IAmChino, Pitbull, Yandel, El Chacal",1,espanol
+sp_4L4MttVsY1WaxSDzFiQefU,Ay Mi Dios,IAmChino,"IAmChino, Pitbull, Yandel, El Chacal",1,multilingue
 sp_2Z78AngJD5wuKpSFIf89F3,Shake It,INNDRIVE,INNDRIVE,1,ingles
 sp_56Yxkm62GtEpnPyG7TvwLY,LOCO,ITZY,ITZY,1,otro
 sp_1ehags7lQMM1qX94VJkoaf,Not Shy,ITZY,ITZY,1,otro
@@ -1041,7 +1041,7 @@ sp_5vJ8LHbHiCIFb3SbKe8Oot,Borracho en París,Indios,Indios,1,espanol
 sp_4RLHj4aXHBZIWPBsXqEGgO,The King's Affirmation,Iniko,Iniko,1,ingles
 sp_0zCOT028cU3DeCqN1G18wE,Amargo Adiós,Inspector,Inspector,1,espanol
 sp_3Ur7q4gUpeTnfcbBjFIBcP,Better Off Love,Isca Beats,"Isca Beats, PZZS",1,ingles
-sp_3jpWOh2cZspw3x5jO0eETy,Esperandote,Isla Bonita,Isla Bonita,1,ingles
+sp_3jpWOh2cZspw3x5jO0eETy,Esperandote,Isla Bonita,Isla Bonita,1,espanol
 sp_4qD9JUCyC4IrCOO2hGDVDw,Las Tumbas,Ismael Rivera,Ismael Rivera,1,espanol
 txt_tambores_africanos__ismael_rivera_y_sus_cachimbos,Tambores Africanos,Ismael Rivera Y Sus Cachimbos,Ismael Rivera Y Sus Cachimbos,1,espanol
 txt_simply_falling__iyeoka,Simply Falling,Iyeoka,Iyeoka,1,ingles
@@ -1050,7 +1050,7 @@ sp_2Ob4mHihtOGbx6jnCredFX,La Pregunta,J Alvarez,J Alvarez,1,espanol
 sp_6myYePkCSAiDUBJtNp4jVg,Luz Prendia - Reloaded,J Alvarez,"J Alvarez, Brytiago",1,espanol
 sp_6VrBWh90BiwWmwKtvwWFcq,Ambiente,J Balvin,J Balvin,1,espanol
 sp_5kdTuoKeqdnblCop75wMuX,Bobo,J Balvin,J Balvin,1,espanol
-txt_mi_gente__j_balvin,Mi Gente,J Balvin,J Balvin,1,multilingue
+txt_mi_gente__j_balvin,Mi Gente,J Balvin,J Balvin,1,espanol
 sp_0FufCV5ijbTxAH0lTWmaXc,Sola,J Balvin,J Balvin,1,espanol
 sp_0ixzdbapD7FVzxZ7IF3mUH,Princeso,J-King y Maximan,"J-King y Maximan, Luigi 21 Plus",1,espanol
 sp_7AKwWqnoMmvCqBQtcdIECG,ExtraL (feat. Doechii),JENNIE,"JENNIE, Doechii",1,ingles
@@ -1081,7 +1081,7 @@ sp_4Hy1LsGS3bpxjwmWdrUuLM,Plan De Dios,Jay Tomy,Jay Tomy,1,espanol
 sp_3BphgQOcqVNe0QxNM2YaGq,Castillo,Jay Wheeler,"Jay Wheeler, Deimi",1,espanol
 sp_5dgREmLlxVJn6h8U0CofEo,De Lejitos - Remix,Jay Wheeler,"Jay Wheeler, Omar Courtz",1,espanol
 sp_1nsSptqJG7xzP6vDgeoJ41,Fuga,Jay Wheeler,Jay Wheeler,1,espanol
-sp_68MP98KQ27rCexoZjXB1j5,She Like 2 Fuck,Jay Wheeler,"Jay Wheeler, Luar La L, TORRRES, Remers",1,ingles
+sp_68MP98KQ27rCexoZjXB1j5,She Like 2 Fuck,Jay Wheeler,"Jay Wheeler, Luar La L, TORRRES, Remers",1,multilingue
 sp_1SuWBSVkyMW99Wp6Am7RMN,Tiffany,Jay Wheeler,"Jay Wheeler, Mora",1,espanol
 sp_3dD4e4IuaTDTGMLG0mAzNw,Somebody - Remix,Jaycc,"Jaycc, Jper, PRAZI",1,ingles
 txt_hallelujah__jeff_buckley,Hallelujah,Jeff Buckley,Jeff Buckley,1,ingles
@@ -1094,7 +1094,7 @@ sp_1F1VPI3wUKEKA1DPx5Y9Fy,Cuenta Conmigo,Jerry Rivera,Jerry Rivera,1,espanol
 sp_1wfDxL3Xyeu3TNhcqOhDeX,Cuenta Conmigo,Jerry Rivera,Jerry Rivera,1,espanol
 sp_6DWsU4tBMRERZ0gy5ssnyI,Cuando Usas la Lengua - Remix,Jesp7Tearz,"Jesp7Tearz, Twin, Jelmer",1,espanol
 sp_4r1CoAATVuxag55Ct3Y1aX,I'll Be There,Jess Glynne,Jess Glynne,1,ingles
-txt_dueles__jesse,Dueles,Jesse,Jesse y Joy,1,ingles
+txt_dueles__jesse,Dueles,Jesse,Jesse y Joy,1,espanol
 sp_3lI5dscCDez8cF6LF3Me7F,Ecos De Amor,Jesse & Joy,Jesse & Joy,1,espanol
 sp_40qGH4aiVeaFW7qIPCyTVa,La De La Mala Suerte,Jesse & Joy,Jesse & Joy,1,espanol
 sp_7KffKVdLO4P8e4Yx8gDYgw,Llorar (feat. Mario Domm),Jesse & Joy,"Jesse & Joy, Mario Domm",1,espanol
@@ -1119,8 +1119,8 @@ sp_2u2aognU8U2C3bPJO5pVmz,Who Loves The Sun,Jo.Ke,"Jo.Ke, Nu",1,ingles
 sp_1q6IK1l4qpYykOaWaLJkWG,The World Is Mine,Joachim Garraud,"Joachim Garraud, JD Davis, David Guetta",1,ingles
 sp_6F1VmuzOgcOxaj4idJKU9i,Traficante De Besos,Joan Sebastian,Joan Sebastian,1,espanol
 txt_traficante_de_besos__joan_sebastian,Traficante de besos,Joan Sebastián,Joan Sebastián,1,espanol
-txt_canon_in_d__johann_pachelbel,Canon in D,Johann Pachelbel,Johann Pachelbel,1,ingles
-txt_my_favorite_things__john_coltrane,My Favorite Things,John Coltrane,John Coltrane,1,ingles
+txt_canon_in_d__johann_pachelbel,Canon in D,Johann Pachelbel,Johann Pachelbel,1,instrumental
+txt_my_favorite_things__john_coltrane,My Favorite Things,John Coltrane,John Coltrane,1,instrumental
 txt_imagine__john_lennon,Imagine,John Lennon,John Lennon,1,ingles
 txt_new_light__john_mayer,New Light,John Mayer,John Mayer,1,ingles
 sp_3wPPekju1lN3XgdtYCWmOS,Shiver - Cassian Remix,John Summit,"John Summit, HAYLA, Cassian",1,ingles
@@ -1144,20 +1144,20 @@ txt_odysseus__jorge_rivera_herrans,Odysseus,Jorge Rivera-Herrans,Jorge Rivera-He
 txt_survive__jorge_rivera_herrans,Survive,Jorge Rivera-Herrans,Jorge Rivera-Herrans,1,ingles
 sp_1P6qJ2YZjVlsxO8JMiYUqw,Wouldn't You Like,Jorge Rivera-Herrans,"Jorge Rivera-Herrans, TROY, Cast of EPIC: The Musical",1,ingles
 sp_5hKjEpYrJIJs6uPl7zw6Y6,No Te Hagas,Jory Boy,"Jory Boy, Bad Bunny",1,espanol
-txt_doma__josean,Doma,Josean,Josean,1,ingles
+txt_doma__josean,Doma,Josean,Josean,1,espanol
 txt_don_t_stop_believin__journey,Don't Stop Believin',Journey,Journey,1,ingles
 sp_5RKQ5NdjSh2QzD4MaunT91,Don't Stop Believin' (2022 Remaster),Journey,Journey,1,ingles
-sp_4mN6iJIEEpPu2AcyHPfXbj,Slow (feat. Lyanno) - Remix,Jovaan,"Jovaan, De La Rose, Jay Wheeler, Lyanno",1,ingles
-sp_5zFMNDK1AaiHko0sx6vWhC,Sensual Inspiration,Jowell & Randy,"Jowell & Randy, Farruko",1,ingles
+sp_4mN6iJIEEpPu2AcyHPfXbj,Slow (feat. Lyanno) - Remix,Jovaan,"Jovaan, De La Rose, Jay Wheeler, Lyanno",1,espanol
+sp_5zFMNDK1AaiHko0sx6vWhC,Sensual Inspiration,Jowell & Randy,"Jowell & Randy, Farruko",1,espanol
 sp_3jfZ9M23l0L7RxzYMTgBTv,Looking Out for You,Joy Again,Joy Again,1,ingles
 sp_1GVkrFVc94CTjm9bdSmGjp,Feet Don't Fail Me Now,Joy Crookes,Joy Crookes,1,ingles
 sp_5KSwwf96ITyukZpWfazLzS,Ya Lo Sé Que Tú Te Vas,Juan Gabriel,Juan Gabriel,1,espanol
 txt_bachata_rosa__juan_luis_guerra_4_40,Bachata Rosa,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,espanol
 txt_burbujas_de_amor__juan_luis_guerra_4_40,Burbujas de Amor,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,espanol
-txt_la_llave_de_mi_corazon_portuguese_version__juan_luis_guerra_4_40,La Llave De Mi Corazon - Portuguese Version,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,espanol
+txt_la_llave_de_mi_corazon_portuguese_version__juan_luis_guerra_4_40,La Llave De Mi Corazon - Portuguese Version,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,otro
 txt_me_enamoro_de_ella__juan_luis_guerra_4_40,Me Enamoro de Ella,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,espanol
 txt_mi_bendicion__juan_luis_guerra_4_40,Mi Bendición,Juan Luis Guerra 4.40,Juan Luis Guerra 4.40,1,espanol
-txt_something_good__juan_luis_guerra_4_40,Something Good,Juan Luis Guerra 4.40,"Juan Luis Guerra 4.40, Chiara Civello",1,espanol
+txt_something_good__juan_luis_guerra_4_40,Something Good,Juan Luis Guerra 4.40,"Juan Luis Guerra 4.40, Chiara Civello",1,ingles
 sp_4zG11nDzTg86iCgQQyIq95,Pulpo Pa los Cai,Juan Vicky33,Juan Vicky33,1,espanol
 txt_la_camisa_negra__juanes,La Camisa Negra,Juanes,Juanes,1,espanol
 sp_12rk7CDzYWW05RlzXPQTnV,Días Lluviosos (with Lenny Tavarez),Juhn,"Juhn, Lenny Tavarez",1,espanol
@@ -1187,7 +1187,7 @@ sp_6aommJFM8i3iT4inKuDSXh,Chachachá,Jósean Log,Jósean Log,1,espanol
 sp_4RBCEwBRA0oHa49UwmhT98,Si Hay Algo,Jósean Log,Jósean Log,1,espanol
 sp_61YzdCCBPM5Pc7lIiD5i8C,Bang Bang,K'NAAN,"K'NAAN, Adam Levine",1,ingles
 sp_56lwHTCikHS3QwVGtfSelJ,Can’t Sleep,K.Flay,K.Flay,1,ingles
-sp_18N80oh8IuaK0Q7GpPr2oK,Made for Love (feat. Maia Reficco),KALLY'S Mashup Cast,"KALLY'S Mashup Cast, maia reficco",1,ingles
+sp_18N80oh8IuaK0Q7GpPr2oK,Made for Love (feat. Maia Reficco),KALLY'S Mashup Cast,"KALLY'S Mashup Cast, maia reficco",1,espanol
 sp_3Z8sRtA8vHZkOWOHZIqLMv,+57,KAROL G,"KAROL G, Feid, DFZM, Ovy On The Drums, J Balvin, Maluma, Ryan Castro, Blessd",1,espanol
 sp_3h5T5JypYU7huFiVYhv1dr,BbY WOW,KAROL G,"KAROL G, Judeline, rusowsky",1,espanol
 txt_bichota__karol_g,Bichota,KAROL G,KAROL G,1,espanol
@@ -1207,29 +1207,29 @@ txt_todo_de_cabeza__kaleth_morales,Todo de Cabeza,Kaleth Morales,Kaleth Morales,
 sp_44kI7aJvJAYJkREVk0Rmei,Confieso,Kany García,Kany García,1,espanol
 sp_4KW1lqgSr8TKrvBII0Brf8,Father Stretch My Hands Pt. 1,Kanye West,Kanye West,1,ingles
 sp_7vgTNTaEz3CsBZ1N4YQalM,Ghost Town,Kanye West,"Kanye West, PARTYNEXTDOOR",1,ingles
-txt_milagros__karo_g,Milagros,Karo G,Karo G,1,ingles
+txt_milagros__karo_g,Milagros,Karo G,Karo G,1,espanol
 txt_tusa__karol_g,TUSA,Karol G,Karol G,1,espanol
 txt_manana_sera_bonito__karol_g,Mañana será bonito,Karol g,Karol g,1,espanol
-sp_0PjoaUMwqfqC4uFq11aXpS,Outro,Kase.O,Kase.O,1,ingles
+sp_0PjoaUMwqfqC4uFq11aXpS,Outro,Kase.O,Kase.O,1,espanol
 sp_1PtQJZVZIdWIYdARpZRDFO,Running Up That Hill (A Deal With God),Kate Bush,Kate Bush,1,ingles
 sp_6hkOqJ5mE093AQf2lbZnsG,The One That Got Away,Katy Perry,Katy Perry,1,ingles
-sp_0svBNoapaO6RhYE1qQGCAf,NEXT TO YOU,Ken Arai,Ken Arai,1,ingles
-sp_5Ebsh205Bnv6v0H6x5PAsO,Me Contagie,Kendo Kaponi,"Kendo Kaponi, Anuel AA",1,ingles
+sp_0svBNoapaO6RhYE1qQGCAf,NEXT TO YOU,Ken Arai,Ken Arai,1,instrumental
+sp_5Ebsh205Bnv6v0H6x5PAsO,Me Contagie,Kendo Kaponi,"Kendo Kaponi, Anuel AA",1,espanol
 sp_5p3NP9mQblDsVJLdfNZJ3I,GOD.,Kendrick Lamar,Kendrick Lamar,1,ingles
 sp_5xoYormSTltk6F9SlQV6mm,Mirror,Kendrick Lamar,Kendrick Lamar,1,ingles
 sp_3VYzbU22BooAROigHHwycs,Swimming Pools (Drank) - Extended Version,Kendrick Lamar,Kendrick Lamar,1,ingles
 sp_6W2VbtvMrDXm5vYeB7amkO,Footloose,Kenny Loggins,Kenny Loggins,1,ingles
-sp_59hVbgr8rfYkDbHfr8RcGI,IRIS OUT,Kenshi Yonezu,Kenshi Yonezu,1,ingles
+sp_59hVbgr8rfYkDbHfr8RcGI,IRIS OUT,Kenshi Yonezu,Kenshi Yonezu,1,otro
 sp_1qBdJHxR2qY0dFad0ZI8sj,Vámonos a Marte,Kevin Kaarl,Kevin Kaarl,1,espanol
-sp_5Qnlnqiq360QFO852tbYr0,Tokyo Nights,Kevin de Vries,"Kevin de Vries, Lehar",1,espanol
-txt_abrazado_a_ti__kevin_karl,Abrazado a ti,Kevin karl,Kevin karl,1,ingles
+sp_5Qnlnqiq360QFO852tbYr0,Tokyo Nights,Kevin de Vries,"Kevin de Vries, Lehar",1,ingles
+txt_abrazado_a_ti__kevin_karl,Abrazado a ti,Kevin karl,Kevin karl,1,espanol
 txt_pursuit_of_happiness_nightmare__kid_cudi,Pursuit Of Happiness (Nightmare),Kid Cudi,"Kid Cudi, MGMT, Ratatat",1,ingles
-txt_celine__kidd_keo,Celine,Kidd Keo,Kidd Keo,1,ingles
-txt_5050__kikuo,5050,Kikuo,Kikuo,1,ingles
+txt_celine__kidd_keo,Celine,Kidd Keo,Kidd Keo,1,espanol
+txt_5050__kikuo,5050,Kikuo,Kikuo,1,otro
 txt_confidence__kim,Confidence,Kim,Kim,1,ingles
 sp_42XioYheAICQCeJIEC9koc,Te Lo Dedico,King Kong Click,King Kong Click,1,espanol
-sp_6IDywtwTrAkEsmJkPSNs27,Toter Schmetterling - Single Edit,Klangkuenstler,"Klangkuenstler, Sant",1,ingles
-txt_he_s_a_pirate__klaus_badelt,He's a Pirate,Klaus Badelt,Klaus Badelt,1,ingles
+sp_6IDywtwTrAkEsmJkPSNs27,Toter Schmetterling - Single Edit,Klangkuenstler,"Klangkuenstler, Sant",1,otro
+txt_he_s_a_pirate__klaus_badelt,He's a Pirate,Klaus Badelt,Klaus Badelt,1,instrumental
 sp_0NlGoUyOJSuSHmngoibVAs,All I Want,Kodaline,Kodaline,1,ingles
 txt_el_tambor__koffee_el_kafetero,El Tambor,Koffee El Kafetero,Koffee El Kafetero,1,espanol
 sp_2uKJxjqcFu2Pr2CEsGGYJa,Ladies Night,Kool & The Gang,Kool & The Gang,1,ingles
@@ -1249,14 +1249,14 @@ sp_3d5MdGFfy0BfmOT99OUeJB,MIL D AURA,Kris R.,"Kris R., Prodmonja, Los Money Make
 sp_5RxnpAAre1OF9DNsMMyR0L,PASIÓN Y SEXO,Kris R.,"Kris R., ROA, Los Money Makers, The Rudeboyz",1,espanol
 txt_ph__kris_r,PH,Kris R.,Kris R.,1,espanol
 txt_can_t_get_you_out_of_my_head__kylie_minogue,Can't Get You out of My Head,Kylie Minogue,Kylie Minogue,1,ingles
-txt_sukiyaki__kyu_sakamoto,Sukiyaki,Kyu Sakamoto,Kyu Sakamoto,1,ingles
+txt_sukiyaki__kyu_sakamoto,Sukiyaki,Kyu Sakamoto,Kyu Sakamoto,1,otro
 sp_7rg67FsjKopV6WXvJYF8uM,Lento,Køddy G,"Køddy G, THE FAVORITES, 1cewayz",1,espanol
 sp_0JJHZJCLquYTulx3unxiUH,Peli De Terror,Køddy G,"Køddy G, THE FAVORITES",1,espanol
 txt_shisso_tv_size__last_alliance,Shisso (TV size),LAST ALLIANCE,LAST ALLIANCE,1,otro
 txt_shissou__last_alliance,Shissou,LAST ALLIANCE,LAST ALLIANCE,1,otro
 sp_6NWW9Wz4uALCZOLiPDAFk8,Born,LAYNE,"LAYNE, Lithe",1,ingles
 sp_296nXCOv97WJNRWzIBQnoj,FEARLESS,LE SSERAFIM,LE SSERAFIM,1,otro
-sp_7uQZVznj0uQOGC9KhV2Mg6,LALISA,LISA,LISA,1,ingles
+sp_7uQZVznj0uQOGC9KhV2Mg6,LALISA,LISA,LISA,1,otro
 txt_party_rock_anthem__lmfao,Party Rock Anthem,LMFAO,"LMFAO, Lauren Bennett, GoonRock",1,ingles
 sp_3Wr9ZPXe7IUIZWs6oMphfI,Drafting,LOVEIN,"LOVEIN, İsmail Uluçay",1,ingles
 sp_6ftTUKYdWnGFKQJaH6djgU,I Adore You,LOVEIN,LOVEIN,1,ingles
@@ -1305,11 +1305,11 @@ txt_wait_for_it__leslie_odom_jr,Wait for It,Leslie Odom Jr.,"Leslie Odom Jr., Or
 sp_6byrWFaS4NYh0JzytmnjKF,Billie Bossa Nova x West Coast,Lewis Hanton,Lewis Hanton,1,ingles
 sp_25OLUYdDVM25oueP7MlLjH,Siesta Freestyle,Lewis OfMan,"Lewis OfMan, Alicia te quiero",1,ingles
 sp_3kmBAtu13cChiKt7Ee4Nn3,Carmín,León Larregui,León Larregui,1,espanol
-txt_gurenge__lisa,Gurenge,LiSA,LiSA,1,ingles
+txt_gurenge__lisa,Gurenge,LiSA,LiSA,1,otro
 txt_una_baby_en_santiago__lil_naay,Una Baby en Santiago,Lil Naay,Lil Naay,1,espanol
 txt_industry_baby__lil_nas_x,Industry Baby,Lil Nas X,"Lil Nas X, Jack Harlow",1,ingles
 sp_2YpeDb67231RjR0MgVLzsG,Old Town Road (feat. Billy Ray Cyrus) - Remix,Lil Nas X,"Lil Nas X, Billy Ray Cyrus",1,ingles
-sp_037szSVLsxB0MAGXCMwkEi,Calma,Lil Silvio,"Lil Silvio, Zaider, DJ Dever",1,ingles
+sp_037szSVLsxB0MAGXCMwkEi,Calma,Lil Silvio,"Lil Silvio, Zaider, DJ Dever",1,espanol
 sp_79z9QkhHePTFsSeVw9uyj0,Smile,Lily Allen,Lily Allen,1,ingles
 sp_2avKuMN2QXkaG9vvHa2JLt,Take A Look Around,Limp Bizkit,Limp Bizkit,1,ingles
 txt_my_shot__lin_manuel_miranda,My Shot,Lin-Manuel Miranda,"Lin-Manuel Miranda, Daveed Diggs",1,ingles
@@ -1319,7 +1319,7 @@ txt_in_the_end__linkin_park,In the End,Linkin Park,Linkin Park,1,ingles
 txt_numb__linkin_park,Numb,Linkin Park,Linkin Park,1,ingles
 txt_somewhere_i_belong__linkin_park,Somewhere I Belong,Linkin Park,Linkin Park,1,ingles
 txt_que_se_vaya_el_amor__lisandro_mesa,Que se vaya el amor,Lisandro Mesa,Lisandro Mesa,1,espanol
-sp_4EmOvfpI6RsyNk4qRGVZxJ,Natural,Little Homie,"Little Homie, Huan62",1,ingles
+sp_4EmOvfpI6RsyNk4qRGVZxJ,Natural,Little Homie,"Little Homie, Huan62",1,espanol
 sp_4z4PB23xYTg1oANmyZovsw,Why Can't I?,Liz Phair,Liz Phair,1,ingles
 sp_5yJaXWIErrrsjQ3J0eR5aK,The Night We Met,Lord Huron,Lord Huron,1,ingles
 txt_royals__lorde,Royals,Lorde,Lorde,1,ingles
@@ -1366,7 +1366,7 @@ txt_sabroso_guaguanco__louie_ramirez,Sabroso Guaguancó,Louie Ramirez,Louie Rami
 txt_what_a_wonderful_world__louis_armstrong,What a Wonderful World,Louis Armstrong,Louis Armstrong,1,ingles
 txt_experience__ludovico_einaudi,Experience,Ludovico Einaudi,Ludovico Einaudi,1,instrumental
 txt_nuvole_bianche__ludovico_einaudi,Nuvole Bianche,Ludovico Einaudi,Ludovico Einaudi,1,instrumental
-txt_fur_elise__ludwig_van_beethoven,Für Elise,Ludwig van Beethoven,Ludwig van Beethoven,1,espanol
+txt_fur_elise__ludwig_van_beethoven,Für Elise,Ludwig van Beethoven,Ludwig van Beethoven,1,instrumental
 sp_4QVGhJGx0jSe9blUqkic4U,Mujeres Talentosas,Luigi 21 Plus,"Luigi 21 Plus, Ñejo, Dalmata, Ñengo Flow, J Alvarez, Chyno Nyno, Franco ""El Gorilla""",1,espanol
 sp_5A06cPkLJPi85lLPrg3zCf,Se Reveló,Luigi 21 Plus,Luigi 21 Plus,1,espanol
 sp_3fqi4PJdfe5t5CfpJ0mK5C,Una Locura,Luigi 21 Plus,Luigi 21 Plus,1,espanol
@@ -1381,7 +1381,7 @@ txt_saductora_explotadora_y_algo_mas__luis_alberto_posada,"Saductora, Explotador
 sp_2qBirMakpTdz9ymxrZEyzg,Seguir Viviendo Sin Tu Amor,Luis Alberto Spinetta,Luis Alberto Spinetta,1,espanol
 txt_despacito__luis_fonsi,Despacito,Luis Fonsi,Luis Fonsi,1,espanol
 txt_babadito__luis_la_voz,Babadito,Luis la Voz,Luis la Voz,1,espanol
-sp_0JlDAn2OuWUgubMnWdRsl4,Nosotros,Luis7Lunes,"Luis7Lunes, Rendon",1,ingles
+sp_0JlDAn2OuWUgubMnWdRsl4,Nosotros,Luis7Lunes,"Luis7Lunes, Rendon",1,espanol
 sp_5uRd1tmUAvfFGSPR5266Xp,Tu Cariñito,Luisito Ayala Y La Puerto Rican Power,Luisito Ayala Y La Puerto Rican Power,1,espanol
 sp_4ZppymFDHOeklqDulgFomV,Si Supieras,Luisito Muñoz,Luisito Muñoz,1,espanol
 sp_4acvrfbXrDPFQNNDnFZnpC,Ozono,Luister La Voz,"Luister La Voz, maikol el insoportable",1,espanol
@@ -1407,7 +1407,7 @@ sp_388jD8ko9cvFM9cd9TYDrl,ROS,Mac Miller,Mac Miller,1,ingles
 sp_1eDS8ii1utvj0PjfQLrDb4,Skin,Mac Miller,Mac Miller,1,ingles
 sp_4gT3mNJA8lnlkYFqGZ8IA2,Small Worlds,Mac Miller,Mac Miller,1,ingles
 sp_2puHJmjL4jvO19aEA7kzcb,Soulmate,Mac Miller,Mac Miller,1,ingles
-sp_7EG9jZSOJX0hMjwH4tNrmu,Balango Dango,Macedo (BR),Macedo (BR),1,ingles
+sp_7EG9jZSOJX0hMjwH4tNrmu,Balango Dango,Macedo (BR),Macedo (BR),1,otro
 sp_5k9W9yX3Px3IehmvyffAFC,Las 12,Mackie,"Mackie, KEVIN ROLDAN",1,espanol
 sp_22skzmqfdWrjJylampe0kt,Can't Hold Us (feat. Ray Dalton),Macklemore,"Macklemore, Ryan Lewis, Macklemore & Ryan Lewis, Ray Dalton",1,ingles
 sp_6CjtS2JZH9RkDz5UVInsa9,Thrift Shop (feat. Wanz),Macklemore & Ryan Lewis,"Macklemore & Ryan Lewis, Macklemore, Ryan Lewis, Wanz",1,ingles
@@ -1419,14 +1419,14 @@ txt_hung_up__madonna,Hung Up,Madonna,Madonna,1,ingles
 txt_material_girl__madonna,Material girl,Madonna,Madonna,1,ingles
 txt_vogue__madonna,Vogue,Madonna,Madonna,1,ingles
 sp_06ma5efvHUHsy2hbpoJeUr,Te Entiendo - Remix,Maisak,"Maisak, Feid, Maluma",1,espanol
-txt_dejame_entrar__makano,Dejame Entrar,Makano,Makano,1,ingles
-txt_catalina__malalma,Catalina,Malalma,Malalma,1,ingles
+txt_dejame_entrar__makano,Dejame Entrar,Makano,Makano,1,espanol
+txt_catalina__malalma,Catalina,Malalma,Malalma,1,espanol
 sp_0eAuGrXyGFYwur9ARUe7LJ,Earrings,Malcolm Todd,Malcolm Todd,1,ingles
 sp_6MaTImJcG82qYwx6fJkm84,Morenaza,Maldita Vecindad Y Los Hijos Del 5to. Patio,Maldita Vecindad Y Los Hijos Del 5to. Patio,1,espanol
 sp_1iEwyiSLAunPR6uouANE0O,El Perdedor,Maluma,Maluma,1,espanol
 txt_felices_los_4__maluma,Felices los 4,Maluma,Maluma,1,espanol
 txt_hawai__maluma,Hawái,Maluma,Maluma,1,espanol
-sp_51R2M1JgyFfRS3e6v5wCt3,Clandestino,Manu Chao,Manu Chao,1,multilingue
+sp_51R2M1JgyFfRS3e6v5wCt3,Clandestino,Manu Chao,Manu Chao,1,espanol
 txt_bajo_el_agua__manuel_medrano,Bajo El Agua,Manuel Medrano,Manuel Medrano,1,espanol
 sp_05xgON7xWm3yN1yarMHdBv,Donde Nadie Pueda Ir,Manuel Medrano,Manuel Medrano,1,espanol
 sp_5SqG2MEuRjwhxi1DcRR4V8,Si Pudiera,Manuel Medrano,Manuel Medrano,1,espanol
@@ -1442,19 +1442,19 @@ sp_4JyH2UKMkeFikvqwPTBGlt,Pero Tú Con Esa Manipulación,Marian 3279,Marian 3279
 sp_3KR1JFRwYzha78aE9SpX3a,Im Doing Fine,Marino,"Marino, Promoting Sounds",1,ingles
 sp_3w9v5fyRpwjRa1glzZAGcD,Angels from Heaven - Stan Blade vs. Mark Novice Remix,Mario Lopez,"Mario Lopez, Stan Blade vs. Mark Novice",1,ingles
 sp_6HgpaT26hODTTZNT0DIWKz,Techno Harmony - Mario Piů Mix,Mario Più,Mario Più,1,instrumental
-txt_plastic_love__mariya_takeuchi,Plastic Love,Mariya Takeuchi,Mariya Takeuchi,1,ingles
+txt_plastic_love__mariya_takeuchi,Plastic Love,Mariya Takeuchi,Mariya Takeuchi,1,otro
 sp_0rtDE9zfXbamTlRUSwY7zy,Belong Together,Mark Ambor,Mark Ambor,1,ingles
 txt_uptown_funk__mark_ronson,Uptown Funk,Mark Ronson,Mark Ronson,1,ingles
 sp_32OlwWuMpZ6b0aN2RZOeMS,Uptown Funk (feat. Bruno Mars),Mark Ronson,"Mark Ronson, Bruno Mars",1,ingles
 sp_6kopmMZiyLmw7h66uXcXR7,Valerie (feat. Amy Winehouse) - Version Revisited,Mark Ronson,"Mark Ronson, Amy Winehouse",1,ingles
 sp_1r299qCKBLgUS9XJ9m1kEx,Moves Like Jagger,Maroon 5,"Maroon 5, Christina Aguilera",1,ingles
 sp_7BqHUALzNBTanL6OvsqmC1,Happier,Marshmello,"Marshmello, Bastille",1,ingles
-sp_1xMLthTaWJieT9YGV1hyS5,Animals,Martin Garrix,Martin Garrix,1,ingles
+sp_1xMLthTaWJieT9YGV1hyS5,Animals,Martin Garrix,Martin Garrix,1,instrumental
 sp_4Yu2vdSKkFrBM5agrx5XRN,Distant Lover,Marvin Gaye,Marvin Gaye,1,ingles
-txt_jerusalema__master_kg,Jerusalema,Master KG,"Master KG, Nomcebo Zikode",1,ingles
-sp_205nTz3P6XR2y7edTMTIBC,Iguana,Mauro Picotto,Mauro Picotto,1,ingles
+txt_jerusalema__master_kg,Jerusalema,Master KG,"Master KG, Nomcebo Zikode",1,otro
+sp_205nTz3P6XR2y7edTMTIBC,Iguana,Mauro Picotto,Mauro Picotto,1,instrumental
 sp_3jBoM0LbRMsDSPIdsUlmek,Rapiando Con el Enemigo,Mañas Ru-Fino,"Mañas Ru-Fino, Doble Porcion, Gambeta",1,espanol
-txt_onogami__megatera_zero,Onogami,Megatera Zero,Megatera Zero,1,ingles
+txt_onogami__megatera_zero,Onogami,Megatera Zero,Megatera Zero,1,otro
 sp_360Wr96ywrCQq4kTAJ8Pq6,Pacify Her,Melanie Martinez,Melanie Martinez,1,ingles
 txt_goodman__meldrop,Goodman,Meldrop,Meldrop,1,ingles
 sp_0rFD2VyCIu2ToXbkvlsKJv,La Boca Junta,Melendi,"Melendi, Mau y Ricky",1,espanol
@@ -1462,8 +1462,8 @@ sp_3sXXTlhvlw5T4xlta2vfen,Before Dawn,Men I Trust,Men I Trust,1,ingles
 sp_4QZvXNq973Fkd2W4MIockV,Lauren - Live Duo,Men I Trust,Men I Trust,1,ingles
 txt_gracias_a_la_vida__mercedes_sosa,Gracias a la Vida,Mercedes Sosa,Mercedes Sosa,1,espanol
 txt_razon_de_vivir_with_lila_downs__mercedes_sosa,Razón de Vivir (with Lila Downs),Mercedes Sosa,"Mercedes Sosa, Lila Downs",1,espanol
-sp_4nI8e3fy1hHvhCvJURv5JI,Mamma Mia - From 'Mamma Mia!' Original Motion Picture Soundtrack,Meryl Streep,Meryl Streep,1,instrumental
-sp_4btKuUUEjPNVD6yOKGlY9j,Super Trouper - From 'Mamma Mia!' Original Motion Picture Soundtrack,Meryl Streep,"Meryl Streep, Julie Walters, Christine Baranski",1,instrumental
+sp_4nI8e3fy1hHvhCvJURv5JI,Mamma Mia - From 'Mamma Mia!' Original Motion Picture Soundtrack,Meryl Streep,Meryl Streep,1,ingles
+sp_4btKuUUEjPNVD6yOKGlY9j,Super Trouper - From 'Mamma Mia!' Original Motion Picture Soundtrack,Meryl Streep,"Meryl Streep, Julie Walters, Christine Baranski",1,ingles
 txt_and_justice_for_all_remastered__metallica,...And Justice for All (Remastered),Metallica,Metallica,1,ingles
 txt_blackened_remastered__metallica,Blackened (Remastered),Metallica,Metallica,1,ingles
 txt_creeping_death_remastered__metallica,Creeping Death (Remastered),Metallica,Metallica,1,ingles
@@ -1474,22 +1474,22 @@ txt_wherever_i_may_roam__metallica,Wherever I May Roam,Metallica,Metallica,1,ing
 sp_60TThBDrPpek5k520l0W0L,Black Sheep - Brie Larson Vocal Version,Metric,"Metric, Brie Larson",1,ingles
 txt_toto_de_loca__metrika,TOTO DE LOCA,Metrika,Metrika,1,espanol
 sp_3mMjFf10PfJyvHHTyQYYdj,Beast (feat. Waka Flocka),Mia Martina,"Mia Martina, Waka Flocka Flame",1,ingles
-sp_1AM8QdDFZMq6SrrqUnuQ9P,Feeling Good,Michael Bublé,Michael Bublé,1,espanol
+sp_1AM8QdDFZMq6SrrqUnuQ9P,Feeling Good,Michael Bublé,Michael Bublé,1,ingles
 txt_billie_jean__michael_jackson,Billie Jean,Michael Jackson,Michael Jackson,1,ingles
 sp_1AZXNAVDD9ZFIEKySgflFz,Heaven Can Wait,Michael Jackson,Michael Jackson,1,ingles
 sp_3c7Ctlw9MKlIQPxRH3fOTt,Man in the Mirror - 2012 Remaster,Michael Jackson,Michael Jackson,1,ingles
 txt_smooth_criminal__michael_jackson,Smooth Criminal,Michael Jackson,Michael Jackson,1,ingles
 txt_thriller__michael_jackson,Thriller,Michael Jackson,Michael Jackson,1,ingles
-txt_confianza__micro_tdh,Confianza,Micro TDH,Micro TDH,1,ingles
-sp_09djeJtz8wrtQFs5YtwgD4,Falsas Promesas - Remix,Midnvght,"Midnvght, ROA, Mora, Eladio Carrion, Clarent, Finesse",1,ingles
+txt_confianza__micro_tdh,Confianza,Micro TDH,Micro TDH,1,espanol
+sp_09djeJtz8wrtQFs5YtwgD4,Falsas Promesas - Remix,Midnvght,"Midnvght, ROA, Mora, Eladio Carrion, Clarent, Finesse",1,espanol
 sp_2kif4m0mkcrzbepMieZsbR,Como Puedo Ser Feliz,Miguel Morales,Miguel Morales,1,espanol
 txt_sirena_encantada__miguel_morales,Sirena Encantada,Miguel Morales,Miguel Morales,1,espanol
 sp_4J2oDU9oacz7lJ7H8A8P8v,Mayonaka no Door~stay with me,Miki Matsubara,Miki Matsubara,1,otro
 txt_stay_with_me__miki_matsubara,Stay With Me,Miki Matsubara,Miki Matsubara,1,otro
-txt_zorba_s_dance__mikis_theodorakis,Zorba's Dance,Mikis Theodorakis,Mikis Theodorakis,1,ingles
-sp_4mKa1LcRNQILp6xSr9s1S0,Pinky Ring - Remix,Miky Woodz,"Miky Woodz, J Balvin, Myke Towers, JHAYCO",1,ingles
-txt_blue_in_green__miles_davis,Blue in Green,Miles Davis,Miles Davis,1,ingles
-txt_so_what__miles_davis,So What,Miles Davis,Miles Davis,1,ingles
+txt_zorba_s_dance__mikis_theodorakis,Zorba's Dance,Mikis Theodorakis,Mikis Theodorakis,1,instrumental
+sp_4mKa1LcRNQILp6xSr9s1S0,Pinky Ring - Remix,Miky Woodz,"Miky Woodz, J Balvin, Myke Towers, JHAYCO",1,espanol
+txt_blue_in_green__miles_davis,Blue in Green,Miles Davis,Miles Davis,1,instrumental
+txt_so_what__miles_davis,So What,Miles Davis,Miles Davis,1,instrumental
 txt_flowers__miley_cyrus,Flowers,Miley Cyrus,Miley Cyrus,1,ingles
 sp_2Oycxb8QbPkpHTo8ZrmG0B,Prisoner (feat. Dua Lipa),Miley Cyrus,"Miley Cyrus, Dua Lipa",1,ingles
 sp_1Jwr1WsPSVlY8OOhoyWChM,Dopamine,Milo Sutton,Milo Sutton,1,ingles
@@ -1498,7 +1498,7 @@ sp_7oUmdKkRseMR4TULWCFgAt,La Vida Era Más Corta,Milo j,Milo j,1,espanol
 sp_3fgScn3fp098tqIVgVosd5,Llora Llora,Milo j,"Milo j, AKRIILA",1,espanol
 sp_6gRT9V6RZGky3jrqPIggr5,MmmM,Milo j,"Milo j, Paula Prieto",1,espanol
 txt_every_time_he_comes_around__minnie_riperton,Every Time He Comes Around,Minnie Riperton,Minnie Riperton,1,ingles
-txt_perfecta__miranda,Perfecta,Miranda,Miranda,1,ingles
+txt_perfecta__miranda,Perfecta,Miranda,Miranda,1,espanol
 sp_0WajUW5XINeraP2w0F3F8E,Don,Miranda!,Miranda!,1,espanol
 sp_1nZJhX71HCQuyaCIyojXNG,Hola,Miranda!,Miranda!,1,espanol
 sp_09QfIIP4NUx4A3thmovb2o,Perfecta,Miranda!,Miranda!,1,espanol
@@ -1507,16 +1507,16 @@ sp_1qJcc8GSd8Is0M8l77K6i4,All I Got,Miss Monique,Miss Monique,1,ingles
 txt_get_ur_freak_on__missy_elliott,Get Ur Freak On,Missy Elliott,Missy Elliott,1,ingles
 sp_3vkCueOmm7xQDoJ17W1Pm3,My Love Mine All Mine,Mitski,Mitski,1,ingles
 sp_49X0LAl6faAusYq02PRAY6,Lady (Hear Me Tonight),Modjo,Modjo,1,ingles
-sp_36450u59Jx74cVCRy3NbjZ,Pendejo,Molotov,Molotov,1,ingles
+sp_36450u59Jx74cVCRy3NbjZ,Pendejo,Molotov,Molotov,1,espanol
 sp_28UP90XhjCovLtieduYr9P,Mi Buen Amor,Mon Laferte,"Mon Laferte, Bunbury",1,espanol
 sp_5g2vnSzo8hMX2S6v9f0ofo,Vuelve Por Favor - En Vivo,Mon Laferte,Mon Laferte,1,espanol
 txt_amarrame__mon_laferte,Amarrame,Mon laferte,Mon laferte,1,espanol
-txt_chicas_malas__monica_naranjo,Chicas Malas,Monica Naranjo,Monica Naranjo,1,ingles
+txt_chicas_malas__monica_naranjo,Chicas Malas,Monica Naranjo,Monica Naranjo,1,espanol
 sp_4UgQtwlW2Kd6fyv3y6DQ3e,Hotel,Montell Fish,Montell Fish,1,ingles
 sp_1im34z73Ob8qU5dpfwFVOm,LA PRESIDENCIAL,Mora,"Mora, Dei V",1,espanol
 sp_3zNcn4BaVfKORyx3uDfruW,Aprender A Quererte,Morat,Morat,1,espanol
 sp_71iAechwVKGu26pahzFL0k,Cuando Nadie Ve,Morat,Morat,1,espanol
-sp_1kcGgL73ptM5SwurvMZplk,Dime Ven,Motel,Motel,1,ingles
+sp_1kcGgL73ptM5SwurvMZplk,Dime Ven,Motel,Motel,1,espanol
 sp_4IA6pgGRmqfxWGAfyZ8cgR,Verbatim,Mother Mother,Mother Mother,1,ingles
 txt_ace_of_spades__motorhead,Ace of Spades,Motörhead,Motörhead,1,ingles
 sp_7ze5w9QL9xZQaRpByeyDUO,Tanto la Queria,Mr Black El Presidente,Mr Black El Presidente,1,espanol
@@ -1537,7 +1537,7 @@ sp_24SyZTMcAbfa85vUQmTV4i,Sin Prendas Yo Brillo,Myke Towers,"Myke Towers, Jon Z"
 sp_7hk9hVBgdKCbkQOnjxl8bC,Stargazing,Myles Smith,Myles Smith,1,ingles
 sp_0dQPkfweyWDzZ20Auq3F14,La danza del fuego,Mägo de Oz,Mägo de Oz,1,espanol
 sp_19vhfSUgVJO2enJ6XidUGO,Molinos De Viento,Mägo de Oz,Mägo de Oz,1,espanol
-sp_7HMz8o0m7ASQ3ImFPfhWTY,CORALINE,Måneskin,Måneskin,1,ingles
+sp_7HMz8o0m7ASQ3ImFPfhWTY,CORALINE,Måneskin,Måneskin,1,otro
 sp_5UHHuxxYFnuE5KBbpl4Hzu,HONEY (ARE U COMING?),Måneskin,Måneskin,1,ingles
 sp_71tM20RVoYqUUs9EDOso2v,OWN MY MIND,Måneskin,Måneskin,1,ingles
 sp_1qp9okN5flqXsuGBPFsAlS,Hora Pico,Métricas Frías,"Métricas Frías, COQE, Doble Porcion",1,espanol
@@ -1545,10 +1545,10 @@ sp_1TRkIfUT5WR0zFKvwv01hF,Rain,Métricas Frías,"Métricas Frías, DeeJohend, Ju
 sp_55GfT7VzO2BTD1it7OO8Hw,Vaca Pa' Volar,Métricas Frías,"Métricas Frías, ZetaZeta, Doble Porcion",1,espanol
 sp_16J6wH4Evm97ta1hDQIYQC,Ni Tú Ni Nadie,Mœnia,Mœnia,1,espanol
 sp_6HLpdfpEhLXZsanVvgCqfN,It's Nothing,NASHX,NASHX,1,ingles
-sp_64C1GxZNYbovkiCssSzDOg,Black Dog,NBSPLV,NBSPLV,1,ingles
+sp_64C1GxZNYbovkiCssSzDOg,Black Dog,NBSPLV,NBSPLV,1,instrumental
 sp_3SHcE3vk03KHPKHzvTKs5j,From Home,NCT U,NCT U,1,ingles
-sp_3lrNsPdn98i6rxO142pLT6,O.O,NMIXX,NMIXX,1,ingles
-sp_25q3BpfUoT0e6xaofV7354,Mambo Batiri,Nacho Sanabria,Nacho Sanabria,1,ingles
+sp_3lrNsPdn98i6rxO142pLT6,O.O,NMIXX,NMIXX,1,otro
+sp_25q3BpfUoT0e6xaofV7354,Mambo Batiri,Nacho Sanabria,Nacho Sanabria,1,espanol
 sp_5hXCTV8OCsNak8OVry7yzM,Bugambilia,Nasa Histoires,Nasa Histoires,1,espanol
 sp_5o6o8WV3wHcGQXuAndVb54,Bugambilia,Nasa Histoires,Nasa Histoires,1,espanol
 sp_4q7FfgWstn31HdWAeeyKca,Cafés Clandestinos,Nasa Histoires,Nasa Histoires,1,espanol
@@ -1565,16 +1565,16 @@ txt_hasta_la_raiz__natalia_lafourcade,Hasta la raiz,Natalia Lafourcade,Natalia L
 sp_1Xtz05nIgJiEYdncfd1w8h,Soledad y el Mar (feat. Los Macorinos),Natalia Lafourcade,"Natalia Lafourcade, Los Macorinos",1,espanol
 sp_0PDCewmZCp0P5s00bptcdd,This Will Be (An Everlasting Love),Natalie Cole,Natalie Cole,1,ingles
 sp_1Jaah2tmN9Hv81A87KZ1MU,Torn,Natalie Imbruglia,Natalie Imbruglia,1,ingles
-txt_me_gusta__natanael_cano,Me Gusta,Natanael Cano,Natanael Cano,1,ingles
+txt_me_gusta__natanael_cano,Me Gusta,Natanael Cano,Natanael Cano,1,espanol
 sp_1uigwk5hNV84zRd5YQQRTk,Pocketful of Sunshine,Natasha Bedingfield,Natasha Bedingfield,1,ingles
 sp_6MFQeWtk7kxWGydnJB2y36,These Words,Natasha Bedingfield,Natasha Bedingfield,1,ingles
 sp_3U5JVgI2x4rDyHGObzJfNf,Unwritten,Natasha Bedingfield,Natasha Bedingfield,1,ingles
 txt_sweet_caroline__neil_diamond,Sweet Caroline,Neil Diamond,Neil Diamond,1,ingles
 sp_4sUoWHVnJl8z3t4zdqf6xB,I'm Like A Bird,Nelly Furtado,Nelly Furtado,1,ingles
-txt_echo_chi_echo_no__nelson_feliciano,Echo Chi Echo No,Nelson Feliciano,Nelson Feliciano,1,ingles
+txt_echo_chi_echo_no__nelson_feliciano,Echo Chi Echo No,Nelson Feliciano,Nelson Feliciano,1,espanol
 sp_5YFdgG7KJBr6zSnX2NDIRw,Un Poquito Más,Nelson Velasquez,Nelson Velasquez,1,espanol
 txt_everybody_talks__neon_trees,Everybody Talks,Neon Trees,Neon Trees,1,ingles
-txt_somos_violentos__nepentes,Somos Violentos,Nepentes,Nepentes,1,ingles
+txt_somos_violentos__nepentes,Somos Violentos,Nepentes,Nepentes,1,espanol
 txt_todo_a_su_tiempo__neton_vega,Todo a su Tiempo,Neton Vega,"Neton Vega,JR",1,espanol
 sp_1QqZIOb0TJN5e0xvU1GmMp,Hasta Que Salga el Sol,Neutro Shorty,Neutro Shorty,1,espanol
 sp_78RGmBlFUI1IXQvOVyGnWJ,Susurros,Neutro Shorty,Neutro Shorty,1,espanol
@@ -1601,14 +1601,14 @@ txt_smells_like_teen_spirit__nirvana,Smells Like Teen Spirit,Nirvana,Nirvana,1,i
 sp_5lWRaa0fBxDE5yU91npPq7,Just A Girl,No Doubt,No Doubt,1,ingles
 txt_lancha_rapida__no_rules_clan,Lancha Rápida,No Rules Clan,No Rules Clan,1,espanol
 sp_0mflMxspEfB0VbI1kyLiAv,Stick Season,Noah Kahan,Noah Kahan,1,ingles
-txt_dragostea_din_tei__o_zone,Dragostea Din Tei,O-Zone,O-Zone,1,ingles
-sp_3NfgdU9mbIVhcJF3XvC0c9,Dolphin,OH MY GIRL,OH MY GIRL,1,ingles
+txt_dragostea_din_tei__o_zone,Dragostea Din Tei,O-Zone,O-Zone,1,otro
+sp_3NfgdU9mbIVhcJF3XvC0c9,Dolphin,OH MY GIRL,OH MY GIRL,1,otro
 sp_5YciOakY5dB5dULkiLdCaf,Stop Crying Your Heart Out,Oasis,Oasis,1,ingles
 txt_wonderwall__oasis,Wonderwall,Oasis,Oasis,1,ingles
 txt_entrampau__oblivion_s_mighty_trash,ENTRAMPAU,Oblivion's Mighty Trash,Oblivion's Mighty Trash,1,espanol
-sp_5mbd6n4o2ArdqlZqd3Dahu,No me soya la playa,Oblivion's Mighty Trash,Oblivion's Mighty Trash,1,multilingue
+sp_5mbd6n4o2ArdqlZqd3Dahu,No me soya la playa,Oblivion's Mighty Trash,Oblivion's Mighty Trash,1,espanol
 txt_bonu__oblivion_s_mighty_trash,bonu$,Oblivion's Mighty Trash,Oblivion's Mighty Trash,1,espanol
-txt_pesadilla__ocho,Pesadilla,Ocho,Ocho y Media,1,ingles
+txt_pesadilla__ocho,Pesadilla,Ocho,Ocho y Media,1,espanol
 txt_la_verraquera__octavio_mesa,La Verraquera,Octavio Mesa,Octavio Mesa,1,espanol
 txt_calabozo_de_mis_penas__olimpo_cardenas,Calabozo de Mis Penas,Olimpo Cárdenas,Olimpo Cárdenas,1,espanol
 sp_1MvIzSyxQjMIIBKrkGpN3K,Get Down Saturday Night,Oliver Cheatham,Oliver Cheatham,1,ingles
@@ -1627,7 +1627,7 @@ sp_407LgLkk1uM3wMO6jVRe0a,honeybee,Olivia Rodrigo,Olivia Rodrigo,1,ingles
 txt_lady_lady__olivia_dean,Lady lady,Olivia dean,Olivia dean,1,ingles
 txt_stranger__olivia_rodrigo,Stranger,Olivia rodrigo,Olivia rodrigo,1,ingles
 sp_1YAWMfsmduIrpqrjP45pFn,FOREVER TU GANTEL,Omar Courtz,"Omar Courtz, Ñengo Flow",1,espanol
-sp_6OoYmAP9oZtBiSomWpDTWP,L a k e n o s h i,Omar Courtz,Omar Courtz,1,ingles
+sp_6OoYmAP9oZtBiSomWpDTWP,L a k e n o s h i,Omar Courtz,Omar Courtz,1,espanol
 sp_595wwjQiad6e6lSTScmXvz,POR SI MAÑANA NO ESTOY,Omar Courtz,Omar Courtz,1,espanol
 sp_1oghNMGW42IhtQPNU6leZz,VAMOaCOCHI,Omar Courtz,Omar Courtz,1,espanol
 txt_counting_stars__onerepublic,Counting Stars,OneRepublic,OneRepublic,1,ingles
@@ -1635,10 +1635,10 @@ sp_3ScJy88F8KqGDfWu8XJhHx,If I Lose Myself - Alesso vs OneRepublic,OneRepublic,"
 sp_2iTBlF1JcqpUch7WxOXJwb,Nos Vamos De Shopping,Opi the Hit Machine,"Opi the Hit Machine, Yaga & Mackie",1,espanol
 txt_alexander_hamilton__original_broadway_cast_of_hamilton,Alexander Hamilton,Original Broadway Cast of Hamilton,Original Broadway Cast of Hamilton,1,ingles
 txt_satisfied__original_broadway_cast_of_hamilton,Satisfied,Original Broadway Cast of Hamilton,Original Broadway Cast of Hamilton,1,ingles
-sp_2sH96SzaqcNH66Z0MAfsAR,Careless Whispers,Orquesta La Palabra,Orquesta La Palabra,1,espanol
+sp_2sH96SzaqcNH66Z0MAfsAR,Careless Whispers,Orquesta La Palabra,Orquesta La Palabra,1,multilingue
 txt_el_tun_tun_de_tu_corazon__orquesta_la_palabra,El Tun Tun de tu corazón,Orquesta La Palabra,Orquesta La Palabra,1,espanol
 txt_no_tienes_verguenza__orquesta_mazacote,No Tienes Vergüenza,Orquesta Mazacote,Orquesta Mazacote,1,espanol
-sp_1Y6K5k46oVi3CDNDYTDkP9,Amiga veneno,Orquesta agua santa,Orquesta agua santa,1,ingles
+sp_1Y6K5k46oVi3CDNDYTDkP9,Amiga veneno,Orquesta agua santa,Orquesta agua santa,1,espanol
 sp_7uQWtaM6QwPLVTnw2xEXhw,Dark Beat - Original Murk Mix Radio Edit,Oscar G & Ralph Falcon,"Oscar G & Ralph Falcon, Oba Frank Lords",1,ingles
 txt_yo_pongo_las_reglas__oscar_javier_rosero,Yo pongo las reglas,Oscar Javier Rosero,Oscar Javier Rosero,1,espanol
 sp_1cOboCuWYI2osTOfolMRS6,Tu Boda,Oscar Maydon,"Oscar Maydon, Fuerza Regida",1,espanol
@@ -1653,14 +1653,14 @@ sp_2VyvDGdcVY04cNYou9MFVX,Dirty Cash (Money Talks),PAWSA,"PAWSA, The Adventures 
 sp_6KqM3xmPIDonsTjCSGrrr5,TOO COOL TO BE CARELESS,PAWSA,PAWSA,1,ingles
 sp_1HryRIRzmxsJNUWrP96jLL,Overload,PBH,PBH,1,ingles
 txt_let_em_out__persona749,Let em' out,PERSONA749,PERSONA749,1,ingles
-sp_2Gna1s0f2aYuCZDSw44QYD,Sonne,POLTERGST,POLTERGST,1,ingles
+sp_2Gna1s0f2aYuCZDSw44QYD,Sonne,POLTERGST,POLTERGST,1,otro
 txt_gangnam_style__psy,Gangnam Style,PSY,PSY,1,otro
 sp_0R6s0WCBfgQ2dByPFSBh63,Los Malaventurados No Lloran,PXNDX,PXNDX,1,espanol
 sp_0UnHWoSWcpN6LrdrNwKWAk,Narcisista por Excelencia,PXNDX,PXNDX,1,espanol
 sp_6vhOiqw2hu1nnZBPPorncU,Procedimientos para Llegar a un Común Acuerdo,PXNDX,PXNDX,1,espanol
-sp_7xDfQ5TZRRmp5QNUVYsDqW,FATAL,Paco Amoroso,Paco Amoroso,1,ingles
-txt_entre_dos_aguas__paco_de_lucia,Entre Dos Aguas,Paco de Lucía,Paco de Lucía,1,espanol
-sp_2D9coh76MCXNqDEUCHl5vl,AWGAZI,Palm Monkey,"Palm Monkey, RUSSI, The Palm Tree Boy",1,ingles
+sp_7xDfQ5TZRRmp5QNUVYsDqW,FATAL,Paco Amoroso,Paco Amoroso,1,espanol
+txt_entre_dos_aguas__paco_de_lucia,Entre Dos Aguas,Paco de Lucía,Paco de Lucía,1,instrumental
+sp_2D9coh76MCXNqDEUCHl5vl,AWGAZI,Palm Monkey,"Palm Monkey, RUSSI, The Palm Tree Boy",1,otro
 sp_6Ly8WzN4hMqMH2JoiTkadn,FIRE,Palm Monkey,"Palm Monkey, The Palm Tree Boy, Boix & Breakloop, VANDR",1,ingles
 sp_1DRUtzywQVpXVdiFIrLzru,GIVE IT UP,Palm Monkey,"Palm Monkey, DALEXO, The Palm Tree Boy, Palm Brothers",1,ingles
 sp_7hPRfLu0xGYWsCnayrLohu,LOST IN YOUR EYES,Palm Monkey,"Palm Monkey, DALEXO, Dan Hammond, HUANI",1,ingles
@@ -1670,7 +1670,7 @@ sp_4jikVslCvDrDysc3p4tFHM,Vendedora de Caricias,Panteon Rococo,Panteon Rococo,1,
 txt_la_diosa__papo_man,La Diosa,Papo Man,Papo Man,1,espanol
 sp_71V89tJj9CboDyzncO6ZN2,Stars Are Blind,Paris Hilton,Paris Hilton,1,ingles
 sp_1nHKI4L5pWrN5CUvW07nHP,Let Her Go (feat. Ed Sheeran) - Anniversary Edition,Passenger,"Passenger, Ed Sheeran",1,ingles
-sp_3GKkL6u99C9EioxYp1zgXe,Playa Tropical,Passion Coco,Passion Coco,1,ingles
+sp_3GKkL6u99C9EioxYp1zgXe,Playa Tropical,Passion Coco,Passion Coco,1,espanol
 txt_golpe_con_golpe__pastor_lopez,Golpe con Golpe,Pastor López,Pastor López,1,espanol
 sp_2DpJ9T2RVRanZcYFHKOAfA,Put Your Head On My Shoulder,Paul Anka,Paul Anka,1,ingles
 txt_do_the_evolution__pearl_jam,Do the Evolution,Pearl Jam,Pearl Jam,1,ingles
@@ -1688,7 +1688,7 @@ sp_1sboWJLAzxzF9hD4TVUoLH,Si todo va bien (por qué estoy tan mal???),Perfecto M
 sp_7AvyWxJDbrAjR3G50RBW3b,Termonuclear,Perfecto Miserable,Perfecto Miserable,1,espanol
 sp_28v3RMx2WoWDjV2QO4zBoo,Volverás a quererme mañana,Perfecto Miserable,Perfecto Miserable,1,espanol
 sp_7cg8707B2iRvMkgbpNufUR,¿Me dejas olvidar?,Perfecto Miserable,Perfecto Miserable,1,espanol
-sp_4V2bt0dzmQoibUf5XBnMPA,Otra Nota,Perros Santos,Perros Santos,1,ingles
+sp_4V2bt0dzmQoibUf5XBnMPA,Otra Nota,Perros Santos,Perros Santos,1,espanol
 txt_nueva_vida__peso_pluma,Nueva vida,Peso Pluma,Peso Pluma,1,espanol
 txt_prc__peso_pluma,PRC,Peso Pluma,"Peso Pluma, Natanael Cano",1,espanol
 txt_reloj__peso_pluma,RELOJ,Peso Pluma,"Peso Pluma, Ivan Cornejo",1,espanol
@@ -1745,15 +1745,15 @@ sp_55lijDD6OAjLFFUHU9tcDm,WHERE IS MY HUSBAND!,RAYE,RAYE,1,ingles
 sp_2sR1e5YFAvXVN6EiIwR2is,Nuts,RM,RM,1,otro
 sp_1AZjCZSGEjlxUufFQwSszF,Wild Flower (with youjeen),RM,"RM, Youjeen",1,otro
 sp_7GOpb8E87DxMTS7JvJDMpU,11:11,ROA,ROA,1,espanol
-sp_6Gcr5diivtQWpGKu036UuB,11:12 - Interlude,ROA,"ROA, De La Rose",1,instrumental
+sp_6Gcr5diivtQWpGKu036UuB,11:12 - Interlude,ROA,"ROA, De La Rose",1,espanol
 sp_30ga1gIdpg6M6ZshWo7YgC,PPC,ROA,"ROA, Hades66",1,espanol
 sp_2qAu0Xt6h8WT3D8T5qCGVd,REINA,ROA,ROA,1,espanol
 sp_5wu2O9uFF3tG6nM8CE6Glz,REINAA,ROA,"ROA, Clarent, Midnvght",1,espanol
 sp_6R3jE2URVnEdA7djm9Ipsd,TATE QUIETA,ROA,"ROA, CDobleta",1,espanol
 sp_10NP7LyY0Hs7p6xqAckosJ,VAMO A VEL,ROA,"ROA, Anuel AA",1,espanol
 txt_con_altura__rosalia,Con Altura,ROSALÍA,"ROSALÍA, J Balvin",1,espanol
-txt_despecha__rosalia,DESPECHÁ,ROSALÍA,ROSALÍA,1,multilingue
-sp_5vNRhkKd0yEAg8suGBpjeY,APT.,ROSÉ,"ROSÉ, Bruno Mars",1,espanol
+txt_despecha__rosalia,DESPECHÁ,ROSALÍA,ROSALÍA,1,espanol
+sp_5vNRhkKd0yEAg8suGBpjeY,APT.,ROSÉ,"ROSÉ, Bruno Mars",1,ingles
 sp_70LcF31zb1H0PyJoS1Sx1r,Creep,Radiohead,Radiohead,1,ingles
 txt_creep__radiohead,Creep,Radiohead,Radiohead,1,ingles
 sp_1Ay7VucGBLrJSlL68VdArd,No Surprises,Radiohead,Radiohead,1,ingles
@@ -1761,13 +1761,13 @@ sp_4Bw5RDr6d3GPogAYLZMMKv,Loba (fea. Ñengo Flow),Raffa El Versatil,Raffa El Ver
 sp_47dHahTMKID6gjd5k7lB8N,Como Amigo Como Amante,Rafu Warner,Rafu Warner,1,espanol
 txt_renegades_of_funk__rage_against_the_machine,Renegades Of Funk,Rage Against The Machine,Rage Against The Machine,1,ingles
 sp_7lmeHLHBe4nmXzuXc0HDjk,Testify,Rage Against The Machine,Rage Against The Machine,1,ingles
-sp_1a8JpAL3vbAdXYrEABvOtb,Amerika,Rammstein,Rammstein,1,otro
+sp_1a8JpAL3vbAdXYrEABvOtb,Amerika,Rammstein,Rammstein,1,multilingue
 sp_2bPGTMB5sFfFYQ2YvSmup0,Deutschland,Rammstein,Rammstein,1,otro
 txt_du_hast__rammstein,Du Hast,Rammstein,Rammstein,1,otro
 sp_5awDvzxWfd53SSrsRZ8pXO,Du hast,Rammstein,Rammstein,1,otro
 sp_170xoplIm3TpSq4R5oeGTZ,Loquita,Randy Nota Loca,Randy Nota Loca,1,espanol
-sp_3taCy6SW79HbVJotZc03gB,Welcome To My Crib,Randy Nota Loca,Randy Nota Loca,1,ingles
-sp_7GtO6G2Iue3yfIYhx36JZn,Macacoa 2000 (from GTAVI: The Album),Rauw Alejandro,"Rauw Alejandro, Grand Theft Auto VI",1,ingles
+sp_3taCy6SW79HbVJotZc03gB,Welcome To My Crib,Randy Nota Loca,Randy Nota Loca,1,espanol
+sp_7GtO6G2Iue3yfIYhx36JZn,Macacoa 2000 (from GTAVI: The Album),Rauw Alejandro,"Rauw Alejandro, Grand Theft Auto VI",1,espanol
 sp_0OxKf18dUo2G5dFOQYCvBN,Qué Pasaría...,Rauw Alejandro,"Rauw Alejandro, Bad Bunny",1,espanol
 txt_love_me_not__ravyn_leane,Love me not,Ravyn Leane,Ravyn Leane,1,ingles
 txt_lineal_boat__raye,Lineal boat,Raye,Raye,1,ingles
@@ -1777,7 +1777,7 @@ sp_1Ep9EoFMPONgTNvQiS3it9,Do It Again,Razor-N-Guido,Razor-N-Guido,1,ingles
 txt_friday__rebecca_black,Friday,Rebecca Black,Rebecca Black,1,ingles
 sp_48UPSzbZjgc449aqz8bxox,Californication,Red Hot Chili Peppers,Red Hot Chili Peppers,1,ingles
 txt_californication__red_hot_chili_peppers,Californication,Red Hot Chili Peppers,Red Hot Chili Peppers,1,ingles
-sp_3CYH422oy1cZNoo0GTG1TK,Psycho,Red Velvet,Red Velvet,1,ingles
+sp_3CYH422oy1cZNoo0GTG1TK,Psycho,Red Velvet,Red Velvet,1,otro
 txt_levanta_tu_voz__reincidentes_bta,Levanta Tu Voz,Reincidentes Bta,Reincidentes Bta,1,espanol
 sp_0GZWpjOVHF4CMTND4j1DZL,Soy Estudiante,Reincidentes Bta,Reincidentes Bta,1,espanol
 sp_5IlLm20JXhKbMtsH20NblC,lo que hay x aquí,Rels B,Rels B,1,espanol
@@ -1786,11 +1786,11 @@ sp_59Ab8DT1GqIRFbmDsmWMgd,Milo,Residente,Residente,1,espanol
 sp_6gm12xlADJwiBbHIKBXzGW,René,Residente,Residente,1,espanol
 sp_2NGlerPXN25IOnacmYR3aa,La Chica De Mis Sueños,Rey de Rocha,"Rey de Rocha, El Biofa",1,espanol
 sp_2zdJivCf2ex6XLHQgomwwE,Se Aloca,Reykon,"Reykon, J Balvin",1,espanol
-txt_chala_head_chala__ricardo_silva,Chala-head-chala,Ricardo Silva,Ricardo Silva,1,ingles
+txt_chala_head_chala__ricardo_silva,Chala-head-chala,Ricardo Silva,Ricardo Silva,1,espanol
 txt_never_gonna_give_you_up__rick_astley,Never Gonna Give You Up,Rick Astley,Rick Astley,1,ingles
 sp_5W7xC99N2Zzfh69r7I7zWK,Aston Martin Music,Rick Ross,"Rick Ross, Drake, Chrisette Michele",1,ingles
 sp_0nq6sfr8z1R5KJ4XUk396e,Stay Schemin,Rick Ross,"Rick Ross, French Montana, Drake",1,ingles
-txt_livin_la_vida_loca__ricky_martin,Livin' la Vida Loca,Ricky Martin,Ricky Martin,1,espanol
+txt_livin_la_vida_loca__ricky_martin,Livin' la Vida Loca,Ricky Martin,Ricky Martin,1,ingles
 sp_2IVsRhKrx8hlQBOWy4qebo,Mr. Loverman,Ricky Montgomery,Ricky Montgomery,1,ingles
 sp_3U3Ff8ZvL6oEu1r98gCCWW,Pon de Replay,Rihanna,Rihanna,1,ingles
 sp_49FYlytm3dAAraYgpoJZux,Umbrella,Rihanna,"Rihanna, JAŸ-Z",1,ingles
@@ -1798,8 +1798,8 @@ txt_umbrella__rihanna,Umbrella,Rihanna,Rihanna,1,ingles
 sp_6qn9YLKt13AGvpq9jfO8py,We Found Love,Rihanna,"Rihanna, Calvin Harris",1,ingles
 sp_6AGOKlMZWLCaEJGnaROtF9,Put Your Records On,Ritt Momney,Ritt Momney,1,ingles
 txt_dragula__rob_zombie,Dragula,Rob Zombie,Rob Zombie,1,ingles
-txt_leidy_laura__roberto_carlos,Leidy Laura,Roberto Carlos,Roberto Carlos,1,otro
-sp_0QWTNCHEwPyYyHqglBop9r,Mi Cacharrito (Road Hog),Roberto Carlos,Roberto Carlos,1,otro
+txt_leidy_laura__roberto_carlos,Leidy Laura,Roberto Carlos,Roberto Carlos,1,espanol
+sp_0QWTNCHEwPyYyHqglBop9r,Mi Cacharrito (Road Hog),Roberto Carlos,Roberto Carlos,1,espanol
 txt_dancing_on_my_own__robyn,Dancing On My Own,Robyn,Robyn,1,ingles
 txt_la_gata_bajo_la_lluvia__rocio_durcal,La gata bajo la lluvia,Rocío Dúrcal,Rocío Dúrcal,1,espanol
 txt_plegaria__rodolfo_aicardi,Plegaria,Rodolfo Aicardi,Rodolfo Aicardi,1,espanol
@@ -1826,7 +1826,7 @@ sp_6YkGw5op7PeyP2gmMMMrfJ,LA VILLA,Ryan Castro,"Ryan Castro, Kapo, Gangsta",1,es
 sp_06cC0Txd5AoUEX2otETGcs,Mentira,Ryan Castro,"Ryan Castro, Feid, SOG",1,espanol
 sp_6Z6SZeBkGP0qmJdq4RvvUY,Mi Fortuna,Ryan Castro,"Ryan Castro, SOG",1,espanol
 txt_veinte_anos_menos__romulo_caicedo,Veinte años menos,Rómulo Caicedo,Rómulo Caicedo,1,espanol
-sp_3ng8tfwvzR4BBwa9yaMms6,BADGYAL,SAIKO,"SAIKO, JC Reyes, Dei V",1,ingles
+sp_3ng8tfwvzR4BBwa9yaMms6,BADGYAL,SAIKO,"SAIKO, JC Reyes, Dei V",1,espanol
 sp_1AslaQYl1cMb1ItQKmtJer,Never Fade Away,SAMURAI,"SAMURAI, Refused",1,ingles
 sp_4kDuyR7bQo7NTdEfHpUcNg,Bring Me GTA,SCHLASS,"SCHLASS, Vortek's",1,ingles
 txt_faceshopping__sophie,Faceshopping,SOPHIE,SOPHIE,1,ingles
@@ -1840,29 +1840,29 @@ txt_unbreakable__sabaton,Unbreakable,Sabaton,Sabaton,1,ingles
 txt_expresso__sabrina_carpenter,Expresso,Sabrina Carpenter,Sabrina Carpenter,1,ingles
 txt_house_tour__sabrina_carpenter,House Tour,Sabrina Carpenter,Sabrina Carpenter,1,ingles
 sp_1Hv1VTm8zeOeybub15mA2R,Smooth Operator - Single Version,Sade,Sade,1,ingles
-sp_7uuo02BIR76qZ6ZXQhz7Ys,Played-A-Live (The Bongo Song),Safri Duo,Safri Duo,1,ingles
-sp_1I37Zz2g3hk9eWxaNkj031,Your Idol,Saja Boys,"Saja Boys, Andrew Choi, Neckwav, Danny Chung, KEVIN WOO, samUIL Lee, KPop Demon Hunters Cast",1,multilingue
+sp_7uuo02BIR76qZ6ZXQhz7Ys,Played-A-Live (The Bongo Song),Safri Duo,Safri Duo,1,instrumental
+sp_1I37Zz2g3hk9eWxaNkj031,Your Idol,Saja Boys,"Saja Boys, Andrew Choi, Neckwav, Danny Chung, KEVIN WOO, samUIL Lee, KPop Demon Hunters Cast",1,otro
 txt_whatta_man__salt_n_pepa,Whatta Man,Salt-N-Pepa,"Salt-N-Pepa, En Vogue",1,ingles
 txt_whatta_man_feat_en_vogue_ep_version__salt_n_pepa,Whatta Man (feat. En Vogue) - EP Version,Salt-N-Pepa,"Salt-N-Pepa, En Vogue",1,ingles
 sp_1OB3alDFA8YcuzNGmGd7GV,Yo Sé Que Tú Quieres,Sammy & Falsetto,"Sammy & Falsetto, Ñengo Flow",1,espanol
 txt_oye_como_va__santana,Oye Como Va,Santana,Santana,1,espanol
 sp_2pX4FpOgwItRVPPUFdRcxA,Smooth (feat. Rob Thomas),Santana,"Santana, Rob Thomas",1,ingles
-sp_2QR9230D9SnfYSF1yoZ5Sf,Pin Pun,Santiago Benavides,Santiago Benavides,1,ingles
+sp_2QR9230D9SnfYSF1yoZ5Sf,Pin Pun,Santiago Benavides,Santiago Benavides,1,espanol
 sp_4E6cwWJWZw2zWf7VFbH7wf,Love Song,Sara Bareilles,Sara Bareilles,1,ingles
 sp_7kjsCbksOZotNNHOvKsJJh,Still Loving You,Scorpions,Scorpions,1,ingles
 txt_eenie_meenie__sean_kingston,Eenie meenie,Sean Kingston,Sean Kingston,1,ingles
 sp_5nEdwtSv0qqeE0l4o1lR4q,(When You Gonna) Give It Up to Me - Radio Version,Sean Paul,"Sean Paul, Keyshia Cole",1,ingles
 sp_6dJPqP0gHP6iAZuIk1njBs,En Guerra,Sebastian Yatra,"Sebastian Yatra, Camilo",1,espanol
 sp_0lTYnxJdC68v0oXd5xolxY,SUTRA,Sebastian Yatra,"Sebastian Yatra, Dalmata",1,espanol
-sp_061HqlGR7nPHyCUM4raLXy,Baby,Sech,"Sech, Omar Courtz",1,ingles
+sp_061HqlGR7nPHyCUM4raLXy,Baby,Sech,"Sech, Omar Courtz",1,espanol
 sp_7mqcE8IohMd3JsWeI2KwJc,invincible.,Seek,Seek,1,ingles
 sp_7M4GUQ0CZU5A9CO2hkadG4,Blue Berries,Sem Jacobs,"Sem Jacobs, Tagmann",1,ingles
 sp_6a3GKsqP1TnKbqiVG0Tnyi,Hazme El Amor,Shabakan,Shabakan,1,espanol
 sp_4u8IPU322yG7mNrqv89GGL,Hey Sexy Lady,Shaggy,"Shaggy, Brian & Tony Gold",1,ingles
 txt_antologia__shakira,Antología,Shakira,Shakira,1,espanol
-txt_chantaje__shakira,Chantaje,Shakira,"Shakira, Maluma",1,multilingue
-sp_7DrluKkTviBwCc8AV3VGmf,Clandestino,Shakira,"Shakira, Maluma",1,multilingue
-txt_hips_don_t_lie__shakira,Hips Don't Lie,Shakira,Shakira,1,multilingue
+txt_chantaje__shakira,Chantaje,Shakira,"Shakira, Maluma",1,espanol
+sp_7DrluKkTviBwCc8AV3VGmf,Clandestino,Shakira,"Shakira, Maluma",1,espanol
+txt_hips_don_t_lie__shakira,Hips Don't Lie,Shakira,Shakira,1,ingles
 txt_la_tortura__shakira,La Tortura,Shakira,Shakira,1,espanol
 txt_te_felicito__shakira,Te Felicito,Shakira,"Shakira, Rauw Alejandro",1,espanol
 sp_1T7AiFL9ruKKwlONN35Vh0,A Little Too Much,Shawn Mendes,Shawn Mendes,1,ingles
@@ -1873,7 +1873,7 @@ sp_2GyA33q5rti5IxkMQemRDH,I Know What You Did Last Summer,Shawn Mendes,"Shawn Me
 sp_14hJ5tc1VCFMWhVn9axRTC,Life Of The Party,Shawn Mendes,Shawn Mendes,1,ingles
 sp_4LWIp8HAFxpfg37mnxHqCS,Never Be Alone,Shawn Mendes,Shawn Mendes,1,ingles
 sp_5jsw9uXEGuKyJzs0boZ1bT,Stitches,Shawn Mendes,Shawn Mendes,1,ingles
-sp_0z8hI3OPS8ADPWtoCjjLl6,Summer of Love (Shawn Mendes & Tainy),Shawn Mendes,"Shawn Mendes, Tainy",1,multilingue
+sp_0z8hI3OPS8ADPWtoCjjLl6,Summer of Love (Shawn Mendes & Tainy),Shawn Mendes,"Shawn Mendes, Tainy",1,ingles
 sp_0HPABADFC4UBeWP0cFUsHI,That’ll Be The Day,Shawn Mendes,Shawn Mendes,1,ingles
 sp_7JJmb5XwzOO8jgpou264Ml,There's Nothing Holdin' Me Back,Shawn Mendes,Shawn Mendes,1,ingles
 sp_0vW819CC45qQzi1lM9PaAg,This Is What It Takes,Shawn Mendes,Shawn Mendes,1,ingles
@@ -1886,14 +1886,14 @@ sp_6OufwUcCqo81guU2jAlDVP,Love Tonight (Edit),Shouse,Shouse,1,ingles
 sp_3I10tZ5MgEMo4WryCNJkZQ,Won't Forget You (Edit),Shouse,Shouse,1,ingles
 txt_chandelier__sia,Chandelier,Sia,Sia,1,ingles
 sp_7uoFMmxln0GPXQ0AcCBXRq,Snowman,Sia,Sia,1,ingles
-txt_hoppipolla__sigur_ros,Hoppípolla,Sigur Rós,Sigur Rós,1,espanol
+txt_hoppipolla__sigur_ros,Hoppípolla,Sigur Rós,Sigur Rós,1,otro
 sp_1PirBnF2xXUyf9yduhzrIt,meaningful love - instrumental,Silo,"Silo, Steven Cranberry",1,instrumental
 sp_0MbiIQrfTj9U3MXzv3AsoK,Te Guardo,Silvana Estrada,Silvana Estrada,1,espanol
 txt_don_t_you_forget_about_me__simple_minds,Don't You (Forget About Me),Simple Minds,Simple Minds,1,ingles
-txt_mandinka__sinead_o_connor,Mandinka,Sinéad O'Connor,Sinéad O'Connor,1,espanol
+txt_mandinka__sinead_o_connor,Mandinka,Sinéad O'Connor,Sinéad O'Connor,1,ingles
 sp_754kgU5rWscRTfvlsuEwFp,Kiss Me,Sixpence None The Richer,Sixpence None The Richer,1,ingles
-txt_ware__skinny_tlw,Ware,Skinny TLW,"Skinny TLW,Me Jastin",1,ingles
-sp_5SGpkwSxKgwDux1IUE9O7w,secuestro,Slayter,"Slayter, Yan Block, NTG",1,ingles
+txt_ware__skinny_tlw,Ware,Skinny TLW,"Skinny TLW,Me Jastin",1,espanol
+sp_5SGpkwSxKgwDux1IUE9O7w,secuestro,Slayter,"Slayter, Yan Block, NTG",1,espanol
 sp_7bhfCl1a1InaSy8NOWVswk,'Til We Die,Slipknot,Slipknot,1,ingles
 txt_all_stars__smash_mouth,All Stars,Smash Mouth,Smash Mouth,1,ingles
 txt_rhythm_is_a_dancer__snap,Rhythm Is a Dancer,Snap!,Snap!,1,ingles
@@ -1939,7 +1939,7 @@ sp_5Qnrgqy1pAm9GyNQOgyVFz,Fourth of July,Sufjan Stevens,Sufjan Stevens,1,ingles
 sp_5vTSnZTmS1gMiWuA9kDE19,Futile Devices (Doveman Remix),Sufjan Stevens,Sufjan Stevens,1,ingles
 sp_026wpXkLAjImiWOzzcJBHj,Good Looking,Suki Waterhouse,Suki Waterhouse,1,ingles
 sp_6kOfXb2ZyYbnNyCVWdYJqc,Remember (Na Na Na Hey Hey) - Radio Edit,Summer Love,Summer Love,1,ingles
-sp_1bra22ihn1UyVyilRRcpy2,Candela,Super Yei,"Super Yei, Jone Quest, Killatonez, Ñengo Flow, Juanka",1,ingles
+sp_1bra22ihn1UyVyilRRcpy2,Candela,Super Yei,"Super Yei, Jone Quest, Killatonez, Ñengo Flow, Juanka",1,espanol
 sp_3tYxhPqkioZEV5el3DJxLQ,Youngest Daughter,Superheaven,Superheaven,1,ingles
 sp_7EkWXAI1wn8Ii883ecd9xr,Freaks,Surf Curse,Surf Curse,1,ingles
 txt_freaks__surf_curse,Freaks,Surf Curse,Surf Curse,1,ingles
@@ -1948,9 +1948,9 @@ sp_2DlHlPMa4M17kufBvI2lEN,Chop Suey!,System Of A Down,System Of A Down,1,ingles
 sp_0snQkGI5qnAmohLE7jTsTn,Toxicity,System Of A Down,System Of A Down,1,ingles
 txt_chop_suey__system_of_a_down,Chop Suey!,System of a Down,System of a Down,1,ingles
 sp_3Ek57GHOU7Ocf71G0GbNih,Wildside (feat. A$AP Rocky),T.I.,"T.I., A$AP Rocky",1,ingles
-sp_7eVu7FI02cTicLEgVtUvwF,ZOO,TAEYONG,"TAEYONG, JENO, HENDERY, YANGYANG, GISELLE",1,ingles
+sp_7eVu7FI02cTicLEgVtUvwF,ZOO,TAEYONG,"TAEYONG, JENO, HENDERY, YANGYANG, GISELLE",1,otro
 sp_64NW3s7A47PwDw8IBJjeib,Dance With Me - Extended Version,TGIGOOSE,TGIGOOSE,1,ingles
-sp_1rN9QoVxw5U7TJkyaUR8C1,unravel,TK from Ling tosite sigure,TK from Ling tosite sigure,1,ingles
+sp_1rN9QoVxw5U7TJkyaUR8C1,unravel,TK from Ling tosite sigure,TK from Ling tosite sigure,1,otro
 sp_4yRVrTMD8zLyaCVcirIAdu,0X1=LOVESONG (I Know I Love You) - Japanese Ver.,TOMORROW X TOGETHER,"TOMORROW X TOGETHER, Lilas",1,otro
 sp_1Z8TPHiKeCUyClxV6WTTIf,0X1=LOVESONG (I Know I Love You) feat. Seori,TOMORROW X TOGETHER,"TOMORROW X TOGETHER, Seori",1,otro
 sp_1rqb2FCXVn2HNL1afJEnTr,9 and Three Quarters (Run Away),TOMORROW X TOGETHER,TOMORROW X TOGETHER,1,otro
@@ -1965,8 +1965,8 @@ sp_6dBUzqjtbnIa1TwYbyw5CM,Lovers Rock,TV Girl,TV Girl,1,ingles
 sp_0BJMgVrnWIvgYsjq8KaPeh,SCIENTIST,TWICE,TWICE,1,otro
 sp_1utDFK1ARQcuZSwapf3cfb,The Feels,TWICE,TWICE,1,ingles
 sp_3zhbXKFjUDw40pTYyCgt1Y,What is Love?,TWICE,TWICE,1,otro
-txt_4_00_a_m__taeko_onuki,4:00 a.m.,Taeko Onuki,Taeko Onuki,1,ingles
-sp_0xvdPvNBT4vgzptgpHudJU,Flow Cabron,Tali Goya,"Tali Goya, Archangel",1,ingles
+txt_4_00_a_m__taeko_onuki,4:00 a.m.,Taeko Onuki,Taeko Onuki,1,otro
+sp_0xvdPvNBT4vgzptgpHudJU,Flow Cabron,Tali Goya,"Tali Goya, Archangel",1,espanol
 sp_3rNC2QAR2rgNrgxiRqgFTW,I Won't Be Found,Tamaryn,Tamaryn,1,ingles
 sp_1NXbNEAcPvY5G1xvfN57aA,Dracula,Tame Impala,Tame Impala,1,ingles
 sp_709ZIqPHyFOpx2QdjmeWAM,Dracula,Tame Impala,Tame Impala,1,ingles
@@ -1995,7 +1995,7 @@ sp_1JZBQk4s2jNRjflLciIpfy,Pegaito a la Pared - Reggaeton Mix,Tego Calderón,Tego
 sp_388YhDYxPvaDIZQHWqpB4E,Punto y Aparte,Tego Calderón,Tego Calderón,1,espanol
 sp_7wAuksvJErTLz0OHTDJPIa,Hit the Ground,Texture,Texture,1,ingles
 txt_how_you_want_it_feat_king_combs__teyana_taylor,How You Want It? (feat. King Combs),Teyana Taylor,"Teyana Taylor, King Combs",1,ingles
-sp_4ToSegPTNl2894LRte8ice,Equivocada - Live Version,Thalia,Thalia,1,ingles
+sp_4ToSegPTNl2894LRte8ice,Equivocada - Live Version,Thalia,Thalia,1,espanol
 txt_farmer_refuted__thayne_jasperson,Farmer Refuted,Thayne Jasperson,"Thayne Jasperson, Lin-Manuel Miranda",1,ingles
 sp_4mn2kNTqiGLwaUR8JdhJ1l,House of the Rising Sun,The Animals,The Animals,1,ingles
 txt_come_together__the_beatles,Come Together,The Beatles,The Beatles,1,ingles
@@ -2013,7 +2013,7 @@ sp_49wOjOkS4pBK3PQnPnNYjb,Zombie,The Cranberries,The Cranberries,1,ingles
 txt_zombie__the_cranberries,Zombie,The Cranberries,The Cranberries,1,ingles
 sp_3gjHnylel3PTRpjS44ocqr,Zombie - 2025 Remastered,The Cranberries,The Cranberries,1,ingles
 sp_4QlzkaRHtU8gAdwqjWmO8n,Friday I'm In Love,The Cure,The Cure,1,ingles
-txt_take_five__the_dave_brubeck_quartet,Take Five,The Dave Brubeck Quartet,The Dave Brubeck Quartet,1,ingles
+txt_take_five__the_dave_brubeck_quartet,Take Five,The Dave Brubeck Quartet,The Dave Brubeck Quartet,1,instrumental
 sp_7K6KRwyvE0plDEzxrVmCon,Come Back - Buddha Remastered 2001,The Five Stairsteps,The Five Stairsteps,1,ingles
 txt_iris__the_goo_goo_dolls,Iris,The Goo Goo Dolls,The Goo Goo Dolls,1,ingles
 sp_14QX1ckbDIhqetvu5VZ3cP,In This Shirt,The Irrepressibles,The Irrepressibles,1,ingles
@@ -2027,11 +2027,11 @@ sp_4iwpCp7qdDLngGI3gsVTza,Miracle Aligner,The Last Shadow Puppets,The Last Shado
 txt_my_ordinary_life__the_living_tombstone,My Ordinary Life,The Living Tombstone,The Living Tombstone,1,ingles
 sp_0IjdXwCEhZR7JIwq6Za8j5,Jane!,The Long Faces,The Long Faces,1,ingles
 sp_1VXu0l60UkpybzcyX38pzc,Jane!,The Long Faces,The Long Faces,1,ingles
-sp_4E0P1xs3JNmsNr5c5nFTZJ,Back To Me,The Marías,The Marías,1,espanol
-sp_1ShRHPAiiIrh0arZbSFmx1,Heavy,The Marías,The Marías,1,espanol
-sp_4Q9qkdqu0qKKjaftRrAK9C,No One Noticed (Extended English),The Marías,The Marías,1,espanol
+sp_4E0P1xs3JNmsNr5c5nFTZJ,Back To Me,The Marías,The Marías,1,ingles
+sp_1ShRHPAiiIrh0arZbSFmx1,Heavy,The Marías,The Marías,1,ingles
+sp_4Q9qkdqu0qKKjaftRrAK9C,No One Noticed (Extended English),The Marías,The Marías,1,ingles
 sp_2kn0fLwt9QRorHuGdmk6ze,No One Noticed (Extended Spanish),The Marías,The Marías,1,espanol
-sp_0InIeZW4P6VO7dUGRM4AKH,Sienna,The Marías,The Marías,1,espanol
+sp_0InIeZW4P6VO7dUGRM4AKH,Sienna,The Marías,The Marías,1,ingles
 sp_0pxPNTroZcxXA0w6IDgMQJ,A Little Death,The Neighbourhood,The Neighbourhood,1,ingles
 sp_40iocOzytrqaRn5RbGPDNp,Cherry Flavoured,The Neighbourhood,The Neighbourhood,1,ingles
 sp_0EfsDEYaSjGYd66Pr881nq,Cry Baby,The Neighbourhood,The Neighbourhood,1,ingles
@@ -2054,7 +2054,7 @@ sp_22a006OJm48zH87SkPpSVx,Dine N'Dash,The Strokes,The Strokes,1,ingles
 sp_5hNW46qZA7BcZ2qf6lbhNm,Modern Girls & Old Fashion Men - Reptilia B-Side,The Strokes,"The Strokes, Regina Spektor",1,ingles
 sp_5ruzrDWcT0vuJIOMW7gMnW,The Adults Are Talking,The Strokes,The Strokes,1,ingles
 sp_6zvhxtP0lfdOuTG5tAYH8z,Feel It,The Tamperer,"The Tamperer, Get Far, Alex Farolfi, Maya",1,ingles
-sp_57iDDD9N9tTWe75x6qhStw,Bitter Sweet Symphony - Remastered 2016,The Verve,The Verve,1,instrumental
+sp_57iDDD9N9tTWe75x6qhStw,Bitter Sweet Symphony - Remastered 2016,The Verve,The Verve,1,ingles
 txt_blinding_lights__the_weeknd,Blinding Lights,The Weeknd,The Weeknd,1,ingles
 sp_0kXG39GnyM0YtG3ct38P6u,Call Out My Name,The Weeknd,The Weeknd,1,ingles
 sp_22VdIZQfgXJea34mQxlt81,Can't Feel My Face,The Weeknd,The Weeknd,1,ingles
@@ -2069,7 +2069,7 @@ txt_pray_for_me__the_weeknd,Pray For Me,The Weeknd,"The Weeknd, Kendrick Lamar",
 txt_save_your_tears__the_weeknd,Save Your Tears,The Weeknd,The Weeknd,1,ingles
 sp_7MXVkk9YMctZqd1Srtv4MB,Starboy,The Weeknd,"The Weeknd, Daft Punk",1,ingles
 txt_starboy__the_weeknd,Starboy,The Weeknd,"The Weeknd, Daft Punk",1,ingles
-sp_3CktmDvZGj21m3pNFj5Lr3,Stargirl Interlude (feat. Lana Del Rey),The Weeknd,"The Weeknd, Lana Del Rey",1,instrumental
+sp_3CktmDvZGj21m3pNFj5Lr3,Stargirl Interlude (feat. Lana Del Rey),The Weeknd,"The Weeknd, Lana Del Rey",1,ingles
 sp_5ZDKPFRZC6QlJpf8bCIXTs,The Abyss (feat. Lana Del Rey),The Weeknd,"The Weeknd, Lana Del Rey",1,ingles
 sp_7fBv7CLKzipRk6EC6TWHOB,The Hills,The Weeknd,The Weeknd,1,ingles
 sp_6u0dQik0aif7FQlrhycG1L,The Morning,The Weeknd,The Weeknd,1,ingles
@@ -2088,12 +2088,12 @@ txt_hoy_vino_por_ti__tierra_santa,Hoy Vino Por Ti,Tierra Santa,Tierra Santa,1,es
 sp_6Ss1QOGzn0iG8hrRRSGrr9,It Just Won't Do - Radio Edit,Tim Deluxe,"Tim Deluxe, Sam Obernik",1,ingles
 sp_2mWNzGU1a9QWFjVcRAwhGo,Do To Me - Extended Mix,Tim Sanders,Tim Sanders,1,ingles
 txt_hood_girls__tim_duzit,Hood girls,Tim duzit,Tim duzit,1,ingles
-sp_3H7UaBpIlxh6gCC9LBDzsM,A Que No Te Atreves,"Tito ""El Bambino""","Tito ""El Bambino"", Chencho Corleone",1,multilingue
+sp_3H7UaBpIlxh6gCC9LBDzsM,A Que No Te Atreves,"Tito ""El Bambino""","Tito ""El Bambino"", Chencho Corleone",1,espanol
 sp_2oeyvFG0mFFDHUxhPVObNk,Flow Natural,"Tito ""El Bambino""","Tito ""El Bambino"", Beenie Man, Deevani",1,espanol
 sp_5G9apJpojORVj2gwLgmSrD,¿Por Qué Les Mientes?,"Tito ""El Bambino""","Tito ""El Bambino"", Marc Anthony",1,espanol
 txt_siempre_sere__tito_rojas,Siempre seré,Tito Rojas,Tito Rojas,1,espanol
 sp_17vKARUT9f4z1ElbofWa3n,Traffic - Radio Edit,Tiësto,Tiësto,1,instrumental
-sp_1KfiYYMCZkP7no8DdkXFDl,Tiene,Tobal Mj,"Tobal Mj, Lucky Brown, Nacho G Flow",1,ingles
+sp_1KfiYYMCZkP7no8DdkXFDl,Tiene,Tobal Mj,"Tobal Mj, Lucky Brown, Nacho G Flow",1,espanol
 sp_3JvKfv6T31zO0ini8iNItO,Another Love,Tom Odell,Tom Odell,1,ingles
 txt_dance_monkey__tones_and_i,Dance Monkey,Tones and I,Tones and I,1,ingles
 txt_quizas_remix__tony_dize,Quizás (Remix),Tony Dize,"Tony Dize, Ken-Y, Marioso",1,espanol
@@ -2102,14 +2102,14 @@ sp_6pEXuYv7tsIJ1EUEQoYySS,DIAMANTES DE SANGRE,Topboy TGR,"Topboy TGR, Midnvght",
 sp_0f55FABsQs9PcormwKD7Me,UNA CARTA,Topboy TGR,Topboy TGR,1,espanol
 txt_pray_for_you__tori_kelly,Pray for you,Tori Kelly,Tori Kelly,1,ingles
 txt_africa__toto,Africa,Toto,Toto,1,ingles
-sp_61Ogc1kMsW8RKn9XPkV1yf,Gata Fiera - feat. Joan,Trebol Clan,"Trebol Clan, Joan",1,ingles
+sp_61Ogc1kMsW8RKn9XPkV1yf,Gata Fiera - feat. Joan,Trebol Clan,"Trebol Clan, Joan",1,espanol
 sp_74IoOB0Rxc7jKF7gUYFoNj,RAIN III,Trueno,Trueno,1,espanol
 sp_1pymWRCuZfCd0zdiBJo0Hj,REAL GANGSTA LOVE,Trueno,Trueno,1,espanol
 sp_16tcwFXBCSmSxLj5vnlsU9,Rain II,Trueno,"Trueno, Taiu, tatool, XOVOX",1,espanol
 sp_5Ejw3lC6Srj8VK4fHgTZAi,SOLO POR VOS,Trueno,Trueno,1,espanol
-sp_62Ff1Mw5sbCx017EJOsn3Q,THE ROOF IS ON FIRE,Trueno,Trueno,1,ingles
+sp_62Ff1Mw5sbCx017EJOsn3Q,THE ROOF IS ON FIRE,Trueno,Trueno,1,espanol
 sp_44SDjp8GB8DAmd2NTc9rIp,TIERRA ZANTA - Red Bull Symphonic,Trueno,"Trueno, Milo j",1,espanol
-txt_stand_proud__tsuneo_imahori,STAND PROUD,Tsuneo Imahori,Tsuneo Imahori,1,ingles
+txt_stand_proud__tsuneo_imahori,STAND PROUD,Tsuneo Imahori,Tsuneo Imahori,1,instrumental
 sp_3CRDbSIZ4r5MsZ0YwxuEkn,Stressed Out,Twenty One Pilots,Twenty One Pilots,1,ingles
 txt_stressed_out__twenty_one_pilots,Stressed Out,Twenty One Pilots,Twenty One Pilots,1,ingles
 sp_1hz7SRTGUNAtIQ46qiNv2p,"GONE, GONE / THANK YOU",Tyler,"Tyler, The Creator",1,ingles
@@ -2134,12 +2134,12 @@ sp_4mjFMScEvHeM72791mXRCW,In the Navy - Original Version 1979,Village People,Vil
 sp_1qWLCuCnNcQVVzJm4pu7Zv,Luna de Miel en la Mano,Virus,Virus,1,espanol
 txt_cuando_se_es_correspondido__vitico_castillo,Cuando Se Es Correspondido,Vitico Castillo,Vitico Castillo,1,espanol
 sp_7mvgoSoN2klG8M68WZLrYq,No Quería Engañarte,Víctor Manuelle,Víctor Manuelle,1,espanol
-sp_3IOUSbYmye1CFqdUjXYLFF,Happy Monday - W Sound 10,W Sound,"W Sound, Hades66, Ovy On The Drums",1,ingles
+sp_3IOUSbYmye1CFqdUjXYLFF,Happy Monday - W Sound 10,W Sound,"W Sound, Hades66, Ovy On The Drums",1,espanol
 txt_shut_up_and_dance__walk_the_moon,Shut Up and Dance,WALK THE MOON,WALK THE MOON,1,ingles
 sp_0y60itmpH0aPKsFiGxmtnh,Wait a Minute!,WILLOW,WILLOW,1,ingles
 sp_2ONADYjJvqYVwjWavuY0H1,ALMA DINAMITA,WOS,WOS,1,espanol
 sp_2UAWYufVaO3EnUUNzl0ppO,CANGURO,WOS,WOS,1,espanol
-sp_7sFCgoY9BaSKF871FlQo60,XERECA DE MEL,WR Original,"WR Original, DJ Willy, MC Teteu",1,espanol
+sp_7sFCgoY9BaSKF871FlQo60,XERECA DE MEL,WR Original,"WR Original, DJ Willy, MC Teteu",1,otro
 sp_57RA3JGafJm5zRtKJiKPIm,Are You Bored Yet? (feat. Clairo),Wallows,"Wallows, Clairo",1,ingles
 sp_7MysdJNLp89Xl3zoSd5bC5,WET,Wax Motif,Wax Motif,1,ingles
 sp_2LRX2TsvKBMK5at9tBqHq3,Lo Que Dice Justi,Wayne Gorbea,Wayne Gorbea,1,espanol
@@ -2152,11 +2152,11 @@ txt_mi_sueno__willie_colon,Mi Sueno,Willie Colón,Willie Colón,1,espanol
 txt_sin_poderte_hablar__willie_colon,Sin Poderte Hablar,Willie Colón,Willie Colón,1,espanol
 txt_mirala_bien__wisin_yandel,Mírala Bien,Wisin & Yandel,Wisin & Yandel,1,espanol
 txt_rakata__wisin_yandel,Rakata,Wisin & Yandel,Wisin & Yandel,1,espanol
-txt_tristeza__wito_velez,Tristeza,Wito Velez,Wito Velez y su Orquesta Uno,1,ingles
+txt_tristeza__wito_velez,Tristeza,Wito Velez,Wito Velez y su Orquesta Uno,1,espanol
 sp_2JzZzZUQj3Qff7wapcbKjc,See You Again (feat. Charlie Puth),Wiz Khalifa,"Wiz Khalifa, Charlie Puth",1,ingles
 sp_6u8hSdYZxbK5EczDPRIXXf,Something New (feat. Ty Dolla $ign),Wiz Khalifa,"Wiz Khalifa, Ty Dolla $ign",1,ingles
 txt_essence__wizkid,Essence,Wizkid,"Wizkid, Tems",1,ingles
-txt_old_news_live_song_house__we_ani,Old News (Live @ Song House),Wé Ani,"Wé Ani, Song House",1,espanol
+txt_old_news_live_song_house__we_ani,Old News (Live @ Song House),Wé Ani,"Wé Ani, Song House",1,ingles
 sp_1MKmSbQfJpEVnC3XfGywyF,Tippy Toes,XG,XG,1,ingles
 txt_bellaka__xavi,Bellaka,Xavi,Xavi,1,espanol
 txt_corazon_de_piedra__xavi,Corazón de Piedra,Xavi,Xavi,1,espanol
@@ -2176,16 +2176,16 @@ sp_44Q6j0VouHOJV7EY1JG6Yg,Religión,Yan Block,Yan Block,1,espanol
 sp_6pJj7JbS6TXCZW19BzXot6,SUERTE,Yan Block,"Yan Block, RaiNao, Slow Jamz",1,espanol
 sp_7LABrQFfRYcZUqUwng0Heb,Encantadora,Yandel,Yandel,1,espanol
 sp_0EpFfFZpCuqYFzHvxOtrZS,Encantadora (feat. Farruko & Zion & Lennox) - Remix,Yandel,"Yandel, Farruko, Zion & Lennox, Egbert Rosa aka Haze",1,espanol
-sp_6cZcn282SIMmuO8FHN8634,Vete,Yeison Jimenez,Yeison Jimenez,1,ingles
+sp_6cZcn282SIMmuO8FHN8634,Vete,Yeison Jimenez,Yeison Jimenez,1,espanol
 txt_aventurero__yeison_jimenez,Aventurero,Yeison Jiménez,Yeison Jiménez,1,espanol
 sp_21nc3O8OncUv1jjSrC1ML2,Corazon de Acero,Yiyo Sarante,Yiyo Sarante,1,espanol
 sp_3IOpaj1JAUK254P4TyJEVQ,色香水,Yoh kamiyama,Yoh kamiyama,1,otro
-sp_0NUgJXE6L7SrMmm18nhoSY,ROMA,Young Fatty,"Young Fatty, CARABIN3",1,ingles
+sp_0NUgJXE6L7SrMmm18nhoSY,ROMA,Young Fatty,"Young Fatty, CARABIN3",1,espanol
 sp_6iWg7wVBXWwQYlVqp4UKPh,BnB,Young Miko,"Young Miko, Clarent",1,espanol
-txt_winter_flower_feat_rm__younha,WINTER FLOWER (Feat. RM),Younha,"Younha, RM",1,ingles
+txt_winter_flower_feat_rm__younha,WINTER FLOWER (Feat. RM),Younha,"Younha, RM",1,otro
 sp_4FsVB8msXzmemjJdTKUoal,Ya Te Olvidé,Yuridia,Yuridia,1,espanol
 sp_2rgbWqmfTH6qDaAZAzDXCG,EENIE MEENIE (Deep House),Z-Records,Z-Records,1,ingles
-sp_6iNl5JQ2hMUSz5GUCM6CRc,MA JET,ZAPRAVKA,ZAPRAVKA,1,otro
+sp_6iNl5JQ2hMUSz5GUCM6CRc,MA JET,ZAPRAVKA,ZAPRAVKA,1,ingles
 sp_3e7sxremeOE3wTySiOhGiP,Dusk Till Dawn (feat. Sia) - Radio Edit,ZAYN,"ZAYN, Sia",1,ingles
 sp_0u6JFVn0KHHlidZxNL9gVE,La Grange (2005 Remaster),ZZ Top,ZZ Top,1,ingles
 sp_0bRNszTbTFLNlunAeh7eom,Sharp Dressed Man (2008 Remaster),ZZ Top,ZZ Top,1,ingles
@@ -2204,14 +2204,14 @@ sp_06iuzVAiyOTXKJDZiVuPW4,did i tell u that i miss u,adore,adore,1,ingles
 sp_6Tj9KfzPp7tmgcDdsaPwGE,Black Mamba,aespa,aespa,1,otro
 sp_3dbLT62Cvs46Ju7a8gpr36,Savage,aespa,aespa,1,otro
 sp_0DEJ2X4QvFGboCAdO5MyXz,veil,akiaura,"akiaura, Olya Holiday",1,ingles
-sp_7AFWiSiJS8zPkFPDAGOoQ4,BLA BLA TEKK - Ultra Slowed,angelhard,angelhard,1,ingles
+sp_7AFWiSiJS8zPkFPDAGOoQ4,BLA BLA TEKK - Ultra Slowed,angelhard,angelhard,1,instrumental
 txt_el_perdedor__aventura,El perdedor,aventura,aventura,1,espanol
 txt_sunscreen__ax_and_the_hachetmen,Sunscreen,ax and the hachetmen,ax and the hachetmen,1,ingles
 sp_0xzI1KAr0Yd9tv8jlIk3sn,Bad Decisions (with BTS & Snoop Dogg),benny blanco,"benny blanco, BTS, Snoop Dogg",1,ingles
 txt_my_love_is_yours__blood_nose,My love is yours,blood nose,blood nose,1,ingles
 txt_linkedin__brandon_nembhard,Linkedin,brandon nembhard,brandon nembhard,1,ingles
 txt_soleil__dagawd,Soleil,dagawd,dagawd,1,ingles
-txt_oyster_jam__dublon,Oyster Jam,dublon,dublon,1,ingles
+txt_oyster_jam__dublon,Oyster Jam,dublon,dublon,1,instrumental
 txt_bedrott__duskydemise,Bedrott,duskydemise,duskydemise,1,ingles
 txt_ebrio_de_amor__efecto_elegante,Ebrio de amor,efecto elegante,efecto elegante,1,espanol
 txt_martes__el_cuarteto_de_sidney,Martes,el cuarteto de Sidney,el cuarteto de Sidney,1,espanol
@@ -2219,45 +2219,45 @@ txt_agradecimiento__elena_rose,Agradecimiento,elena rose,elena rose,1,espanol
 txt_happy__elena_rose,Happy,elena rose,elena rose,1,espanol
 txt_la_semana__elena_rose,La semana,elena rose,"elena rose, manuel turizo",1,espanol
 txt_me_lo_merezco__elena_rose,Me lo merezco,elena rose,elena rose,1,espanol
-txt_costa_linda__elevada_rose,Costa linda,elevada rose,elevada rose,1,ingles
-txt_second_essai__emaalu,Second essai,emaalu,emaalu,1,ingles
+txt_costa_linda__elevada_rose,Costa linda,elevada rose,elevada rose,1,espanol
+txt_second_essai__emaalu,Second essai,emaalu,emaalu,1,otro
 sp_1MTCiRbvPK93YY6LNIeEbc,It's Not Right But It's Okay,felix jaehn,"felix jaehn, Whitney Houston",1,ingles
 txt_some_nights__fun,Some Nights,fun.,fun.,1,ingles
-sp_3GASMOXyvAr6GoxhFuEcq2,i really thought i was getting better,i don't like mirrors,i don't like mirrors,1,ingles
-sp_7Bo8sCZNqm5ljddCsyHjcc,not how it's supposed to be,i don't like mirrors,i don't like mirrors,1,ingles
+sp_3GASMOXyvAr6GoxhFuEcq2,i really thought i was getting better,i don't like mirrors,i don't like mirrors,1,instrumental
+sp_7Bo8sCZNqm5ljddCsyHjcc,not how it's supposed to be,i don't like mirrors,i don't like mirrors,1,instrumental
 sp_1t8sqIScEIP0B4bQzBuI2P,MY BAG,i-dle,i-dle,1,otro
 sp_0IGUXY4JbK18bu9oD4mPIm,TOMBOY,i-dle,i-dle,1,otro
-txt_baddies_in_belgica__issah,Baddies in belgica,issah,issah,1,ingles
+txt_baddies_in_belgica__issah,Baddies in belgica,issah,issah,1,otro
 txt_hypothetically__jenna_raine,Hypothetically,jenna raine,jenna raine,1,ingles
 txt_amarillo__joaquina,Amarillo,joaquina,joaquina,1,espanol
 txt_torpe__joaquina,Torpe,joaquina,joaquina,1,espanol
 txt_ya_no_estoy__joaquina,Ya no estoy,joaquina,joaquina,1,espanol
-txt_beloved_mirage__joshua_kyan_alampour,Beloved mirage,joshua kyan alampour,joshua kyan alampour,1,ingles
-txt_3_noches__kintsuki,3 noches,kintsuki,kintsuki,1,ingles
-txt_amo__kintsuki,Amo,kintsuki,kintsuki,1,ingles
-txt_contigo__kintsuki,Contigo,kintsuki,kintsuki,1,ingles
+txt_beloved_mirage__joshua_kyan_alampour,Beloved mirage,joshua kyan alampour,joshua kyan alampour,1,instrumental
+txt_3_noches__kintsuki,3 noches,kintsuki,kintsuki,1,espanol
+txt_amo__kintsuki,Amo,kintsuki,kintsuki,1,espanol
+txt_contigo__kintsuki,Contigo,kintsuki,kintsuki,1,espanol
 sp_4CZIPpTJUcnwIE3ybHge8d,You Right X Luxurious,kyliv,kyliv,1,ingles
 txt_balanco_de_amor__leo_middea,Balanço de amor,leo middea,"leo middea,curandeira y béesau",1,otro
-txt_personaje_secundario__lola_tuduri,Personaje secundario,lola tuduri,lola tuduri,1,ingles
+txt_personaje_secundario__lola_tuduri,Personaje secundario,lola tuduri,lola tuduri,1,espanol
 txt_carita_de_luna__los_teen_agers,Carita de luna,los teen agers,los teen agers,1,espanol
 txt_mr_incorrect__malcolm_todo,Mr.incorrect,malcolm todo,malcolm todo,1,ingles
-txt_farewell__marq,Farewell,marQ,marQ,1,espanol
+txt_farewell__marq,Farewell,marQ,marQ,1,ingles
 txt_on_and_off__marq,On and off,marQ,marQ,1,ingles
 sp_0faXf6KIVUO0NURhCGuGuQ,EL INFIERNO,markitooou,markitooou,1,espanol
 sp_1MAyrDQCVhZ9cNuCiswRRL,te volví canción.,mi mejor amigo scott,mi mejor amigo scott,1,espanol
 txt_walter_affairs__mind_s_ese,Walter affairs,mind's ese,mind's ese,1,ingles
-txt_andante__mozart,Andante,mozart,mozart,1,ingles
+txt_andante__mozart,Andante,mozart,mozart,1,instrumental
 txt_the_hardest_part__olivia_dean,The hardest part,olivia dean,olivia dean,1,ingles
 txt_creeme_te_estoy_mintiendo__pantera_blue,Créeme te estoy mintiendo,pantera blue,pantera blue,1,espanol
-txt_metamorphose__paon,Metamorphose,paon,paon,1,ingles
+txt_metamorphose__paon,Metamorphose,paon,paon,1,otro
 sp_0z0IEbMRvIEjj9Iif4doxD,algo así - remix,paopao,"paopao, Mora",1,espanol
 txt_i_will_overcome__raye,I will overcome,raye,raye,1,ingles
 txt_joy__raye,Joy,raye,raye,1,ingles
 sp_7aGyRfJWtLqgJaZoG9lJhE,Mad at Disney,salem ilese,salem ilese,1,ingles
-txt_toca_mal_o_muere__sapu_punk,toca mal o muere,sapu punk,sapu punk,1,ingles
+txt_toca_mal_o_muere__sapu_punk,toca mal o muere,sapu punk,sapu punk,1,espanol
 txt_new_gears__skillibeng,New gears,skillibeng,skillibeng,1,ingles
 sp_5SpZDtg5U1W35HNjq1xYrM,i tried,slowthai,slowthai,1,ingles
-txt_zorro__social_vodka,Zorro,social vodka,social vodka,1,ingles
+txt_zorro__social_vodka,Zorro,social vodka,social vodka,1,espanol
 sp_7tICCrK3CcyRFKza7yrR0z,Homewrecker,sombr,sombr,1,ingles
 sp_7qjZnBKE73H4Oxkopwulqe,back to friends,sombr,sombr,1,ingles
 sp_5Lfdb0KKLWKEns27p20uYt,i wish i knew how to quit you,sombr,sombr,1,ingles
@@ -2269,7 +2269,7 @@ sp_4bJygwUKrRgq1stlNXcgMg,All The Things She Said,t.A.T.u.,t.A.T.u.,1,ingles
 txt_hands_against_the_wall__the_listros,Hands against the wall,the listros,the listros,1,ingles
 txt_into_the_otherside__the_listros,Into the otherside,the listros,the listros,1,ingles
 txt_bad_dream__thxsomch,Bad Dream,thxsomch,thxsomch,1,ingles
-txt_ya_vuelve__tony_jupiter,Ya vuelve,tony jupiter,tony jupiter,1,ingles
+txt_ya_vuelve__tony_jupiter,Ya vuelve,tony jupiter,tony jupiter,1,espanol
 txt_bliss__tori_kelly,Bliss,tori kelly,tori kelly,1,ingles
 txt_dont_you_worry_bout_a_thing__tori_kelly,Dont you worry bout a thing,tori kelly,tori kelly,1,ingles
 txt_miracle_worker__tori_kelly,Miracle worker,tori kelly,tori kelly y forrest frank,1,ingles
