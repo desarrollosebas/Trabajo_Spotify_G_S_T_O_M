@@ -378,7 +378,7 @@ if (lb_ok) {
 }
 ```
 
- **Módulo estadístico y descriptivo en R:** Esta sección consolida el análisis descriptivo y exploratorio dentro de [`01_trabajo_final.html`](01_trabajo_final.html) sobre **` r nrow(base_personas) ` participantes validados** (`r format(nrow(base_canciones), big.mark = ",")` registros canción–persona; `r format(nrow(catalogo_canciones_unicas), big.mark = ",")` pistas únicas; `r format(nrow(catalogo_artistas_unicos), big.mark = ",")` artistas principales). La presentación editorial independiente con portada y tabla de contenido está en [**`informe_general_resultados.html`**](informe_general_resultados.html).
+ **Módulo estadístico y descriptivo en R:** Esta sección consolida el análisis descriptivo y exploratorio dentro de [`01_trabajo_final.html`](01_trabajo_final.html) sobre **`r nrow(base_personas)` participantes validados** (`r format(nrow(base_canciones), big.mark = ",")` registros canción–persona; `r format(nrow(catalogo_canciones_unicas), big.mark = ",")` pistas únicas; `r format(nrow(catalogo_artistas_unicos), big.mark = ",")` artistas principales).
 
 ```{r}
 #| label: lb-estilo-standalone
@@ -809,15 +809,14 @@ if (lb_ok) {
                   color = pct_media >= 20,
                   fontface = ifelse(es_modal_especifico, "bold", "plain")),
               size = 3.1, show.legend = FALSE) +
-    scale_fill_gradient(low = pal5$bg, high = pal5$navy, name = "% promedio") +
-    scale_color_manual(values = c("FALSE" = pal5$navy, "TRUE" = "white")) +
+    scale_fill_gradient(low = pal5$bg, high = pal5$navy, guide = "none") +
+    scale_color_manual(values = c("FALSE" = pal5$navy, "TRUE" = "white"), guide = "none") +
     labs(
       title = "E2: Peso promedio de géneros musicales según ingreso mensual del hogar",
       subtitle = paste0("Borde naranja indica género específico modal por tramo (excluye 'Otros géneros'; n = ", res_lb$n_e2_validos, ")"),
       x = NULL, y = NULL
     ) +
-    tema_lb +
-    theme(legend.position = "right")
+    tema_lb
 
   # Figura F3c: E3 composición idiomática por práctica instrumental con la misma paleta
   df_e3_bar <- res_lb$e3_idioma |>

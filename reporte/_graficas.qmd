@@ -1,6 +1,6 @@
 # Gráficas complementarias por pregunta {#sec-graficas}
 
-> **Módulo complementario en R:** Estas figuras acompañan los bloques E1, E2 y E3 de [`01_trabajo_final.html`](01_trabajo_final.html) y se integran en [`informe_general_resultados.html`](informe_general_resultados.html). Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
+> **Módulo complementario en R:** Estas figuras acompañan los bloques E1, E2 y E3 de [`01_trabajo_final.html`](01_trabajo_final.html). Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
 
 ```{r}
 #| label: graf-preparacion

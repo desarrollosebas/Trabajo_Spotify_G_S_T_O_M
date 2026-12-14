@@ -1,6 +1,6 @@
 # Registro de decisiones metodológicas y hallazgos técnicos (Grupo 04)
 
-> > **Estado actual:** **Cierre analítico completado (2026-12-14).** El informe principal (`reporte/01_trabajo_final.qmd`) compila limpio en modo reproducible offline con la muestra definitiva depurada (55 participantes válidos y 2.301 canciones únicas), eliminando las etiquetas de análisis preliminar.
+> > **Estado actual:** **Cierre analítico completado (2026-12-14).** El informe principal (`reporte/01_trabajo_final.qmd`) y ambos pósteres (`reporte/poster.qmd` y `reporte/poster_horizontal.qmd`) compilan limpios en modo reproducible offline con la muestra definitiva depurada (55 participantes válidos y 2.292 canciones únicas retenidas, cubiertas al 100 % por las 2.301 filas de `data/codificacion_idioma.csv`), eliminando las etiquetas de análisis preliminar.
 
 ## 1. Registro y trazabilidad de preguntas de investigación
 - Las cuatro preguntas iniciales (formuladas antes de revisar la estructura final de columnas del cuestionario) consultaban contexto familiar, tipo de familia y frecuencia de escucha parental.
@@ -38,11 +38,11 @@
 - El idioma debe codificarse manualmente por el equipo (`ingles`, `espanol`, `otro`, `instrumental`, `multilingue`, `desconocido`) mediante archivo reproducible (`data/codificacion_idioma.csv`), calculando la proporción individual de inglés sobre canciones efectivamente clasificadas y documentando aparte instrumentales, multilingües y desconocidas.
 
 ## 5. Depuración definitiva y consolidación del reporte (2026-12-14)
-- **Depuración de muestra y listas (`data/canciones/`):** Se completó la recuperación de listas faltantes y se eliminaron envíos duplicados y listas mal formadas que no cumplían los criterios mínimos de integridad, cerrando la muestra final en **55 participantes válidos** y **2.301 canciones únicas**.
+- **Depuración de muestra y listas (`data/canciones/`):** Se completó la recuperación de listas faltantes y se eliminaron envíos duplicados y listas mal formadas que no cumplían los criterios mínimos de integridad, cerrando la muestra final en **55 participantes válidos** y **2.292 canciones únicas retenidas** (cubiertas al 100 % por las 2.301 filas codificadas en `data/codificacion_idioma.csv`).
 - **Reestructuración analítica y gráfica (`_graficas.qmd` y `_analisis_resultados.qmd`):** Se eliminaron gráficos exploratorios sin propósito directo frente a las preguntas de investigación y se reorganizaron las visualizaciones y pruebas inferenciales para responder de manera directa a la **Pregunta General**, **E1** (estrato e idioma inglés), **E2** (ingreso del hogar y género predominante) y **E3** (práctica instrumental y preferencias).
 - **Consolidación del documento principal (`01_trabajo_final.qmd`):**
   - Se retiraron todas las marcas de `PRELIMINAR` en títulos y subtítulos.
   - Se reemplazó la incrustación directa del código del póster por vistas previas en imagen con enlaces directos a los archivos `.qmd` y `.pdf` en `#sec-anexo-poster`.
   - Se implementó el bloque `conclusiones-cifras` (`cx`) para inyectar dinámicamente los estadísticos finales en las conclusiones sin riesgo de sobrescritura por archivos incluidos (`{{< include >}}`), alineando la pregunta abierta final con el alcance real del estudio.
   - Se unificó la declaración de uso de herramientas de IA a nivel grupal en `#sec-anexo-ia`.
-- **Pendientes operativos de cierre grupal:** Recompilar los pósteres (`poster_horizontal_negas.qmd` y `poster_horizontal_g4.qmd`) con las cifras definitivas, actualizar sus capturas en `reporte/figuras/` y documentar las recomendaciones de reproducción offline (`adquirir_datos: false`) en `README.md` antes de integrar la rama `Negas` en `main`.
+- **Cierre operativo de entregables (2026-12-14):** Se sincronizaron dinámicamente `reporte/poster.qmd` y `reporte/poster_horizontal.qmd` con el bloque `conclusiones-cifras`, se recompilaron `poster.pdf`, `poster_vertical.pdf`, `poster_horizontal.pdf` y las vistas previas PNG, se re-renderizó `reporte/01_trabajo_final.qmd` (corrigiendo el mapa de calor `g_e2_heat` en `_analisis_resultados.qmd` para `ggplot2` 4.0.4), se limpiaron respaldos residuales y se actualizó `README.md` con la guía de reproducibilidad offline.

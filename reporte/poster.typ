@@ -522,8 +522,8 @@
     columns: (1fr, 1fr, 1fr, 1fr),
     gutter: 0.9cm,
     kpi_card("55", "personas"),
-    kpi_card("2.301", "canciones únicas"),
-    kpi_card("45,8 | 44,2 %", "español | inglés", num_size: 54pt),
+    kpi_card("2.292", "canciones únicas"),
+    kpi_card("50,8 | 42,1 %", "inglés | español", num_size: 54pt),
     kpi_card("", "Spotify | declarada", fondo: pal_indigo, es_split: true, n1: "34", n2: "21")
   ),
 
@@ -551,11 +551,11 @@
         #stack(dir: ttb, spacing: 0.38cm,
           pill_m([Listas: Spotify (34) y declaradas (21)]),
           pill_m([Cuestionario socioeconómico (F, J, T)]),
-          pill_m([↓ ID / puente ISRC (2.301 canciones)], fondo: white, borde: pal_sky),
+          pill_m([↓ ID / puente ISRC (2.292 canciones)], fondo: white, borde: pal_sky),
           pill_m([*ReccoBeats:* audio (77,4 %, no es Spotify)], fondo: white, borde: pal_orange),
           pill_m([*Deezer:* popularidad, BPM, fecha, género], fondo: white, borde: pal_blue),
           pill_m([*MusicBrainz:* país y área (90,1 %)], fondo: white, borde: pal_blue),
-          pill_m([*Idioma:* 2.301/2.301 pistas codificadas], fondo: white, borde: pal_orange),
+          pill_m([*Idioma:* 2.292/2.292 pistas codificadas], fondo: white, borde: pal_orange),
           pill_m([↓ Tabla por persona (n = 55)], fondo: white, borde: pal_sky),
           pill_m([Spearman, Wilcoxon, V de Cramér, PCA], fondo: pal_ice, borde: pal_blue)
         )
@@ -563,7 +563,7 @@
       tarjeta_fig(
         "figuras/poster_fig1_idioma_estrato.png",
         "Fig. 1. E1: Idioma se comparte entre estratos",
-        "Español (45,8 %) e inglés (44,2 %) se equilibran; el inglés no varía con el estrato (ρ = -0,005, p = 0,972).",
+        "Inglés (50,8 %) y español (42,1 %) dominan; el inglés no varía con el estrato (ρ = 0,070, p = 0,621; KW p = 0,651).",
         "Figura hecha en R · n = 53"
       )
     ),
@@ -575,7 +575,7 @@
       tarjeta_fig(
         "figuras/poster_fig3_estrato_tempo.png",
         "Fig. 3. A mayor estrato, menor tempo mediano (figura principal)",
-        "De 120,5 a 113,1 BPM entre estratos 1–2 y 4–5 (ρ = -0,361, p = 0,0079).",
+        "De 120,5 a 113,1 BPM entre estratos 1–2 y 4–5 (ρ = -0,356, p = 0,0088).",
         "Figura hecha en R · n = 53",
         es_principal: true
       ),
@@ -585,13 +585,13 @@
         tarjeta_fig(
           "figuras/poster_fig4_ingreso_genero.png",
           "Fig. 4. Pop, rap y latino aparecen en todos los ingresos",
-          "V de Cramér = 0,234; en más de 6 SMMLV solo hay 4 personas (24 % música asiática).",
+          "V de Cramér = 0,234; 77,4 % se concentra en 1–4 SMMLV (en > 6 SMMLV solo hay 4 personas).",
           "Figura hecha en R · n = 53"
         ),
         tarjeta_fig(
           "figuras/poster_fig5_instrumento_confusion.png",
           "Fig. 5. Quienes tocan instrumento oyen menos tempo",
-          "116,7 frente a 120,1 BPM; inglés igual (52,2 vs. 53,0 %); ingreso e instrumento se confunden.",
+          "Inglés sin diferencia (56,0 vs. 63,2 %, Wilcoxon p = 0,749); tempo 116,7 vs. 120,1 BPM; ingreso e instrumento se confunden.",
           "Figura hecha en R · n = 53"
         )
       ),
@@ -602,12 +602,12 @@
           "figuras/poster_fig2_origen_rafaga.png",
           "Fig. 2. Las listas declaradas son más diversas que las de Spotify",
           "Shannon 1,615 frente a 1,470; las listas en ráfaga (< 2 h) repiten más artistas.",
-          "Figura hecha en R · n = 54"
+          "Figura hecha en R · n = 53"
         ),
         tarjeta_fig(
           "figuras/poster_fig6_pca_clusters.png",
           "Fig. 6. Tres arquetipos separan perfiles urbanos y acústicos",
-          "PCA con 65,0 % de varianza y clústeres de Ward. G04-P29: 46 de 50 canciones de música asiática.",
+          "PCA con 65,1 % de varianza y clústeres de Ward. G04-P29: 46 de 50 canciones de música asiática.",
           "Figura hecha en R · n = 55"
         )
       )
@@ -622,14 +622,14 @@
       #text(fill: pal_orange, weight: "bold", size: 32pt)[Hallazgos principales]
       #v(10pt)
       #text(fill: white, size: 25.5pt)[
-        1. Idioma y género se comparten entre estratos (45,8 % esp. · 44,2 % ing.). #linebreak()
+        1. Idioma y género se comparten entre estratos (50,8 % ing. · 42,1 % esp.). #linebreak()
         2. A mayor estrato, menor tempo (tendencia, no causa). #linebreak()
         3. Quien toca instrumento oye menos tempo; ingreso e instrumento se confunden.
       ]
     ],
     caja_texto("Limitaciones", [
       #text(size: 25.5pt)[
-        Muestra por conveniencia, joven (15–27) y urbana (94,5 %), sin estrato 6. ReccoBeats no cubre 22,6 % de las pistas. En E2, 93,3 % de celdas < 5; 1 pista en idioma desconocido.
+        Muestra por conveniencia, joven (15–27) y urbana (94,5 %), sin estrato 6. ReccoBeats no cubre 22,6 % de las pistas. En E2, 93,3 % de celdas < 5; 0 pistas en idioma desconocido.
       ]
     ]),
     caja_texto("Pregunta abierta", [

@@ -335,7 +335,7 @@ n_decl     <- sum(bp_poster$origen_lista == "declarada")
 n_rafaga   <- sum(bp_poster$modo_captura == "Spotify ráfaga (<2 h)", na.rm = TRUE)
 n_organica <- sum(bp_poster$modo_captura == "Spotify orgánica (>=2 h)", na.rm = TRUE)
 
-cov_rb      <- round(100 * mean(!is.na(base_canciones$danceability)), 1)
+cov_rb      <- round(100 * mean(!is.na(canciones_unicas_enr$danceability)), 1)
 na_rb       <- round(100 - cov_rb, 1)
 cov_dz_rank <- round(100 * mean(!is.na(base_canciones$dz_rank)), 1)
 cov_dz_gen  <- round(100 * mean(!is.na(base_canciones$dz_genero_principal)), 1)
@@ -345,40 +345,60 @@ n_idm_esp   <- sum(canciones_unicas_enr$idioma_cancion == "espanol", na.rm = TRU
 n_idm_ing   <- sum(canciones_unicas_enr$idioma_cancion == "ingles", na.rm = TRUE)
 n_idm_otro  <- sum(canciones_unicas_enr$idioma_cancion == "otro", na.rm = TRUE)
 n_idm_inst  <- sum(canciones_unicas_enr$idioma_cancion == "instrumental", na.rm = TRUE)
+n_idm_desc  <- sum(canciones_unicas_enr$idioma_cancion == "desconocido", na.rm = TRUE)
+txt_idm_desc <- if (n_idm_desc == 0L) "0 pistas en idioma desconocido" else paste0(n_idm_desc, " pista(s) en idioma desconocido")
 pct_idm_esp <- round(100 * n_idm_esp / n_unicas, 1)
 pct_idm_ing <- round(100 * n_idm_ing / n_unicas, 1)
 pct_idm_otr <- round(100 * n_idm_otro / n_unicas, 1)
 pct_idm_ins <- round(100 * n_idm_inst / n_unicas, 1)
 
 df_e1_ing <- bp_poster |> dplyr::filter(!is.na(estrato_num) & !is.na(prop_ingles))
+n_e1      <- nrow(df_e1_ing)
+n_est_12  <- sum(df_e1_ing$estrato_num %in% 1:2)
+n_est_3   <- sum(df_e1_ing$estrato_num == 3)
+n_est_45  <- sum(df_e1_ing$estrato_num %in% 4:5)
 sp_est_ing <- suppressWarnings(stats::cor.test(df_e1_ing$estrato_num, df_e1_ing$prop_ingles, method = "spearman", exact = FALSE))
 rho_est_ing <- as.numeric(sp_est_ing$estimate)
 p_est_ing   <- sp_est_ing$p.value
+kw_est_ing  <- stats::kruskal.test(df_e1_ing$prop_ingles, factor(df_e1_ing$estrato_num))$p.value
 med_ing_bajo <- 100 * stats::median(df_e1_ing$prop_ingles[df_e1_ing$estrato_num %in% 1:2], na.rm = TRUE)
 med_ing_med  <- 100 * stats::median(df_e1_ing$prop_ingles[df_e1_ing$estrato_num == 3], na.rm = TRUE)
 med_ing_alto <- 100 * stats::median(df_e1_ing$prop_ingles[df_e1_ing$estrato_num %in% 4:5], na.rm = TRUE)
 
-sp_est_tempo <- suppressWarnings(stats::cor.test(bp_poster$estrato_num, bp_poster$mediana_tempo, method = "spearman", exact = FALSE))
+sp_est_tempo <- suppressWarnings(stats::cor.test(df_e1_ing$estrato_num, df_e1_ing$mediana_tempo, method = "spearman", exact = FALSE))
 rho_est_tempo <- as.numeric(sp_est_tempo$estimate)
 p_est_tempo   <- sp_est_tempo$p.value
-med_tempo_bajo <- stats::median(bp_poster$mediana_tempo[bp_poster$estrato_num %in% 1:2], na.rm = TRUE)
-med_tempo_med  <- stats::median(bp_poster$mediana_tempo[bp_poster$estrato_num == 3], na.rm = TRUE)
-med_tempo_alto <- stats::median(bp_poster$mediana_tempo[bp_poster$estrato_num %in% 4:5], na.rm = TRUE)
+med_tempo_bajo <- stats::median(df_e1_ing$mediana_tempo[df_e1_ing$estrato_num %in% 1:2], na.rm = TRUE)
+med_tempo_med  <- stats::median(df_e1_ing$mediana_tempo[df_e1_ing$estrato_num == 3], na.rm = TRUE)
+med_tempo_alto <- stats::median(df_e1_ing$mediana_tempo[df_e1_ing$estrato_num %in% 4:5], na.rm = TRUE)
 
 df_e2_p <- bp_poster |>
   dplyr::filter(!is.na(ingreso_corto) & !is.na(genero_predominante)) |>
   dplyr::mutate(genero_cruce = agrupar_generos_para_cruce(genero_predominante, max_cats = 6L))
-cv_e2_p <- cramer_v_seguro(df_e2_p$ingreso_corto, df_e2_p$genero_cruce)
+n_e2            <- nrow(df_e2_p)
+cv_e2_p         <- cramer_v_seguro(df_e2_p$ingreso_corto, df_e2_p$genero_cruce)
+e2_celdas_bajas <- cv_e2_p$celdas_bajas_pct
+ing_valid_p     <- droplevels(bp_poster$ingreso_hogar[!is.na(bp_poster$ingreso_hogar)])
+pct_e2_central  <- round(100 * mean(ing_valid_p %in% c("De 1 a menos de 2 SMMLV", "De 2 a menos de 4 SMMLV")), 1)
+n_ing_6mas      <- sum(bp_poster$ingreso_corto == "> 6 SMMLV", na.rm = TRUE)
 
-wx_inst_tempo <- stats::wilcox.test(mediana_tempo ~ practica_instrumental_bin, data = bp_poster)
+wx_inst_tempo <- suppressWarnings(stats::wilcox.test(mediana_tempo ~ practica_instrumental_bin, data = bp_poster, exact = FALSE))
 p_inst_tempo  <- wx_inst_tempo$p.value
 med_tempo_si  <- stats::median(bp_poster$mediana_tempo[bp_poster$practica_instrumental_bin == "Sí"], na.rm = TRUE)
 med_tempo_no  <- stats::median(bp_poster$mediana_tempo[bp_poster$practica_instrumental_bin == "No"], na.rm = TRUE)
 
-wx_inst_ing <- stats::wilcox.test(prop_ingles ~ practica_instrumental_bin, data = bp_poster)
+wx_inst_ing <- suppressWarnings(stats::wilcox.test(prop_ingles ~ practica_instrumental_bin, data = bp_poster, exact = FALSE))
 p_inst_ing  <- wx_inst_ing$p.value
 med_ing_si  <- 100 * stats::median(bp_poster$prop_ingles[bp_poster$practica_instrumental_bin == "Sí"], na.rm = TRUE)
 med_ing_no  <- 100 * stats::median(bp_poster$prop_ingles[bp_poster$practica_instrumental_bin == "No"], na.rm = TRUE)
+
+df_e3g_p <- bp_poster |> dplyr::filter(!is.na(practica_instrumental_bin) & !is.na(genero_predominante))
+n_e3     <- nrow(df_e3g_p)
+v_e3_gen <- cramer_v_seguro(df_e3g_p$practica_instrumental_bin, agrupar_generos_para_cruce(df_e3g_p$genero_predominante, max_cats = 6L))$v
+
+n_origen <- sum(!is.na(bp_poster$artistas_esperados_k30))
+n_p29_tot <- sum(base_canciones$codigo_persona == "G04-P29")
+n_p29_asi <- sum(base_canciones$codigo_persona == "G04-P29" & grepl("Asian|Asiát", base_canciones$dz_genero_principal, ignore.case = TRUE), na.rm = TRUE)
 
 pct_inst_6mas <- round(100 * mean(bp_poster$practica_instrumental_bin[bp_poster$ingreso_corto == "> 6 SMMLV"] == "Sí", na.rm = TRUE), 0)
 
@@ -463,7 +483,7 @@ fig_h_hero <- ggplot(df_f1, aes(x = estrato_n, y = mediana_tempo, fill = estrato
              size = 4.8, label.size = 0, label.padding = unit(0.22, "lines")) +
   scale_fill_manual(values = c(pal6$ice, pal6$sky, pal6$blue), guide = "none") +
   labs(
-    title = paste0("Spearman ρ = ", fmt_es(rho_est_tempo, 3), " (p = ", fmt_es(p_est_tempo, 4), ") · Mediana desciende ", fmt_es(med_tempo_bajo, 1), " → ", fmt_es(med_tempo_alto, 1), " BPM (n = 53)"),
+    title = paste0("Spearman ρ = ", fmt_es(rho_est_tempo, 3), " (p = ", fmt_es(p_est_tempo, 4), ") · Mediana desciende ", fmt_es(med_tempo_bajo, 1), " → ", fmt_es(med_tempo_alto, 1), " BPM (n = ", n_e1, ")"),
     x = NULL, y = "Tempo mediano (BPM)"
   ) +
   tema_ph +
@@ -488,15 +508,19 @@ df_idm_est <- base_canciones |>
 niv_idm <- levels(droplevels(df_idm_est$idm))
 malla_idm <- merge(df_idm_est |> dplyr::distinct(codigo_persona, estrato_grp),
                    data.frame(idm = factor(niv_idm, levels = niv_idm)), by = NULL)
+lbl_est_12 <- paste0("Estr. 1–2\n(n=", n_est_12, ")")
+lbl_est_3  <- paste0("Estr. 3\n(n=", n_est_3, ")")
+lbl_est_45 <- paste0("Estr. 4–5\n(n=", n_est_45, ")")
+
 df_idm_grp <- malla_idm |>
   dplyr::left_join(df_idm_est, by = c("codigo_persona", "estrato_grp", "idm")) |>
   dplyr::mutate(p = dplyr::coalesce(p, 0)) |>
   dplyr::group_by(estrato_grp, idm) |>
   dplyr::summarise(p = mean(p), .groups = "drop") |>
   dplyr::mutate(grupo = dplyr::case_when(
-    estrato_grp == "Estratos 1–2\n(Bajo)" ~ "Estr. 1–2\n(n=22)",
-    estrato_grp == "Estrato 3\n(Medio)" ~ "Estr. 3\n(n=20)",
-    estrato_grp == "Estratos 4–5\n(Medio-alto)" ~ "Estr. 4–5\n(n=11)"
+    estrato_grp == "Estratos 1–2\n(Bajo)" ~ lbl_est_12,
+    estrato_grp == "Estrato 3\n(Medio)" ~ lbl_est_3,
+    estrato_grp == "Estratos 4–5\n(Medio-alto)" ~ lbl_est_45
   ))
 
 df_idm_tot <- canciones_unicas_enr |>
@@ -509,7 +533,7 @@ df_idm_tot <- canciones_unicas_enr |>
 df_fig_idioma <- dplyr::bind_rows(df_idm_grp |> dplyr::select(grupo, idm, p), df_idm_tot) |>
   dplyr::mutate(
     grupo = factor(grupo, levels = c(paste0("Únicas\n(", fmt_int(n_unicas), ")"),
-                                     "Estr. 1–2\n(n=22)", "Estr. 3\n(n=20)", "Estr. 4–5\n(n=11)")),
+                                     lbl_est_12, lbl_est_3, lbl_est_45)),
     etq = ifelse(p >= 0.055, paste0(round(100 * p, 0), "%"), ""),
     txt_claro = idm %in% c("Español", "Inglés", "Otro", "Mixto")
   )
@@ -523,7 +547,7 @@ fig_h_idioma <- ggplot(df_fig_idioma, aes(x = grupo, y = p, fill = idm)) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
   guides(fill = guide_legend(nrow = 2, byrow = TRUE)) +
   labs(
-    title = paste0("Español (", fmt_es(pct_idm_esp, 1), " %) e inglés (", fmt_es(pct_idm_ing, 1), " %) · ρ = ", fmt_es(rho_est_ing, 3)),
+    title = paste0("Inglés (", fmt_es(pct_idm_ing, 1), " %) y español (", fmt_es(pct_idm_esp, 1), " %) · ρ = ", fmt_es(rho_est_ing, 3)),
     x = NULL, y = "% de canciones"
   ) +
   tema_ph +
@@ -764,7 +788,7 @@ plantilla_typ_h <- r"---(
         #v(8pt)
         #text(font: "Arial", fill: white, weight: "bold", size: 84pt)[
           #set par(leading: 0.30em)
-          A mayor estrato, música de menor tempo: idioma y género en 55 jóvenes colombianos
+          A mayor estrato, música de menor tempo: idioma y género en <<n_pers>> jóvenes.
         ]
         #v(8pt)
         #text(fill: pal_orange, weight: "bold", size: 30pt)[
@@ -818,8 +842,8 @@ plantilla_typ_h <- r"---(
       tarjeta_fig(
         "figuras/poster_h_fig1_idioma_estrato.png",
         "Fig. 1. E1: Idioma se comparte entre estratos",
-        "Español (<<pct_idm_esp>> %) e inglés (<<pct_idm_ing>> %) se equilibran (ρ = <<rho_est_ing>>, p = <<p_est_ing>>).",
-        "Figura hecha en R · n = 53"
+        "Inglés (<<pct_idm_ing>> %) y español (<<pct_idm_esp>> %) dominan (ρ = <<rho_est_ing>>, p = <<p_est_ing>>, KW p = <<kw_est_ing>>).",
+        "Figura hecha en R · n = <<n_e1>>"
       )
     ),
 
@@ -833,14 +857,14 @@ plantilla_typ_h <- r"---(
         gutter: 0.65cm,
         kpi_card("<<n_pers>>", "personas"),
         kpi_card("<<n_unicas_fmt>>", "canciones únicas"),
-        kpi_card("<<pct_idm_esp>> | <<pct_idm_ing>> %", "español | inglés", num_size: 38pt),
+        kpi_card("<<pct_idm_ing>> | <<pct_idm_esp>> %", "inglés | español", num_size: 38pt),
         kpi_card("", "Spotify | declarada", fondo: pal_indigo, es_split: true, n1: "<<n_spot>>", n2: "<<n_decl>>")
       ),
       tarjeta_fig(
         "figuras/poster_h_fig3_estrato_tempo.png",
         "Fig. 3. A mayor estrato, menor tempo mediano (figura principal)",
         "De <<med_tempo_bajo>> a <<med_tempo_alto>> BPM entre estratos 1–2 y 4–5 (ρ = <<rho_est_tempo>>, p = <<p_est_tempo>>).",
-        "Figura hecha en R · n = 53",
+        "Figura hecha en R · n = <<n_e1>>",
         es_principal: true
       ),
       grid(
@@ -849,14 +873,14 @@ plantilla_typ_h <- r"---(
         tarjeta_fig(
           "figuras/poster_h_fig4_ingreso_genero.png",
           "Fig. 4. Pop, rap y latino aparecen en todos los ingresos",
-          "V de Cramér = <<v_e2>>; en más de 6 SMMLV solo hay 4 personas.",
-          "Figura hecha en R · n = 53"
+          "V de Cramér = <<v_e2>>; <<pct_e2_central>> % en 1–4 SMMLV (> 6 SMMLV: n = <<n_ing_6mas>>).",
+          "Figura hecha en R · n = <<n_e2>>"
         ),
         tarjeta_fig(
           "figuras/poster_h_fig5_instrumento_confusion.png",
           "Fig. 5. Quienes tocan instrumento oyen menos tempo",
-          "<<med_tempo_si>> frente a <<med_tempo_no>> BPM; inglés igual; ingreso e instrumento se confunden.",
-          "Figura hecha en R · n = 53"
+          "Inglés igual (Wilcoxon p = <<p_inst_ing>>); <<med_tempo_si>> vs. <<med_tempo_no>> BPM; ingreso e instrumento se confunden.",
+          "Figura hecha en R · n = <<n_e2>>"
         )
       )
     ),
@@ -870,13 +894,13 @@ plantilla_typ_h <- r"---(
         "figuras/poster_h_fig2_origen_rafaga.png",
         "Fig. 2. Las listas declaradas son más diversas que las de Spotify",
         "Shannon <<sh_dec>> frente a <<sh_sp>>; las listas en ráfaga repiten más artistas.",
-        "Figura hecha en R · n = 54"
+        "Figura hecha en R · n = <<n_origen>>"
       ),
       tarjeta_fig(
         "figuras/poster_h_fig6_pca_clusters.png",
         "Fig. 6. Tres arquetipos separan perfiles urbanos y acústicos",
-        "PCA con <<var_pc1_3>> % de varianza y Ward. G04-P29: 46 de 50 canciones de música asiática.",
-        "Figura hecha en R · n = 55"
+        "PCA con <<var_pc1_3>> % de varianza y Ward. G04-P29: <<n_p29_asi>> de <<n_p29_tot>> canciones de música asiática.",
+        "Figura hecha en R · n = <<n_pers>>"
       )
     )
   ),
@@ -903,7 +927,7 @@ plantilla_typ_h <- r"---(
       )
       #v(0.32cm)
       #stack(dir: ltr, spacing: 0.40cm,
-        pill_h([*Idioma:* 2.301/2.301 pistas codificadas (sin inferir por país)], fondo: white, borde: pal_orange),
+        pill_h([*Idioma:* <<n_unicas_fmt>>/<<n_unicas_fmt>> pistas codificadas (sin inferir por país)], fondo: white, borde: pal_orange),
         align(horizon)[#text(fill: pal_blue, weight: "bold", size: 24pt)[→]],
         pill_h([Tabla por persona (n = <<n_pers>>)], fondo: white, borde: pal_sky),
         align(horizon)[#text(fill: pal_blue, weight: "bold", size: 24pt)[→]],
@@ -920,14 +944,14 @@ plantilla_typ_h <- r"---(
       #text(fill: pal_orange, weight: "bold", size: 29pt)[Hallazgos principales]
       #v(8pt)
       #text(fill: white, size: 23pt)[
-        1. Idioma y género se comparten entre estratos (<<pct_idm_esp>> % esp. · <<pct_idm_ing>> % ing.). #linebreak()
+        1. Idioma y género se comparten entre estratos (<<pct_idm_ing>> % ing. · <<pct_idm_esp>> % esp.). #linebreak()
         2. A mayor estrato, menor tempo (tendencia, no causa). #linebreak()
         3. Quien toca instrumento oye menos tempo; ingreso e instrumento se confunden.
       ]
     ],
     caja_texto("Limitaciones", [
       #text(size: 23pt)[
-        Muestra por conveniencia, joven (15–27) y urbana (<<pct_urb>> %), sin estrato 6. ReccoBeats no cubre <<na_rb>> % de las pistas. En E2, 93,3 % de celdas < 5; 1 pista en idioma desconocido.
+        Muestra por conveniencia, joven (<<edad_min>>–<<edad_max>>) y urbana (<<pct_urb>> %), sin estrato 6. ReccoBeats no cubre <<na_rb>> % de las pistas. En E2, <<e2_celdas_bajas>> % de celdas < 5; <<txt_idm_desc>>.
       ]
     ]),
     caja_texto("Pregunta abierta", [
@@ -980,19 +1004,31 @@ reemplazos <- list(
   "<<p_est_tempo>>"    = fmt_es(p_est_tempo, 4),
   "<<rho_est_ing>>"    = fmt_es(rho_est_ing, 3),
   "<<p_est_ing>>"      = fmt_es(p_est_ing, 3),
+  "<<kw_est_ing>>"     = fmt_es(kw_est_ing, 3),
   "<<sh_dec>>"         = fmt_es(sh_dec, 3),
   "<<sh_sp>>"          = fmt_es(sh_sp, 3),
   "<<p_sh_or>>"        = fmt_es(p_sh_or, 4),
   "<<art_raf>>"        = fmt_es(art_raf, 1),
   "<<v_e2>>"           = fmt_es(cv_e2_p$v, 3),
+  "<<e2_celdas_bajas>>" = fmt_es(e2_celdas_bajas, 1),
+  "<<pct_e2_central>>" = fmt_es(pct_e2_central, 1),
+  "<<n_ing_6mas>>"     = fmt_int(n_ing_6mas),
   "<<med_ing_si>>"     = fmt_es(med_ing_si, 1),
   "<<med_ing_no>>"     = fmt_es(med_ing_no, 1),
   "<<p_inst_ing>>"     = fmt_es(p_inst_ing, 3),
   "<<p_inst_tempo>>"   = fmt_es(p_inst_tempo, 4),
+  "<<v_e3_gen>>"       = fmt_es(v_e3_gen, 3),
   "<<pct_inst_6mas>>"  = fmt_int(pct_inst_6mas),
   "<<var_pc1_3>>"      = fmt_es(var_pc1_3, 1),
   "<<pct_inst_c2>>"    = fmt_es(pct_inst_c2, 1),
-  "<<rho_hrs_sh>>"     = fmt_es(rho_hrs_sh, 3)
+  "<<rho_hrs_sh>>"     = fmt_es(rho_hrs_sh, 3),
+  "<<txt_idm_desc>>"   = txt_idm_desc,
+  "<<n_e1>>"           = fmt_int(n_e1),
+  "<<n_e2>>"           = fmt_int(n_e2),
+  "<<n_e3>>"           = fmt_int(n_e3),
+  "<<n_origen>>"       = fmt_int(n_origen),
+  "<<n_p29_asi>>"      = fmt_int(n_p29_asi),
+  "<<n_p29_tot>>"      = fmt_int(n_p29_tot)
 )
 
 typ_out <- plantilla_typ_h

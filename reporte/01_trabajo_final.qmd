@@ -59,7 +59,7 @@ execute:
 ---
 
 ::: {.callout-note title="Estado del proyecto e insumos integrados"}
-Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la base socioeconómica del formulario está integrada (`EDAED - Respuestas del estudio musical`) y las **2.301 canciones únicas** cuentan con codificación de idioma en `data/codificacion_idioma.csv`. Todo cruce social se evalúa exclusivamente a nivel persona ($n = 55$) bajo diseño exploratorio-descriptivo.
+Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la base socioeconómica del formulario está integrada (`EDAED - Respuestas del estudio musical`) y las **2.292 canciones únicas retenidas** cuentan con cobertura del 100 % en `data/codificacion_idioma.csv` (catálogo completo de 2.301 filas codificadas). Todo cruce social se evalúa exclusivamente a nivel persona ($n = 55$) bajo diseño exploratorio-descriptivo.
 :::
 
 ---
