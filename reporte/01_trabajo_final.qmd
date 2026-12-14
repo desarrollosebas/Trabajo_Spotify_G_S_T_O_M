@@ -1,5 +1,5 @@
 ---
-title: "Trabajo final: ¿Cómo me caracteriza mi música preferida? (Análisis preliminar)"
+title: "Trabajo final: ¿Cómo me caracteriza mi música preferida?"
 subtitle: "Estadística Descriptiva y Análisis Exploratorio de Datos (3006927) — Grupo 04"
 author: "Grupo 04 — Universidad Nacional de Colombia"
 date: today
@@ -66,7 +66,7 @@ Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la ba
 
 # Configuración, reproducibilidad y rutas del proyecto {#sec-configuracion}
 
-Este documento único concentra todo el flujo reproducible del proyecto: importación de listas heterogéneas, control de calidad, adquisición incremental de APIs externas (`httr2` + `jsonlite`), procesamiento de respuestas JSON crudas almacenadas sin alteración, operacionalización de preguntas de investigación y análisis estadístico descriptivo preliminar.
+Este documento único concentra todo el flujo reproducible del proyecto: importación de listas heterogéneas, control de calidad, adquisición incremental de APIs externas (`httr2` + `jsonlite`), procesamiento de respuestas JSON crudas almacenadas sin alteración, operacionalización de preguntas de investigación y análisis estadístico descriptivo.
 
 Las rutas nunca dependen del usuario ni de carpetas absolutas (`setwd()`): se resuelven mediante `.here` y el paquete `here`. Además, el parámetro `adquirir_datos` separa la **adquisición en línea** (`true`) de la **ejecución 100 % offline** (`false`, valor por defecto).
 
@@ -210,7 +210,7 @@ matriz_op <- tibble::tribble(
 knitr::kable(
   matriz_op,
   col.names = c("Pregunta", "Variables necesarias", "Tipo", "Fuente", "Unidad", "Cálculo", "Gráfica", "Asociación", "Limitaciones"),
-  caption = "Matriz preliminar de operacionalización de las preguntas de investigación (Grupo 04)."
+  caption = "Matriz de operacionalización de las preguntas de investigación (Grupo 04)."
 )
 ```
 
@@ -1657,7 +1657,7 @@ if (!tiene_idioma) {
 
 ---
 
-# Diagnóstico de cobertura API y análisis estadístico preliminar {#sec-analisis-preliminar}
+# Diagnóstico de cobertura API y análisis estadístico descriptivo {#sec-analisis-preliminar}
 
 ## Cobertura de fuentes externas por origen de lista
 
@@ -1681,7 +1681,7 @@ cobertura_fuentes <- base_canciones |>
 
 knitr::kable(
   cobertura_fuentes,
-  caption = "Cobertura preliminar de APIs externas sobre filas retenidas según origen de la lista."
+  caption = "Cobertura de APIs externas sobre filas retenidas según origen de la lista."
 )
 
 msg_dz_validacion <- if (nrow(dz_busq_df) > 0) {
@@ -1700,7 +1700,7 @@ msg_dz_validacion <- if (nrow(dz_busq_df) > 0) {
 
 ## Resúmenes descriptivos univariados de métricas musicales
 
-Reportamos media, desviación estándar, mediana, rango intercuartílico (RIC), mínimo, máximo y porcentaje de valores faltantes (`NA`) sobre el conjunto de **canciones únicas** enriquecidas hasta el momento. Nótese que `popularidad_spotify` (escala 0–100) y `dz_rank` (ranking entero de Deezer) se mantienen separados porque miden escalas distintas.
+Reportamos media, desviación estándar, mediana, rango intercuartílico (RIC), mínimo, máximo y porcentaje de valores faltantes (`NA`) sobre el conjunto de **canciones únicas** enriquecidas. Nótese que `popularidad_spotify` (escala 0–100) y `dz_rank` (ranking entero de Deezer) se mantienen separados porque miden escalas distintas.
 
 ```{r}
 #| label: distribuciones-metricas-musicales
@@ -1734,7 +1734,7 @@ resumen_univariado <- purrr::map_dfr(vars_metricas, function(v) {
 
 knitr::kable(
   resumen_univariado,
-  caption = "Resumen descriptivo univariado sobre canciones únicas disponibles (PRELIMINAR)."
+  caption = "Resumen descriptivo univariado sobre canciones únicas disponibles."
 )
 
 # Visualización rápida si ya hay datos de ReccoBeats cargados
@@ -1753,7 +1753,7 @@ if (nrow(metricas_principales) > 0) {
     facet_wrap(~ metrica, scales = "free") +
     scale_fill_manual(values = paleta_grupo, name = "Origen de lista") +
     labs(
-      title = "Distribución preliminar de métricas acústicas (ReccoBeats)",
+      title = "Distribución de métricas acústicas (ReccoBeats)",
       subtitle = "Separado por método de recolección (Spotify vs. declarada)",
       x = "Valor de la métrica",
       y = "Frecuencia (canciones)"
@@ -1761,7 +1761,7 @@ if (nrow(metricas_principales) > 0) {
 }
 ```
 
-`r if (nrow(metricas_principales) == 0) "Aún no hay archivos JSON de ReccoBeats en data/raw/reccobeats/. Ejecute con adquirir_datos:true para poblar el piloto."`
+`r if (nrow(metricas_principales) == 0) "Aún no hay archivos JSON de ReccoBeats en data/raw/reccobeats/. Ejecute con adquirir_datos:true para descargar los datos."`
 
 ## Variabilidad intrapersonal vs. interpersonal, ICC y fiabilidad Spearman-Brown
 
@@ -1836,7 +1836,7 @@ tabla_icc <- purrr::map_dfr(metricas_icc, function(m) {
 
 knitr::kable(
   tabla_icc,
-  caption = "Descomposición de varianza, ICC y fiabilidad esperada Spearman-Brown para k=30 y k=50 canciones (PRELIMINAR)."
+  caption = "Descomposición de varianza, ICC y fiabilidad esperada Spearman-Brown para k=30 y k=50 canciones."
 )
 
 # Visualización por participante en la métrica con datos disponibles (p. ej. valence y duracion_min)
@@ -1851,7 +1851,7 @@ if (nrow(sub_box) > 0) {
     facet_wrap(~ metrica, scales = "free_y", ncol = 1) +
     scale_fill_manual(values = paleta_grupo, name = "Origen") +
     labs(
-      title = "Variabilidad intrapersonal frente a diferencias entre participantes (PRELIMINAR)",
+      title = "Variabilidad intrapersonal frente a diferencias entre participantes",
       x = "Participante",
       y = "Valor"
     ) +
@@ -1904,7 +1904,7 @@ if (length(ids_50) >= 2) {
   if (nrow(estab_df) > 0) {
     print(knitr::kable(
       estab_df,
-      caption = "Estabilidad entre promedios con 30 vs. 50 canciones más recientes en participantes Spotify (PRELIMINAR)."
+      caption = "Estabilidad entre promedios con 30 vs. 50 canciones más recientes en participantes Spotify."
     ))
   }
 } else {
@@ -1972,7 +1972,7 @@ rarefaccion_persona <- base_canciones |>
 
 knitr::kable(
   rarefaccion_persona,
-  caption = "Diversidad artística rarefactada (k = 30, B = 200) y entropía de Shannon por géneros Deezer (PRELIMINAR). shannon_generos: rarefactada (k = 30); shannon_generos_bruto: sin rarefacción, no comparable entre personas."
+  caption = "Diversidad artística rarefactada (k = 30, B = 200) y entropía de Shannon por géneros Deezer. shannon_generos: rarefactada (k = 30); shannon_generos_bruto: sin rarefacción, no comparable entre personas."
 )
 ```
 
@@ -2078,7 +2078,7 @@ comp_origen <- resumen_por_persona |>
 
 knitr::kable(
   comp_origen,
-  caption = "Comparación descriptiva a nivel persona según origen de la lista (Spotify vs. declarada, PRELIMINAR)."
+  caption = "Comparación descriptiva a nivel persona según origen de la lista (Spotify vs. declarada)."
 )
 ```
 
@@ -2335,7 +2335,7 @@ if (tiene_cuestionario) {
         coord_flip() +
         labs(
           title = "E2: Género musical predominante según ingreso mensual del hogar",
-          subtitle = paste0("n = ", nrow(df_e2), " participantes con dato válido", ifelse(nrow(df_e2) < 20, " (PILOTO PRELIMINAR)", "")),
+          subtitle = paste0("n = ", nrow(df_e2), " participantes con dato válido"),
           x = "Ingreso mensual total del hogar (Col. J)",
           y = "Proporción dentro del tramo de ingreso",
           fill = "Género predominante"
@@ -2388,7 +2388,7 @@ if (tiene_cuestionario) {
         scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
         labs(
           title = "E3: Género musical predominante según práctica instrumental",
-          subtitle = paste0("n = ", nrow(df_e3_gen), " participantes", ifelse(nrow(df_e3_gen) < 20, " (PILOTO PRELIMINAR)", "")),
+          subtitle = paste0("n = ", nrow(df_e3_gen), " participantes"),
           x = "¿Toca o ha tocado algún instrumento musical? (Col. T)",
           y = "Proporción de participantes",
           fill = "Género predominante"
@@ -2448,8 +2448,7 @@ if (tiene_cuestionario && nrow(base_personas) >= 2L) {
   
   print(knitr::kable(
     tabla_persona_completa,
-    caption = paste0("Base integrada a nivel persona (n = ", nrow(tabla_persona_completa),
-                     ifelse(nrow(tabla_persona_completa) < 20, ", PILOTO PRELIMINAR", ""), ").")
+    caption = paste0("Base integrada a nivel persona (n = ", nrow(tabla_persona_completa), ").")
   ))
   
   resumen_gen_inst <- base_personas |>
@@ -2475,82 +2474,174 @@ if (tiene_cuestionario && nrow(base_personas) >= 2L) {
 }
 ```
 
+```{r}
+#| label: conclusiones-cifras
+#| include: false
+
+# Todas las cifras de las conclusiones salen de este bloque. Va antes de los include
+# para que ningún objeto de esos archivos las sobrescriba.
+stopifnot(tiene_cuestionario, tiene_idioma)
+
+cx_num <- function(x, d = 3) formatC(x, format = "f", digits = d)
+cx_pct <- function(x) paste(cx_num(100 * x, 1), "%")
+cx_p   <- function(p) if (isTRUE(p < 0.001)) "p < 0.001" else paste("p =", cx_num(p))
+cx_ev  <- function(p) if (isTRUE(p < 0.05)) "hay evidencia exploratoria de diferencias" else "no se encontró evidencia de diferencias"
+cx_spearman <- function(x, y) suppressWarnings(stats::cor.test(x, y, method = "spearman", exact = FALSE))
+cx_wilcox <- function(x, g) suppressWarnings(stats::wilcox.test(x ~ factor(g), exact = FALSE))$p.value
+
+cx <- list(n = nrow(base_personas))
+
+# Idioma sobre canciones únicas
+cx_pistas <- base_canciones[!duplicated(base_canciones$clave_api), ]
+cx_idm <- tolower(trimws(dplyr::coalesce(cx_pistas$idioma_cancion, "")))
+cx$pistas <- nrow(cx_pistas)
+cx$ing <- mean(cx_idm == "ingles")
+cx$esp <- mean(cx_idm == "espanol")
+cx$desconocido <- sum(cx_idm == "desconocido")
+cx$sin_recco <- mean(is.na(cx_pistas$danceability))
+
+# E1: estrato
+cx_e1 <- base_personas[!is.na(base_personas$estrato_num) & !is.na(base_personas$prop_ingles), ]
+cx_med <- tapply(cx_e1$prop_ingles, cx_e1$estrato_num, stats::median)
+cx_ric <- tapply(cx_e1$prop_ingles, cx_e1$estrato_num, stats::IQR)
+cx_tam <- table(cx_e1$estrato_num)
+cx_grandes <- names(cx_tam)[cx_tam >= 5]
+cx$e1_n <- nrow(cx_e1)
+cx$e1_medianas <- paste0("estrato ", names(cx_med), ": ", cx_pct(as.numeric(cx_med)),
+                         " (n = ", as.integer(cx_tam), ")", collapse = "; ")
+cx$e1_ric_min <- 100 * min(cx_ric[cx_grandes])
+cx$e1_ric_max <- 100 * max(cx_ric[cx_grandes])
+cx$e1_brecha <- 100 * diff(range(cx_med[cx_grandes]))
+cx$e1_comparacion <- if (cx$e1_ric_min > cx$e1_brecha) {
+  "la dispersión dentro de cada estrato es mayor que la diferencia entre sus medianas"
+} else {
+  "la diferencia entre medianas es comparable a la dispersión dentro de los estratos"
+}
+cx_sp <- cx_spearman(cx_e1$estrato_num, cx_e1$prop_ingles)
+cx$e1_rho <- unname(cx_sp$estimate)
+cx$e1_rho_p <- cx_sp$p.value
+cx$e1_kw_p <- stats::kruskal.test(cx_e1$prop_ingles, factor(cx_e1$estrato_num))$p.value
+cx_st <- cx_spearman(cx_e1$estrato_num, cx_e1$mediana_tempo)
+cx$tempo_rho <- unname(cx_st$estimate)
+cx$tempo_p <- cx_st$p.value
+
+# E2: ingreso
+cx_e2 <- base_personas[!is.na(base_personas$ingreso_hogar) & !is.na(base_personas$genero_predominante), ]
+cx$e2 <- cramer_v_seguro(cx_e2$ingreso_hogar, agrupar_generos_para_cruce(cx_e2$genero_predominante, max_cats = 6L))
+cx_ing <- droplevels(base_personas$ingreso_hogar[!is.na(base_personas$ingreso_hogar)])
+cx_centrales <- c("De 1 a menos de 2 SMMLV", "De 2 a menos de 4 SMMLV")
+cx$e2_central <- mean(cx_ing %in% cx_centrales)
+cx_tam_ing <- table(cx_ing)
+cx$e2_max_extremo <- max(cx_tam_ing[!names(cx_tam_ing) %in% cx_centrales])
+
+# E3: práctica instrumental
+cx_e3 <- base_personas[!is.na(base_personas$practica_instrumental_bin) & !is.na(base_personas$prop_ingles), ]
+cx$e3_med <- tapply(cx_e3$prop_ingles, cx_e3$practica_instrumental_bin, stats::median)
+cx$e3_tam <- table(cx_e3$practica_instrumental_bin)
+cx$e3_p <- cx_wilcox(cx_e3$prop_ingles, cx_e3$practica_instrumental_bin)
+cx_e3g <- base_personas[!is.na(base_personas$practica_instrumental_bin) & !is.na(base_personas$genero_predominante), ]
+cx$e3_v <- cramer_v_seguro(cx_e3g$practica_instrumental_bin,
+                           agrupar_generos_para_cruce(cx_e3g$genero_predominante, max_cats = 6L))$v
+cx_actual <- base_personas$practica_instrumental %in% "Sí, actualmente"
+cx_gen_act <- sort(table(base_personas$genero_predominante[cx_actual]), decreasing = TRUE)
+cx$act_n <- sum(cx_actual)
+cx$act_genero <- names(cx_gen_act)[1]
+cx$act_genero_pct <- as.numeric(cx_gen_act[1]) / sum(cx_gen_act)
+cx$act_tempo <- stats::median(base_personas$mediana_tempo[cx_actual], na.rm = TRUE)
+cx$resto_tempo <- stats::median(base_personas$mediana_tempo[!cx_actual], na.rm = TRUE)
+cx$act_tempo_p <- cx_wilcox(base_personas$mediana_tempo, cx_actual)
+cx_practica_ing <- tapply(base_personas$practica_instrumental_bin == "Sí", base_personas$ingreso_hogar, mean, na.rm = TRUE)
+cx$practica_min <- min(cx_practica_ing, na.rm = TRUE)
+cx$practica_max <- max(cx_practica_ing, na.rm = TRUE)
+
+# Estabilidad individual (ICC)
+cx_icc <- tabla_icc[!is.na(tabla_icc$icc), ]
+cx_icc <- cx_icc[order(-cx_icc$icc), ]
+cx$icc_alto <- cx_icc[1, ]
+cx$icc_bajo <- cx_icc[nrow(cx_icc), ]
+cx$fiab <- range(cx_icc$fiabilidad_k30)
+
+# Vía de captura
+cx_sh <- base_personas[!is.na(base_personas$shannon_generos), ]
+cx$sh_med <- tapply(cx_sh$shannon_generos, cx_sh$origen_lista, stats::median)
+cx$sh_p <- cx_wilcox(cx_sh$shannon_generos, cx_sh$origen_lista)
+cx$acust_p_min <- min(vapply(
+  c("mediana_danceability", "mediana_energy", "mediana_valence", "mediana_tempo"),
+  function(v) cx_wilcox(base_personas[[v]], base_personas$origen_lista), numeric(1)
+))
+cx_cod_rafaga <- auditoria_participantes$codigo_persona[which(
+  auditoria_participantes$origen_lista == "spotify" & auditoria_participantes$amplitud_fechas_horas < 2
+)]
+cx_spot <- base_personas[base_personas$origen_lista == "spotify", ]
+cx_rafaga <- cx_spot$codigo_persona %in% cx_cod_rafaga
+cx$raf_n <- sum(cx_rafaga)
+cx$spot_n <- nrow(cx_spot)
+cx$raf_art <- stats::median(cx_spot$artistas_esperados_k30[cx_rafaga], na.rm = TRUE)
+cx$noraf_art <- stats::median(cx_spot$artistas_esperados_k30[!cx_rafaga], na.rm = TRUE)
+cx$raf_p <- cx_wilcox(cx_spot$artistas_esperados_k30, cx_rafaga)
+
+# Perfil de la muestra
+cx_prop <- function(x, patron) mean(grepl(patron, tolower(x)))
+cx$urbana <- cx_prop(base_personas$zona_residencia, "^urban")
+cx$hombres <- cx_prop(base_personas$sexo, "^(hombre|masculino)")
+cx$estudian <- cx_prop(base_personas$ocupacion, "^estudi")
+cx$edad <- range(base_personas$edad, na.rm = TRUE)
+cx$estratos <- range(base_personas$estrato_num, na.rm = TRUE)
+```
+
 {{< include _graficas.qmd >}}
 
 {{< include _analisis_resultados.qmd >}}
 
-{{< include poster.qmd >}}
+## Conclusiones {#sec-conclusiones}
 
-## Conclusiones
-
-El análisis es exploratorio: describe patrones y propone hipótesis, pero no prueba causalidad. Todo cruce con variables sociales se hizo a nivel persona (n = 55).
+El análisis es exploratorio: describe patrones y propone hipótesis, pero no prueba causalidad. Todo cruce con variables sociales se hizo a nivel persona (n = `r cx$n`). Como se hicieron varias pruebas, un valor p aislado menor que 0.05 no debe leerse como un hallazgo confirmado.
 
 ### Hallazgos por pregunta
 
-- **Pregunta general.** El gusto musical juvenil no depende de forma determinista del estrato ni del ingreso. El núcleo Pop–Urbano–Latino y el bilingüismo español–inglés (45,8 % y 44,2 % de las 2.301 canciones únicas) atraviesan todos los segmentos; las diferencias sociales se ven en matices (tempo, formación instrumental, diversidad).
-- **E1 (estrato e inglés).** Con las 2.301 pistas únicas codificadas en `data/codificacion_idioma.csv`, la proporción individual de canciones en inglés es transversal entre estratos (`n = 53` válidos; mediana 51,6 % en estratos 1–2, 56,4 % en estrato 3 y 52,2 % en estratos 4–5; Spearman rho = −0,005, p = 0,972; Kruskal-Wallis p = 0,900). La diferencia social aparece en el **tempo mediano**, que baja al subir el estrato (rho = −0,361, p = 0,008; de 120,5 a 113,1 BPM).
-- **E2 (ingreso y género).** El Pop, el Rap/Hip Hop y el Latino aparecen en todos los tramos de ingreso (V de Cramér descriptiva = 0,234, con 93,3 % de celdas esperadas menores de 5). Solo en los extremos hay nichos: en más de 6 SMMLV (n = 4) emergen Música Asiática (24 %) y Alternativo (19 %). Con tablas tan dispersas, esto es descriptivo y no permite inferencia.
-- **E3 (instrumento, género e idioma).** Quienes tocan o tocaron un instrumento y quienes no escuchan proporciones muy cercanas de inglés (52,2 % frente a 53,0 %; Wilcoxon p = 0,748) y un género modal similar (V = 0,111), aunque el grupo con práctica actual tiende al Alternativo (40 %) y oye menor tempo (116,7 frente a 120,1 BPM; p = 0,0466). Como la práctica instrumental se concentra en más de 6 SMMLV (100 %, frente a 31,6 % en 2–4 SMMLV), ingreso e instrumento están confundidos.
+- **Pregunta general.** En esta muestra no se identificó un patrón claro de las preferencias de idioma según el estrato, el ingreso o la práctica instrumental. En las `r cx$pistas` canciones únicas, el `r cx_pct(cx$ing)` está en inglés y el `r cx_pct(cx$esp)` en español. La variabilidad entre personas es amplia.
+- **E1 (estrato e inglés).** La proporción de inglés se calcula sobre las canciones en inglés, español u otro idioma (no cuenta instrumentales ni multilingües). Con `r cx$e1_n` participantes válidos, las medianas fueron: `r cx$e1_medianas`. En los estratos con al menos 5 personas, los RIC van de `r cx_num(cx$e1_ric_min, 1)` a `r cx_num(cx$e1_ric_max, 1)` puntos porcentuales y las medianas difieren en hasta `r cx_num(cx$e1_brecha, 1)` puntos: `r cx$e1_comparacion`. Spearman rho = `r cx_num(cx$e1_rho)` (`r cx_p(cx$e1_rho_p)`); Kruskal-Wallis `r cx_p(cx$e1_kw_p)`, es decir, `r cx_ev(cx$e1_kw_p)` entre estratos. Aparte del idioma, la correlación entre estrato y tempo mediano fue rho = `r cx_num(cx$tempo_rho)` (`r cx_p(cx$tempo_p)`).
+- **E2 (ingreso y género).** La V de Cramér entre ingreso y género predominante es `r cx_num(cx$e2$v)`, con `r cx$e2$celdas_bajas_pct` % de celdas con frecuencia esperada menor que 5, por lo que solo se usa como descripción. El `r cx_pct(cx$e2_central)` de quienes reportan ingreso está entre 1 y menos de 4 SMMLV. Los demás tramos tienen como máximo `r cx$e2_max_extremo` personas: una sola puede mover mucho sus promedios.
+- **E3 (instrumento, género e idioma).** La mediana de inglés es `r cx_pct(cx$e3_med[["Sí"]])` entre quienes tocan o han tocado (n = `r cx$e3_tam[["Sí"]]`) y `r cx_pct(cx$e3_med[["No"]])` entre quienes nunca lo han hecho (n = `r cx$e3_tam[["No"]]`); Wilcoxon `r cx_p(cx$e3_p)`, es decir, `r cx_ev(cx$e3_p)`. Para el género predominante, V de Cramér = `r cx_num(cx$e3_v)`. Entre quienes tocan actualmente (n = `r cx$act_n`), el género predominante más frecuente es `r cx$act_genero` (`r cx_pct(cx$act_genero_pct)`); su tempo mediano es `r cx_num(cx$act_tempo, 1)` BPM frente a `r cx_num(cx$resto_tempo, 1)` en el resto (`r cx_p(cx$act_tempo_p)`). La proporción con práctica instrumental va de `r cx_pct(cx$practica_min)` a `r cx_pct(cx$practica_max)` según el tramo de ingreso, así que ambas variables pueden estar confundidas.
 
 ### Hallazgos metodológicos
 
-1. **La identidad musical está en la época y la popularidad.** El año de lanzamiento (ICC = 0,260) y el ranking de Deezer (0,327) distinguen a unas personas de otras mucho mejor que el tempo (0,027). Con 30 canciones la fiabilidad Spearman–Brown ya es de 0,781 a 0,851 en los rasgos centrales, y de 0,913 a 0,936 en año y ranking.
-2. **El método de captura altera la diversidad.** Los promedios acústicos de las listas de Spotify y las declaradas son indistinguibles (p ≥ 0,34). Pero las declaradas tienen mayor entropía de géneros (1,615 frente a 1,470; p = 0,0493), y las 14 listas Spotify armadas en menos de 2 horas (41,2 %) contraen la riqueza de artistas (19,77 frente a 23,80).
-3. **Escuchar más de 3 horas al día se asocia con música más reciente pero menos variada** (rho = −0,352 con la antigüedad, p = 0,008; rho = −0,313 con la entropía de géneros, p = 0,020).
-4. **Los estudiantes de la Universidad Nacional de Colombia tienen mayor diversidad de géneros que los externos** (1,645 frente a 1,47; p = 0,0336) y una proporción mayor de canciones en inglés (59,2 % frente a 34,2 %; p = 0,056).
-5. **Tres arquetipos.** El PCA concentra 65,0 % de la varianza en tres componentes y el agrupamiento de Ward separa un perfil Urbano-Pop (n = 37), uno Acústico-Narrativo con más músicos (n = 16, 68,8 %) y uno Atmosférico muy pequeño (n = 2).
+1. **Estabilidad individual.** La métrica que más distingue entre personas es `r cx$icc_alto$metrica` (ICC = `r cx_num(cx$icc_alto$icc)`) y la que menos, `r cx$icc_bajo$metrica` (ICC = `r cx_num(cx$icc_bajo$icc)`). Con 30 canciones, la fiabilidad Spearman-Brown esperada va de `r cx_num(cx$fiab[1])` a `r cx_num(cx$fiab[2])` según la métrica.
+2. **Vía de captura.** La entropía de géneros mediana es `r cx_num(cx$sh_med[["declarada"]])` en listas declaradas y `r cx_num(cx$sh_med[["spotify"]])` en listas de Spotify (`r cx_p(cx$sh_p)`). En los rasgos acústicos medianos, el menor valor p entre ambas vías es `r cx_num(cx$acust_p_min)`. De `r cx$spot_n` listas de Spotify, `r cx$raf_n` se armaron en menos de 2 horas; su riqueza mediana de artistas es `r cx_num(cx$raf_art, 2)` frente a `r cx_num(cx$noraf_art, 2)` en las demás (`r cx_p(cx$raf_p)`).
 
 ### Limitaciones
 
-- **Muestreo no probabilístico.** Se reclutó por conocidos, compañeros cercanos y personas abordadas en la calle, con sesgo hacia jóvenes (franja de 14 a 28 años de la Ley 1622 de 2013). La muestra es urbana (94,5 %), mayoritariamente masculina (61,8 %) y estudiantil (72,7 %), con edades de 15 a 27 años y sin estrato 6.
-- **Criterio de codificación lingüística.** En `data/codificacion_idioma.csv` (2.301 pistas únicas), los temas K-Pop con estribillos cortos en inglés se asignaron a su idioma principal (`otro`) y quedó 1 pista sin artista identificado (`desconocido`).
-- **Fuentes de métricas.** ReccoBeats no cubre el 22,6 % de las pistas y sus rasgos no son idénticos a los de Spotify; esos faltantes se dejaron como `NA`, sin imputar.
-- **Tablas dispersas** (75 % a 93,3 % de celdas esperadas menores de 5), por lo que V de Cramér se usa solo como medida descriptiva.
-- **Confusión.** Ingreso e instrumento van juntos, y la edad y la vía de captura (Spotify, declarada o ráfaga) pueden mezclarse con el estrato.
+- **Muestreo no probabilístico.** Se reclutó por conocidos, compañeros cercanos y personas abordadas en la calle. La muestra es urbana (`r cx_pct(cx$urbana)`), con `r cx_pct(cx$hombres)` de hombres y `r cx_pct(cx$estudian)` de estudiantes, edades de `r cx$edad[1]` a `r cx$edad[2]` años y estratos observados del `r cx$estratos[1]` al `r cx$estratos[2]`. Los resultados describen solo a las personas encuestadas.
+- **Celdas pequeñas.** Los tramos extremos de estrato e ingreso tienen muy pocas personas. No encontrar evidencia de diferencias no demuestra que no existan.
+- **Criterio de codificación lingüística.** Los temas K-Pop con estribillos cortos en inglés se asignaron a su idioma principal (`otro`). Canciones con idioma `desconocido`: `r cx$desconocido`.
+- **Fuentes de métricas.** ReccoBeats no cubre el `r cx_pct(cx$sin_recco)` de las pistas y sus rasgos no son idénticos a los de Spotify; los faltantes se dejaron como `NA`, sin imputar.
+- **Confusión.** La edad y la vía de captura (Spotify, declarada o ráfaga) pueden mezclarse con el estrato y el ingreso.
 
 ### Pregunta abierta para un estudio futuro
 
-En una muestra probabilística de adultos de 18 a 65 años o más, ¿la asociación negativa entre estrato y tempo persiste al controlar por edad, formación musical y método de captura, y surge brecha idiomática que no se observó en jóvenes?
+En una muestra probabilística de adultos, ¿existen diferencias de idioma o de tempo según el estrato al controlar por edad, formación musical y método de captura?
 
 ---
 
-## Información de la sesión (`sessionInfo`)
+<details>
+<summary>Información de la sesión de R (<code>sessionInfo()</code>)</summary>
 
 ```{r}
 #| label: session-info
-#| echo: true
 
 sessionInfo()
 ```
+
+</details>
 
 ---
 
 ## Anexo: Pósteres científicos del proyecto {#sec-anexo-poster}
 
-Como producto final de síntesis visual, el proyecto genera de forma reproducible dos versiones del póster científico en R y Typst (paleta `#EAF4FC`, `#A9D3F5`, `#1F5FA8`, `#1F1B4D`, `#1E2A38` y `#FF6B2C`), integrando los resultados completos de idioma (`2.301` canciones únicas codificadas):
+Como producto final de síntesis visual, el proyecto incluye dos versiones del póster científico en R y Typst (paleta `#EAF4FC`, `#A9D3F5`, `#1F5FA8`, `#1F1B4D`, `#1E2A38` y `#FF6B2C`), integrando los resultados completos de idioma:
 
 - **Póster vertical (90 × 120 cm):** [`reporte/poster.qmd`](poster.qmd) → [`poster_vertical.pdf`](poster_vertical.pdf) / [`poster.pdf`](poster.pdf)
 - **Póster horizontal (120 × 90 cm):** [`reporte/poster_horizontal.qmd`](poster_horizontal.qmd) → [`poster_horizontal.pdf`](poster_horizontal.pdf)
-
-```{r}
-#| label: anexo-poster-previews
-#| results: asis
-
-# Sincroniza las vistas previas PNG desde los archivos Typst si existen
-dir_figs_anexo <- here::here("reporte", "figuras")
-if (file.exists(here::here("reporte", "poster.typ"))) {
-  suppressWarnings(system2("quarto", c("typst", "compile",
-    shQuote(here::here("reporte", "poster.typ")),
-    shQuote(file.path(dir_figs_anexo, "poster_vertical_preview.png")),
-    "--ppi", "144"), stdout = FALSE, stderr = FALSE))
-}
-if (file.exists(here::here("reporte", "poster_horizontal.typ"))) {
-  suppressWarnings(system2("quarto", c("typst", "compile",
-    shQuote(here::here("reporte", "poster_horizontal.typ")),
-    shQuote(file.path(dir_figs_anexo, "poster_horizontal_preview.png")),
-    "--ppi", "144"), stdout = FALSE, stderr = FALSE))
-}
-```
 
 ### Póster científico vertical (90 × 120 cm)
 
@@ -2564,6 +2655,5 @@ if (file.exists(here::here("reporte", "poster_horizontal.typ"))) {
 
 ## Anexo: Declaración de uso de herramientas de IA {#sec-anexo-ia}
 
-- **Herramientas empleadas (Grupo 04):** asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), maquetar los pósteres en Typst, asistir la clasificación lingüística por título/artista (sin reglas frágiles por país) y auditar la consistencia numérica.
-- **Anexo individual (Celeny Mamian):** empleo de Antigravity/IA como apoyo para depurar el flujo analítico en R, completar la codificación de idioma (`data/codificacion_idioma.csv`), incorporar los gráficos de idioma y actualizar el análisis descriptivo y los pósteres vertical y horizontal, verificando manualmente las métricas y los resultados reproducidos.
+- **Herramientas empleadas (Grupo 04):** el grupo usó asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), completar la clasificación lingüística por título y artista (`data/codificacion_idioma.csv`, sin reglas frágiles por país), incorporar los gráficos de idioma, actualizar el análisis descriptivo, maquetar en Typst los pósteres vertical y horizontal y auditar la consistencia numérica. El grupo verificó manualmente las métricas y los resultados reproducidos.
 - **Límites éticos y verificación:** no se generaron datos sintéticos ni se alteraron los archivos crudos de las APIs o del formulario; todas las cifras y pruebas fueron validadas tras la ejecución reproducible en R.
