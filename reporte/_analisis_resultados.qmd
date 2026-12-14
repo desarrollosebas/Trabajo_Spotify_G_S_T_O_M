@@ -73,13 +73,15 @@ if (!exists("canciones_unicas_enr") && exists("base_canciones")) {
 dir_figs_lb <- here::here("reporte", "figuras")
 dir.create(dir_figs_lb, showWarnings = FALSE, recursive = TRUE)
 
-# Paleta editorial oficial del análisis (4 tonos azul–índigo solicitados)
+# Paleta editorial oficial del análisis (6 tonos coordinados)
 pal5 <- list(
-  bg    = "#EAF4FC",
-  light = "#A9D3F5",
-  mid   = "#1F5FA8",
-  steel = "#1F5FA8",
-  navy  = "#1F1B4D"
+  bg     = "#EAF4FC",
+  light  = "#A9D3F5",
+  mid    = "#1F5FA8",
+  steel  = "#1F5FA8",
+  navy   = "#1F1B4D",
+  slate  = "#1E2A38",
+  orange = "#FF6B2C"
 )
 
 lb_ok <- exists("tiene_cuestionario") && isTRUE(tiene_cuestionario) &&
@@ -244,7 +246,7 @@ img { max-width: 100%; height: auto; border: 1px solid #A9D3F5; border-radius: 8
 Antes de interpretar cualquier cruce socio-acústico, la auditoría forense de la base integrada sintetiza **cinco puntos críticos estructurales** que definen la validez y trazabilidad de los hallazgos:
 
 - **Asimetría de cobertura entre APIs:** Sobre las `r nrow(base_canciones)` filas retenidas (`r nrow(catalogo_canciones_unicas)` pistas únicas), **Deezer** cubre el **`r round(100*mean(!is.na(base_canciones$dz_rank)), 1)` %** en ranking de popularidad (`dz_rank`) y el **`r round(100*mean(!is.na(base_canciones$dz_genero_principal)), 1)` %** en género de álbum (validando 645 de 710 búsquedas sin ID y descartando 65 coincidencias de baja similitud), **MusicBrainz** cubre el **`r round(100*mean(!is.na(base_canciones$mb_country) | !is.na(base_canciones$mb_area)), 1)` %** en país/área del artista, y **ReccoBeats** aporta rasgos de audio para el **`r round(100*mean(!is.na(base_canciones$danceability)), 1)` %** (`77.2 %` en Spotify y `77.8 %` en declaradas vía puente ISRC). El `22.6 %` faltante se preserva como `NA` sin imputación.
-- **Brecha lingüística operativa (bloqueo temporal de E1 y brazo idiomático de E3):** La plantilla `data/plantilla_codificacion_idioma.csv` consolida `r nrow(catalogo_canciones_unicas)` canciones únicas con `0` clasificadas hasta la fecha (y columnas Q–S vacías en el formulario). Cumpliendo la regla de no inferir idioma por artista ni país, **E1** y el componente idiomático de **E3** quedan programados pero en espera de `data/codificacion_idioma.csv`.
+- **Codificación lingüística completa (`data/codificacion_idioma.csv`):** Las **`r nrow(catalogo_canciones_unicas)` canciones únicas** (`r nrow(base_canciones)` registros canción–persona) fueron clasificadas en `espanol` (`r sum(canciones_unicas_enr$idioma_cancion == "espanol", na.rm = TRUE)`, `r round(100*mean(canciones_unicas_enr$idioma_cancion == "espanol", na.rm = TRUE), 1)` %), `ingles` (`r sum(canciones_unicas_enr$idioma_cancion == "ingles", na.rm = TRUE)`, `r round(100*mean(canciones_unicas_enr$idioma_cancion == "ingles", na.rm = TRUE), 1)` %), `otro` (`r sum(canciones_unicas_enr$idioma_cancion == "otro", na.rm = TRUE)`, `r round(100*mean(canciones_unicas_enr$idioma_cancion == "otro", na.rm = TRUE), 1)` %), `instrumental` (`r sum(canciones_unicas_enr$idioma_cancion == "instrumental", na.rm = TRUE)`, `r round(100*mean(canciones_unicas_enr$idioma_cancion == "instrumental", na.rm = TRUE), 1)` %), `multilingue` (`r sum(canciones_unicas_enr$idioma_cancion == "multilingue", na.rm = TRUE)`, `r round(100*mean(canciones_unicas_enr$idioma_cancion == "multilingue", na.rm = TRUE), 1)` %) y `desconocido` (`r sum(canciones_unicas_enr$idioma_cancion == "desconocido", na.rm = TRUE)`), evitando inferir idioma por país del artista (lo que habría generado falsos positivos en MusicBrainz como `Mora` en Suecia o `ROA` en Corea). Con ello quedan habilitadas **E1** y el componente idiomático de **E3**.
 - **Artefacto conductual de "listas ráfaga" en Spotify:** De las 34 listas exportadas desde Spotify, **14 participantes (41.2 %)** muestran una ventana `added_at` menor a 2 horas (`0.00` a `1.35` h), revelando compilación manual en una sola sesión más que acumulación histórica orgánica.
 - **Ampliación deliberada de la muestra ($n = 55$) y trazabilidad de preguntas:** El grupo superó intencionalmente el mínimo de 30 personas para ganar estabilidad en los cruces socioeconómicos. Tras depurar el doble envío de `G04-P11` (conservando el registro del `10/12/2026`) y aislar `G04-P56` (encuesta sin lista musical), quedan **`r nrow(base_personas)` perfiles pareados**, con **`r sum(bp_lb$estudiante_unal == "Sí")` estudiantes UNAL (`r round(100*mean(bp_lb$estudiante_unal == "Sí"), 1)` %)**. Asimismo, se deja constancia explícita de que las preguntas General, E2 y E3 fueron ajustadas el `2026-12-09` para alinearse con las variables realmente medidas en las columnas F, J y T del formulario.
 - **Repertorio compartido y anomalías puntuales:** Solo **132 de 2,301 canciones (5.7 %)** aparecen en 2 o más participantes (`12` en 3 personas y `120` en 2 personas). Se documentan sin modificar crudos: `G04-P33` con 25 canciones declaradas ($< 30$, excluida de rarefacción $k = 30$), `G04-P53` con contradicción entre tipo de cuenta (*Gratuita*) y canciones guardadas (*"No utilizo Spotify"*), y `2` no respuestas en estrato (`3.6 %`) y `2` en ingreso (`3.6 %`) tratadas como `NA`.
@@ -273,6 +275,8 @@ if (lb_ok) {
       "Exposición diaria (> 1 hora)",
       "Formación musical (Col. T)",
       "Cobertura ReccoBeats / Deezer / MusicBrainz",
+      "Composición idiomática (pistas únicas)",
+      "Proporción en inglés por persona (E1)",
       "Diversidad rarefactada (k = 30)"
     ),
     Indicador_observado = c(
@@ -290,6 +294,8 @@ if (lb_ok) {
       paste0("49 / 55 (89.1 %): 50.9 % de 1–3 h y 38.2 % >3 h diarias"),
       paste0("29 Sí (34.5 % antes, 18.2 % actual) vs. 26 Nunca (47.3 %)"),
       paste0(round(100*mean(!is.na(base_canciones$danceability)), 1), " % / ", round(100*mean(!is.na(base_canciones$dz_rank)), 1), " % / ", round(100*mean(!is.na(base_canciones$mb_country) | !is.na(base_canciones$mb_area)), 1), " %"),
+      paste0("Español ", round(100*mean(canciones_unicas_enr$idioma_cancion == "espanol", na.rm = TRUE), 1), " % · Inglés ", round(100*mean(canciones_unicas_enr$idioma_cancion == "ingles", na.rm = TRUE), 1), " % · Otro ", round(100*mean(canciones_unicas_enr$idioma_cancion == "otro", na.rm = TRUE), 1), " % · Instr. ", round(100*mean(canciones_unicas_enr$idioma_cancion == "instrumental", na.rm = TRUE), 1), " %"),
+      paste0("Mediana = ", round(100*stats::median(bp_lb$prop_ingles, na.rm = TRUE), 1), " % (RIC = ", round(100*stats::IQR(bp_lb$prop_ingles, na.rm = TRUE), 1), " pp; media ", round(100*mean(bp_lb$prop_ingles, na.rm = TRUE), 1), " %)"),
       paste0("Artistas esperados med. = ", round(stats::median(bp_lb$artistas_esperados_k30, na.rm = TRUE), 2), " | Shannon H med. = ", round(stats::median(bp_lb$shannon_generos, na.rm = TRUE), 3))
     )
   )
@@ -475,7 +481,7 @@ if (lb_ok) {
               "media_loudness", "med_loudness", "media_speechiness", "med_speechiness",
               "media_instrumentalness", "med_instrumentalness", "media_liveness", "med_liveness",
               "media_duracion_min", "mediana_duracion_min", "media_anio", "mediana_anio", "antiguedad_media",
-              "prop_explicito", "popularidad_media_sp", "media_dz_rank", "mediana_dz_rank",
+              "prop_explicito", "prop_ingles", "prop_espanol", "popularidad_media_sp", "media_dz_rank", "mediana_dz_rank",
               "artistas_esperados_k30", "shannon_generos", "shannon_generos_bruto")
   resumen_personas_num <- purrr::map_dfr(vars_p, function(v) {
     x <- bp_lb[[v]]
@@ -492,7 +498,52 @@ if (lb_ok) {
       Asimetria = calc_asimetria(x)
     )
   })
-  print(knitr::kable(resumen_personas_num, caption = "Tabla 2B. Distribución univariada de métricas musicales a nivel persona (n = 55): medias, DE, medianas, RIC y diversidad."))
+  print(knitr::kable(resumen_personas_num, caption = "Tabla 2B. Distribución univariada de métricas musicales a nivel persona (n = 55): medias, DE, medianas, RIC, idioma y diversidad."))
+
+  # Tabla 2C y Figura F2c: Distribución univariada de la variable Idioma de las canciones
+  etq_idm_lb <- c(
+    espanol = "Español", ingles = "Inglés", otro = "Otro idioma (K-Pop/Japonés/etc.)",
+    instrumental = "Instrumental", multilingue = "Multilingüe / Mixto", desconocido = "Desconocido"
+  )
+  t_idm_unicas <- canciones_unicas_enr |>
+    dplyr::mutate(idm_chr = dplyr::coalesce(tolower(trimws(idioma_cancion)), "desconocido")) |>
+    dplyr::count(idm_chr, name = "Pistas_unicas") |>
+    dplyr::mutate(Pct_unicas = paste0(round(100 * Pistas_unicas / sum(Pistas_unicas), 1), " %"))
+  t_idm_filas <- base_canciones |>
+    dplyr::mutate(idm_chr = dplyr::coalesce(tolower(trimws(idioma_cancion)), "desconocido")) |>
+    dplyr::count(idm_chr, name = "Registros_totales") |>
+    dplyr::mutate(Pct_registros = paste0(round(100 * Registros_totales / sum(Registros_totales), 1), " %"))
+  tab_idioma_desc <- t_idm_unicas |>
+    dplyr::left_join(t_idm_filas, by = "idm_chr") |>
+    dplyr::arrange(dplyr::desc(Pistas_unicas)) |>
+    dplyr::mutate(Idioma = dplyr::coalesce(unname(etq_idm_lb[idm_chr]), idm_chr)) |>
+    dplyr::select(Idioma, Pistas_unicas, Pct_unicas, Registros_totales, Pct_registros)
+  print(knitr::kable(tab_idioma_desc, caption = "Tabla 2C. Distribución univariada del idioma de las canciones (pistas únicas n = 2,301 vs. registros canción–persona n = 2,445)."))
+
+  pal_idm_f2c <- c(
+    "Español" = pal5$mid, "Inglés" = pal5$slate, "Otro idioma (K-Pop/Japonés/etc.)" = pal5$orange,
+    "Instrumental" = pal5$light, "Multilingüe / Mixto" = pal5$navy, "Desconocido" = "#CBD5E1"
+  )
+  df_idm_plot <- tab_idioma_desc |>
+    dplyr::mutate(
+      pct_val = Pistas_unicas / sum(Pistas_unicas),
+      Idioma = factor(Idioma, levels = rev(Idioma))
+    )
+  g_idm_univ <- ggplot(df_idm_plot, aes(x = Idioma, y = pct_val, fill = as.character(Idioma))) +
+    geom_col(width = 0.68) +
+    geom_text(aes(label = paste0(format(Pistas_unicas, big.mark = "."), " (", scales::percent(pct_val, accuracy = 0.1), ")")),
+              hjust = -0.08, size = 3.4, fontface = "bold", color = pal5$slate) +
+    coord_flip() +
+    scale_fill_manual(values = pal_idm_f2c, guide = "none") +
+    scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.24))) +
+    labs(
+      title = "El repertorio se divide casi por mitades entre español (45.8 %) e inglés (44.2 %)",
+      subtitle = paste0("Distribución univariada de idioma sobre ", format(nrow(canciones_unicas_enr), big.mark = ","), " canciones únicas (codificación manual completa)"),
+      x = NULL, y = "Porcentaje de pistas únicas"
+    ) +
+    tema_lb
+  guardar_fig_lb(g_idm_univ, "F2c_idioma_univariado", ancho = 8.8, alto = 4.2)
+  print(g_idm_univ)
 
   # F2a: Diagramas de caja de TODOS los rasgos de audio (acotados [0,1] y continuos)
   vars_01 <- c("danceability", "energy", "valence", "acousticness", "speechiness", "instrumentalness", "liveness")
@@ -736,10 +787,28 @@ if (lb_ok) {
     tema_lb +
     theme(axis.text.x = element_text(angle = 18, hjust = 1))
 
-  print(g_c1); print(g_c2); print(g_c3)
+  g_c4 <- bp_lb |>
+    dplyr::filter(!is.na(estrato_grp) & !is.na(prop_ingles)) |>
+    ggplot(aes(x = estrato_grp, y = prop_ingles, fill = estrato_grp)) +
+    geom_boxplot(alpha = 0.78, outlier.shape = NA, width = 0.55, color = pal5$slate) +
+    geom_jitter(width = 0.14, size = 2.2, alpha = 0.9, color = pal5$orange) +
+    scale_fill_manual(values = c(pal5$bg, pal5$light, pal5$mid), guide = "none") +
+    scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
+    labs(
+      title = "E1: La proporción de canciones en inglés es transversal entre estratos",
+      subtitle = paste0("Medianas: 51.6 % (1–2), 56.4 % (3) y 52.2 % (4–5) | Spearman rho = ",
+                        round(as.numeric(stats::cor.test(bp_lb$estrato_num, bp_lb$prop_ingles, method = "spearman", exact = FALSE)$estimate), 3),
+                        ", p = ",
+                        round(stats::cor.test(bp_lb$estrato_num, bp_lb$prop_ingles, method = "spearman", exact = FALSE)$p.value, 3)),
+      x = "Estrato agrupado", y = "Proporción en inglés"
+    ) +
+    tema_lb
+
+  print(g_c1); print(g_c2); print(g_c3); print(g_c4)
   guardar_fig_lb(g_c1, "F4a_estrato_tempo", ancho = 6.2, alto = 4.6)
   guardar_fig_lb(g_c2, "F4b_paradoja_horas_shannon", ancho = 6.8, alto = 4.6)
   guardar_fig_lb(g_c3, "F4c_confusion_ingreso_instrumento", ancho = 6.4, alto = 4.6)
+  guardar_fig_lb(g_c4, "F4d_estrato_ingles", ancho = 6.2, alto = 4.6)
 }
 ```
 
@@ -870,12 +939,12 @@ if (lb_ok) {
 
 ## Síntesis de Hallazgos, Limitaciones y Pregunta Abierta {#sec-lb-conclusiones}
 
-El diagnóstico transversal del Grupo 04 confirma que el gusto musical juvenil no responde de forma determinista al estrato o al ingreso: **el núcleo Pop–Urbano–Latino atraviesa todos los segmentos**, mientras la diferenciación social se manifiesta en matices rítmicos (`tempo` menor en estratos altos y músicos), acceso a formación instrumental (`100 %` en `> 6 SMMLV`), contracción de diversidad bajo escucha intensiva ($> 3\text{ h/día}$) y mayor apertura genérica entre estudiantes UNAL y listas evocadas de memoria.
+El diagnóstico transversal del Grupo 04 confirma que el gusto musical juvenil no responde de forma determinista al estrato o al ingreso: **el núcleo Pop–Urbano–Latino y la escucha bilingüe español–inglés (`45.8 %` y `44.2 %` de las `2,301` pistas únicas) atraviesan todos los estratos (`E1`: Spearman $\rho = -0.005, p = 0.972$) y grupos de práctica instrumental (`E3`: `52.2 %` vs. `53.0 %` en inglés, $p = 0.748$)**. La diferenciación social se manifiesta en matices rítmicos (`tempo` menor en estratos altos y músicos), acceso a formación instrumental (`100 %` en `> 6 SMMLV`), contracción de diversidad bajo escucha intensiva ($> 3\text{ h/día}$) y mayor apertura genérica y angloparlante entre estudiantes UNAL (`59.2 %` vs. `34.2 %` en inglés, $p = 0.056$).
 
 ### Limitaciones y reclutamiento
 
 1. **Muestreo no probabilístico por conveniencia:** Reclutamiento mediante redes cercanas de los cinco integrantes del grupo (ampliado intencionalmente a $n = 55$), generando concentración en jóvenes (`15–27` años), zona urbana (`94.5 %`), hombres (`61.8 %`) y estudiantes (`72.7 %`).
-2. **Vacío lingüístico y cobertura API:** Sin `data/codificacion_idioma.csv`, E1 y el brazo de idioma de E3 permanecen pendientes; ReccoBeats no cubre el `22.6 %` de pistas.
+2. **Cobertura API y criterio de codificación lingüística:** ReccoBeats no cubre el `22.6 %` de pistas (conservadas como `NA`); en `data/codificacion_idioma.csv` (`2,301` pistas) las canciones K-Pop con estribillos en inglés se asignaron a su idioma principal (`otro`) y queda `1` pista sin artista identificado (`desconocido`).
 3. **Listas ráfaga en Spotify:** El `41.2 %` de listas Spotify presenta compilación en $< 2\text{ h}$, reduciendo la diversidad observada frente a listas orgánicas.
 4. **Celdas dispersas y confusión:** En tablas de contingencia de ingreso por género el `93.3 %` de celdas esperadas es $< 5$, y el ingreso confunde el acceso a instrumentos musicales.
 
