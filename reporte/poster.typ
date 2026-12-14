@@ -365,6 +365,7 @@
 
 #show: doc => article(
   lang: "es",
+  font: ("Segoe UI",),
   toc_title: [Tabla de contenidos],
   toc_depth: 3,
   doc,
@@ -374,274 +375,428 @@
 #set page(
   width: 90cm,
   height: 120cm,
-  margin: (x: 2.0cm, y: 1.9cm),
-  fill: rgb("#EAF4FC"),
+  margin: (x: 1.9cm, y: 1.8cm),
+  fill: rgb("#121212"),
   numbering: none
 )
 #set text(
-  font: "Arial",
-  size: 26.5pt,
-  fill: rgb("#1E2A38"),
+  font: "Segoe UI",
+  size: 22pt,
+  fill: rgb("#E6E6E6"),
   lang: "es"
 )
-#set par(leading: 0.45em, spacing: 0.55em, justify: false)
+#set par(leading: 0.44em, spacing: 0.48em, justify: false)
 
-#let pal_ice    = rgb("#EAF4FC")
-#let pal_sky    = rgb("#A9D3F5")
-#let pal_blue   = rgb("#1F5FA8")
-#let pal_indigo = rgb("#1F1B4D")
-#let pal_slate  = rgb("#1E2A38")
-#let pal_orange = rgb("#FF6B2C")
-#let pal_muted  = rgb("#526071")
+#let col_fondo     = rgb("#121212")
+#let col_tarjeta   = rgb("#181818")
+#let col_flujo     = rgb("#202020")
+#let col_borde     = rgb("#2A2A2A")
+#let col_negro     = rgb("#000000")
+#let col_verde     = rgb("#1DB954")
+#let col_verde_osc = rgb("#0F6E31")
+#let col_pop       = rgb("#FF4FA3")
+#let col_asiatica  = rgb("#00C2C7")
+#let col_caso_bg   = rgb("#0E2A2B")
+#let col_blanco    = rgb("#FFFFFF")
+#let col_texto     = rgb("#E6E6E6")
+#let col_gris      = rgb("#B3B3B3")
 
-#let kpi_card(num, etq, fondo: pal_blue, es_split: false, n1: "", n2: "", num_size: 76pt) = {
+// Emblema vectorial de disco de vinilo (respaldo si no existe escudo_unal.png)
+#let emblema_vinilo(tam: 8.2cm) = box(width: tam, height: tam)[
+  #place(center + horizon, circle(radius: tam / 2, fill: rgb("#0B0B0B"), stroke: 2.2pt + col_verde))
+  #place(center + horizon, circle(radius: tam * 0.41, fill: none, stroke: 0.9pt + rgb("#2A2A2A")))
+  #place(center + horizon, circle(radius: tam * 0.33, fill: none, stroke: 0.9pt + rgb("#2A2A2A")))
+  #place(center + horizon, circle(radius: tam * 0.25, fill: none, stroke: 0.9pt + rgb("#2A2A2A")))
+  #place(center + horizon, circle(radius: tam * 0.17, fill: col_verde, stroke: 1.5pt + col_blanco))
+  #place(center + horizon, circle(radius: tam * 0.045, fill: col_negro))
+]
+
+// Barras vectoriales decorativas de ecualizador con los colores de los géneros
+#let barras_ecualizador() = {
+  let alturas = (2.0cm, 3.8cm, 5.6cm, 4.1cm, 6.8cm, 4.9cm, 3.1cm, 6.0cm, 3.9cm, 5.2cm, 3.4cm, 2.2cm)
+  let cols = (rgb("#FF4FA3"), rgb("#FFC300"), rgb("#FF7A00"), rgb("#9D4EDD"), rgb("#000000"), rgb("#00C2C7"), rgb("#8C8C8C"), rgb("#FF4FA3"), rgb("#FFC300"), rgb("#FF7A00"), rgb("#9D4EDD"), rgb("#000000"))
+  stack(
+    dir: ltr,
+    spacing: 0.28cm,
+    ..alturas.enumerate().map(((i, h)) => {
+      let c = cols.at(i)
+      let borde_b = if c == rgb("#000000") { 1.2pt + col_blanco } else { none }
+      align(bottom, rect(width: 0.40cm, height: h, radius: 0.20cm, fill: c, stroke: borde_b))
+    })
+  )
+}
+
+// Reproductor decorativo vectorial estilo Spotify
+#let barra_reproductor() = box(width: 100%, inset: (top: 4pt))[
+  #grid(
+    columns: (auto, 1fr, auto),
+    gutter: 0.65cm,
+    align: horizon,
+    box(width: 2.0cm, height: 2.0cm)[
+      #place(center + horizon, circle(radius: 1.0cm, fill: col_verde))
+      #place(center + horizon, dx: 0.08cm, polygon(fill: col_negro, (-0.30cm, -0.42cm), (-0.30cm, 0.42cm), (0.45cm, 0cm)))
+    ],
+    box(width: 100%, height: 1.1cm)[
+      #place(left + horizon, rect(width: 100%, height: 0.22cm, radius: 0.11cm, fill: rgb("#535353")))
+      #place(left + horizon, rect(width: 62%, height: 0.22cm, radius: 0.11cm, fill: col_verde))
+      #place(left + horizon, dx: 62% - 0.34cm, circle(radius: 0.34cm, fill: col_blanco, stroke: 1.5pt + col_negro))
+    ],
+    text(fill: col_gris, size: 17pt, weight: "bold")[55 · 2.292 pistas]
+  )
+]
+
+// Chip indicador de color por género musical
+#let chip_genero(nombre, color_chip, es_rock: false) = box(
+  fill: rgb("#202020"),
+  stroke: 1pt + col_borde,
+  radius: 0.45cm,
+  inset: (x: 0.48cm, y: 0.22cm),
+)[
+  #stack(
+    dir: ltr,
+    spacing: 0.32cm,
+    align(horizon, circle(
+      radius: 0.32cm,
+      fill: color_chip,
+      stroke: if es_rock { 1.8pt + col_blanco } else { none }
+    )),
+    align(horizon, text(fill: col_blanco, weight: "bold", size: 19pt)[#nombre])
+  )
+]
+
+#let tarjeta_editorial(titulo, cuerpo, acento: col_verde, fondo: col_tarjeta) = {
   rect(
     width: 100%,
     height: 100%,
     fill: fondo,
-    stroke: none,
-    radius: 0.45cm,
-    inset: (x: 0.85cm, y: 0.65cm),
+    stroke: (top: 5pt + acento, rest: 1.1pt + col_borde),
+    radius: 0.40cm,
+    inset: (x: 0.85cm, y: 0.70cm),
   )[
-    #align(left + horizon)[
-      #if es_split [
-        #text(font: "Arial", weight: "bold", size: num_size)[
-          #text(fill: white)[#n1] #text(fill: pal_sky)[|] #text(fill: pal_orange)[#n2]
-        ]
-      ] else [
-        #text(font: "Arial", fill: white, weight: "bold", size: num_size)[#num]
-      ]
-      #v(4pt)
-      #text(fill: pal_ice, size: 28pt)[#etq]
-    ]
-  ]
-}
-
-#let tarjeta_fig(ruta, titulo, interp, nota_pie, es_principal: false) = {
-  let borde = if es_principal { 2.8pt + pal_orange } else { 1.8pt + pal_indigo }
-  rect(
-    width: 100%,
-    height: 100%,
-    fill: white,
-    stroke: borde,
-    radius: 0.45cm,
-    inset: 0.72cm,
-  )[
-    #grid(
-      columns: 1fr,
-      rows: (auto, 1fr, auto),
-      row-gutter: 0.35cm,
-      text(fill: pal_blue, weight: "bold", size: if es_principal { 33pt } else { 30pt })[#titulo],
-      align(center + horizon)[#image(ruta, width: 100%, height: 100%, fit: "contain")],
-      [
-        #text(size: if es_principal { 27pt } else { 24.5pt }, fill: pal_slate)[#interp]
-        #v(3pt)
-        #text(size: 19.5pt, fill: pal_muted)[#nota_pie]
-      ]
-    )
-  ]
-}
-
-#let caja_texto(titulo, cuerpo, fondo: white, borde: pal_indigo, tit_col: pal_blue) = {
-  rect(
-    width: 100%,
-    height: 100%,
-    fill: fondo,
-    stroke: 1.8pt + borde,
-    radius: 0.45cm,
-    inset: 0.80cm,
-  )[
-    #text(fill: tit_col, weight: "bold", size: 32pt)[#titulo]
-    #v(10pt)
+    #text(fill: acento, weight: "bold", size: 27pt)[#titulo]
+    #v(5pt)
+    #line(length: 100%, stroke: 0.9pt + col_borde)
+    #v(7pt)
     #cuerpo
   ]
 }
 
-#let pill_m(txt, fondo: pal_ice, borde: pal_blue) = {
-  box(
-    fill: fondo,
-    stroke: 1.4pt + borde,
-    radius: 0.32cm,
-    inset: (x: 0.50cm, y: 0.32cm),
-  )[#text(size: 23.5pt, fill: pal_slate)[#txt]]
-}
-
-// ==================== MARCO EXTERIOR 90 x 120 cm VERTICAL (SIN VACÍOS) ====================
-#grid(
-  columns: 1fr,
-  rows: (auto, 8.6cm, 1fr, 12.6cm),
-  row-gutter: 0.90cm,
-
-  // 1. ENCABEZADO HERO (#1E2A38)
+#let tarjeta_figura(ruta, titulo, interp, nota, destacada: false, acento: col_verde) = {
+  let b_acento = if destacada { col_verde } else { acento }
   rect(
     width: 100%,
-    fill: pal_slate,
-    radius: 0.55cm,
-    inset: (x: 1.4cm, y: 1.15cm),
+    height: 100%,
+    fill: col_tarjeta,
+    stroke: (top: 5pt + b_acento, rest: 1.1pt + col_borde),
+    radius: 0.40cm,
+    inset: (x: 0.75cm, y: 0.62cm),
   )[
     #grid(
-      columns: (1fr, auto),
-      gutter: 1.2cm,
-      align: horizon,
+      columns: 1fr,
+      rows: (auto, 1fr, auto),
+      row-gutter: 0.30cm,
       [
-        #rect(fill: pal_orange, radius: 0.25cm, inset: (x: 0.65cm, y: 0.18cm))[
-          #text(fill: white, weight: "bold", size: 32pt)[G04]
+        #if destacada [
+          #box(fill: col_verde, radius: 0.18cm, inset: (x: 0.35cm, y: 0.11cm))[
+            #text(fill: col_negro, weight: "bold", size: 17pt)[HALLAZGO E1 · FIGURA PRINCIPAL]
+          ]
+          #h(0.35cm)
         ]
-        #v(10pt)
-        #text(font: "Arial", fill: white, weight: "bold", size: 80pt)[
-          #set par(leading: 0.32em)
-          A mayor estrato, música de menor tempo: idioma y género en 55 jóvenes colombianos
-        ]
-        #v(10pt)
-        #text(fill: pal_orange, weight: "bold", size: 34pt)[
-          ¿Suena tu playlist como tu hogar?
-        ]
-        #v(8pt)
-        #text(fill: pal_sky, size: 23.5pt)[
-          Estadística descriptiva y análisis exploratorio de datos (3006927) · Semestre 2026-2 · Universidad Nacional de Colombia
+        #text(fill: col_blanco, weight: "bold", size: if destacada { 27pt } else { 24pt })[#titulo]
+      ],
+      align(center + horizon)[#image(ruta, width: 100%, height: 100%, fit: "contain")],
+      [
+        #text(size: 20.5pt, fill: col_texto)[#interp]
+        #v(2pt)
+        #text(size: 17.5pt, fill: col_gris)[#nota]
+      ]
+    )
+  ]
+}
+
+#let paso_flujo(num, tit, desc, borde: col_verde) = {
+  rect(
+    width: 100%,
+    height: 100%,
+    fill: col_flujo,
+    stroke: 1.2pt + borde,
+    radius: 0.30cm,
+    inset: (x: 0.45cm, y: 0.38cm),
+  )[
+    #text(fill: col_verde, weight: "bold", size: 20pt)[#num · #tit]
+    #v(4pt)
+    #text(size: 18.5pt, fill: col_texto)[#desc]
+  ]
+}
+
+// Vinilos decorativos sutiles en esquinas inferiores (sin tapar contenido)
+#place(bottom + left, dx: -1.2cm, dy: 1.2cm, emblema_vinilo(tam: 4.0cm))
+#place(bottom + right, dx: 1.2cm, dy: 1.2cm, emblema_vinilo(tam: 4.0cm))
+
+// ==================== COMPOSICIÓN VERTICAL 90 x 120 cm (1 PÁGINA) ====================
+#grid(
+  columns: 1fr,
+  rows: (auto, 2.7cm, 3.8cm, 14.2cm, 1fr, 13.0cm),
+  row-gutter: 0.72cm,
+
+  // 1. ENCABEZADO OSCURO SPOTIFY + LOGO UNAL / VINILO + ECUALIZADOR + REPRODUCTOR
+  rect(
+    width: 100%,
+    fill: col_negro,
+    stroke: (bottom: 6pt + col_verde, rest: none),
+    radius: 0.45cm,
+    inset: (x: 1.3cm, y: 0.90cm),
+  )[
+    #grid(
+      columns: (auto, 1fr, auto),
+      gutter: 1.1cm,
+      align: horizon,
+      rect(fill: col_blanco, stroke: 2pt + col_verde, radius: 0.45cm, inset: 0.42cm)[#image("figuras/escudo_unal.png", height: 7.4cm)],
+      [
+        #text(fill: col_verde, weight: "bold", size: 21pt)[
+          Universidad Nacional de Colombia · Estadística Descriptiva y Análisis Exploratorio de Datos (3006927) · Semestre 2026-2 · Grupo 04 (G04)
         ]
         #v(4pt)
-        #text(fill: pal_ice, size: 23.5pt)[
-          Juan Sebastián Raigosa Gil · Thomas Ortiz Taborda · Dilan Steven Matute Ospina · Sebastián Vanegas Sánchez · Celeny Mamian
+        #text(fill: col_blanco, weight: "bold", size: 24pt)[
+          Trabajo final — ¿Cómo me caracteriza mi música preferida?
         ]
+        #v(6pt)
+        #text(fill: col_blanco, weight: "bold", size: 48pt)[
+          #set par(leading: 0.26em)
+          Idioma y género no varían por estrato: la captura, el tempo y perfiles atípicos distinguen más a los oyentes
+        ]
+        #v(8pt)
+        #text(fill: col_gris, size: 20.5pt)[
+          Juan Sebastián Raigosa Gil · Thomas Ortiz Taborda · Dilan Steven Matute Ospina · Sebastián Vanegas Sánchez · Seleny Mamian
+        ]
+        #v(6pt)
+        #barra_reproductor()
       ],
+      barras_ecualizador()
+    )
+  ],
+
+  // 2. CÓDIGO DE COLOR FIJO POR GÉNERO MUSICAL
+  rect(
+    width: 100%,
+    height: 100%,
+    fill: col_tarjeta,
+    stroke: 1.1pt + col_borde,
+    radius: 0.35cm,
+    inset: (x: 0.9cm, y: 0.35cm),
+  )[
+    #align(left + horizon)[
+      #stack(
+        dir: ttb,
+        spacing: 0.22cm,
+        text(fill: col_gris, weight: "bold", size: 17.5pt)[
+          Código de color fijo por género musical (Figs. 2 y 3 · turquesa = caso G04-P29):
+        ],
+        stack(
+          dir: ltr,
+          spacing: 0.55cm,
+          chip_genero("Pop", rgb("#FF4FA3"), es_rock: false),
+      chip_genero("Rap/Hip Hop", rgb("#FFC300"), es_rock: false),
+      chip_genero("Latino", rgb("#FF7A00"), es_rock: false),
+      chip_genero("Alternativo", rgb("#9D4EDD"), es_rock: false),
+      chip_genero("Rock", rgb("#000000"), es_rock: true),
+      chip_genero("Música Asiática", rgb("#00C2C7"), es_rock: false),
+      chip_genero("Otros géneros", rgb("#8C8C8C"), es_rock: false)
+        )
+      )
+    ]
+  ],
+
+  // 3. FRANJA DE CIFRAS CLAVE
+  rect(
+    width: 100%,
+    height: 100%,
+    fill: col_tarjeta,
+    stroke: (y: 1.6pt + col_borde),
+    inset: (x: 1.0cm, y: 0.35cm),
+  )[
+    #grid(
+      columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr),
+      gutter: 0.7cm,
+      align: center + horizon,
       [
-        #rect(fill: white, stroke: (paint: pal_sky, thickness: 2.2pt, dash: "dashed"), radius: 0.45cm, inset: 0.45cm)[
-          #align(center)[
-            #image("figuras/poster_qr_repo.png", width: 6.4cm)
-            #v(4pt)
-            #text(fill: pal_slate, weight: "bold", size: 17pt)[QR al repositorio de GitHub]
-          ]
-        ]
+        #text(fill: col_verde, weight: "bold", size: 44pt)[55 personas]
+        #v(2pt)
+        #text(fill: col_gris, size: 19.5pt)[11 estudiantes UNAL (tope 11) · 44 externos]
+      ],
+      line(angle: 90deg, length: 2.5cm, stroke: 1.2pt + col_borde),
+      [
+        #text(fill: col_blanco, weight: "bold", size: 44pt)[2.292 pistas]
+        #v(2pt)
+        #text(fill: col_gris, size: 19.5pt)[2.435 registros totales · 1.164 artistas]
+      ],
+      line(angle: 90deg, length: 2.5cm, stroke: 1.2pt + col_borde),
+      [
+        #text(fill: col_verde, weight: "bold", size: 42pt)[45,6 % · 44,3 %]
+        #v(2pt)
+        #text(fill: col_gris, size: 19.5pt)[Español e inglés en pistas únicas (100 % codificado)]
+      ],
+      line(angle: 90deg, length: 2.5cm, stroke: 1.2pt + col_borde),
+      [
+        #text(fill: col_blanco, weight: "bold", size: 44pt)[34 vs. 21]
+        #v(2pt)
+        #text(fill: col_gris, size: 19.5pt)[Listas Spotify (14 ráfaga) frente a declaradas]
       ]
     )
   ],
 
-  // 2. FRANJA KPI (4 COLUMNAS IGUALES COMO PDF)
+  // 4. FRANJA DE CONTEXTO: PREGUNTAS Y MUESTRA | DIAGRAMA DE DATOS, FUENTES Y MÉTODOS
   grid(
-    columns: (1fr, 1fr, 1fr, 1fr),
-    gutter: 0.9cm,
-    kpi_card("55", "personas"),
-    kpi_card("2.301", "canciones únicas"),
-    kpi_card("45,8 | 44,2 %", "español | inglés", num_size: 54pt),
-    kpi_card("", "Spotify | declarada", fondo: pal_indigo, es_split: true, n1: "34", n2: "21")
+    columns: (41%, 1fr),
+    gutter: 0.85cm,
+    tarjeta_editorial("Preguntas de investigación y muestra", [
+      #text(size: 20pt)[
+        *General:* ¿Las preferencias musicales cambian según el contexto socioeconómico del hogar y la formación musical? #linebreak()
+        *E1:* ¿Qué estratos presentan mayor proporción de canciones en inglés? #linebreak()
+        *E2:* ¿Los géneros predominantes varían según el ingreso mensual del hogar? #linebreak()
+        *E3:* ¿Cambian el idioma y el género según la práctica instrumental?
+        #v(4pt)
+        #text(size: 18pt, fill: col_gris)[_Trazabilidad: el 9 de diciembre se alinearon General, E2 y E3 a las columnas reales del formulario._]
+        #v(6pt)
+        *Reclutamiento:* Muestreo no probabilístico por conveniencia (conocidos, compañeros y abordaje en calle). Muestra ampliada autorizada hasta 55 participantes cumpliendo el máximo de 11 estudiantes UNAL (edad 15–27 años, 94,5 % urbana, 61,8 % hombres).
+      ]
+    ], acento: col_verde),
+    tarjeta_editorial("Diagrama de datos, fuentes de métricas y métodos", [
+      #grid(
+        columns: (1fr, auto, 1fr, auto, 1fr, auto, 1fr),
+        rows: (5.2cm, auto),
+        gutter: 0.35cm,
+        align: horizon,
+        paso_flujo("1", "Recolección", [Encuesta socioeconómica + 34 listas Spotify (Exportify) y 21 declaradas.], borde: col_verde),
+        text(fill: col_verde, weight: "bold", size: 30pt)[→],
+        paso_flujo("2", "APIs e Idioma", [Consulta con `httr2` y `jsonlite`; guardado en `data/raw/` e idioma manual.], borde: col_pop),
+        text(fill: col_verde, weight: "bold", size: 30pt)[→],
+        paso_flujo("3", "Nivel Persona", [Resumen por participante (`n = 55`) + rarefacción a `k = 30`.], borde: col_verde),
+        text(fill: col_verde, weight: "bold", size: 30pt)[→],
+        paso_flujo("4", "Análisis", [Spearman, Kruskal-Wallis, Wilcoxon, V de Cramér, ICC, PCA y Ward.], borde: col_asiatica),
+        grid.cell(colspan: 7)[
+          #v(4pt)
+          #rect(width: 100%, fill: col_flujo, stroke: 1pt + col_borde, radius: 0.25cm, inset: (x: 0.65cm, y: 0.42cm))[
+            #text(size: 18.5pt, fill: col_texto)[
+              *Fuente exacta de cada métrica:* *Spotify / Exportify* aporta IDs de pista, fecha de guardado y popularidad (`34` listas). *ReccoBeats* (`77,4 %` de pistas únicas; no equivale a Spotify) entrega los 9 rasgos acústicos. *Deezer* aporta ranking de popularidad, BPM, duración, explícito, año, ISRC y géneros de álbum (`91,1 %`). *MusicBrainz* aporta país/área del artista (`89,7 %`). *Grupo 04* clasificó manualmente las `2.301` pistas de `data/codificacion_idioma.csv`.
+            ]
+          ]
+        ]
+      )
+    ], acento: col_verde)
   ),
 
-  // 3. CUERPO CENTRAL 2 COLUMNAS (AMBAS 100% DE ALTURA 1fr)
+  // 5. GALERÍA PRINCIPAL DE RESULTADOS (5 FIGURAS EN R + TARJETA CASO ATÍPICO G04-P29)
   grid(
-    columns: (32.2%, 1fr),
-    gutter: 0.95cm,
-    // Columna izquierda
+    columns: 1fr,
+    rows: (27.5cm, 1fr),
+    row-gutter: 0.78cm,
+    // Subfila superior: E1 (Destacada) + E2
     grid(
-      columns: 1fr,
-      rows: (15.8cm, 23.6cm, 1fr),
-      row-gutter: 0.85cm,
-      caja_texto("Preguntas y muestra", [
-        #text(size: 26pt)[
-          *General:* ¿cambian las preferencias musicales con el contexto del hogar y la práctica instrumental?
-          #v(7pt)
-          *E1* estrato e inglés · *E2* ingreso y género · *E3* instrumento, idioma y género.
-          #v(7pt)
-          #emph[Replanteadas el 9 de diciembre (General, E2, E3).]
-          #v(7pt)
-          *Muestra:* 55 personas por conveniencia (11 de Universidad Nacional de Colombia). Sesgos: joven (15–27 años), urbana (94,5 %), mayoría hombres.
-        ]
-      ]),
-      caja_texto("Datos y métodos: fuente de cada métrica", [
-        #stack(dir: ttb, spacing: 0.38cm,
-          pill_m([Listas: Spotify (34) y declaradas (21)]),
-          pill_m([Cuestionario socioeconómico (F, J, T)]),
-          pill_m([↓ ID / puente ISRC (2.301 canciones)], fondo: white, borde: pal_sky),
-          pill_m([*ReccoBeats:* audio (77,4 %, no es Spotify)], fondo: white, borde: pal_orange),
-          pill_m([*Deezer:* popularidad, BPM, fecha, género], fondo: white, borde: pal_blue),
-          pill_m([*MusicBrainz:* país y área (90,1 %)], fondo: white, borde: pal_blue),
-          pill_m([*Idioma:* 2.301/2.301 pistas codificadas], fondo: white, borde: pal_orange),
-          pill_m([↓ Tabla por persona (n = 55)], fondo: white, borde: pal_sky),
-          pill_m([Spearman, Wilcoxon, V de Cramér, PCA], fondo: pal_ice, borde: pal_blue)
-        )
-      ]),
-      tarjeta_fig(
-        "figuras/poster_fig1_idioma_estrato.png",
-        "Fig. 1. E1: Idioma se comparte entre estratos",
-        "Español (45,8 %) e inglés (44,2 %) se equilibran; el inglés no varía con el estrato (ρ = -0,005, p = 0,972).",
-        "Figura hecha en R · n = 53"
+      columns: (57%, 1fr),
+      gutter: 0.85cm,
+      tarjeta_figura(
+        "figuras/poster_fig1_estrato_ingles.png",
+        "Fig. 1. La proporción de canciones en inglés no varía con el estrato (E1)",
+        "La dispersión dentro de cada estrato (RIC entre 47 y 57 pp) supera las diferencias entre medianas; también se observó menor tempo mediano a mayor estrato (ρ = -0,356, p = 0,0088).",
+        "Elaboración propia en R · Nivel persona · n = 53 válidos (estratos 1–5)",
+        destacada: true
+      ),
+      tarjeta_figura(
+        "figuras/poster_fig2_ingreso_genero.png",
+        "Fig. 2. Pop, rap y latino predominan transversalmente según ingreso (E2)",
+        "El 77,4 % se concentra entre 1 y 4 SMMLV; en > 6 SMMLV (n = 4) destaca música asiática por casos puntuales.",
+        "Elaboración propia en R (géneros Deezer) · n = 53 válidos",
+        acento: col_pop
       )
     ),
-    // Columna derecha
+    // Subfila inferior: E3 + Captura/ICC + PCA & Caso Atípico G04-P29
     grid(
-      columns: 1fr,
-      rows: (27.6cm, 1fr, 1fr),
-      row-gutter: 0.85cm,
-      tarjeta_fig(
-        "figuras/poster_fig3_estrato_tempo.png",
-        "Fig. 3. A mayor estrato, menor tempo mediano (figura principal)",
-        "De 120,5 a 113,1 BPM entre estratos 1–2 y 4–5 (ρ = -0,361, p = 0,0079).",
-        "Figura hecha en R · n = 53",
-        es_principal: true
+      columns: (1fr, 1fr, 1.04fr),
+      gutter: 0.85cm,
+      tarjeta_figura(
+        "figuras/poster_fig3_instrumento.png",
+        "Fig. 3. Sin brecha de idioma ni género por práctica instrumental (E3)",
+        "Inglés similar (p = 0,636) y géneros parecidos (V = 0,111); el tempo tampoco difiere (p = 0,056). La práctica varía de 31,6 % a 100,0 % según ingreso (confusión).",
+        "Elaboración propia en R · n = 55 (29 Sí vs. 26 No)",
+        acento: col_pop
+      ),
+      tarjeta_figura(
+        "figuras/poster_fig4_origen_diversidad.png",
+        "Fig. 4. Listas declaradas exhiben mayor diversidad de géneros que Spotify",
+        "Las listas en ráfaga (< 2 h, n = 14) concentran menos artistas distintos; ICC entre 0,009 y 0,329.",
+        "Elaboración propia en R (rarefacción k = 30) · n = 43 listas con género",
+        acento: col_verde
       ),
       grid(
-        columns: (1fr, 1fr),
-        gutter: 0.9cm,
-        tarjeta_fig(
-          "figuras/poster_fig4_ingreso_genero.png",
-          "Fig. 4. Pop, rap y latino aparecen en todos los ingresos",
-          "V de Cramér = 0,234; en más de 6 SMMLV solo hay 4 personas (24 % música asiática).",
-          "Figura hecha en R · n = 53"
+        columns: 1fr,
+        rows: (1fr, auto),
+        row-gutter: 0.58cm,
+        tarjeta_figura(
+          "figuras/poster_fig5_pca_atipico.png",
+          "Fig. 5. Perfiles acústicos multivariados (PCA y Ward)",
+          "Tres agrupamientos exploratorios; G04-P29 se separa del núcleo por su perfil sonoro y temático.",
+          "Elaboración propia en R · n = 55 personas",
+          acento: col_asiatica
         ),
-        tarjeta_fig(
-          "figuras/poster_fig5_instrumento_confusion.png",
-          "Fig. 5. Quienes tocan instrumento oyen menos tempo",
-          "116,7 frente a 120,1 BPM; inglés igual (52,2 vs. 53,0 %); ingreso e instrumento se confunden.",
-          "Figura hecha en R · n = 53"
-        )
-      ),
-      grid(
-        columns: (1fr, 1fr),
-        gutter: 0.9cm,
-        tarjeta_fig(
-          "figuras/poster_fig2_origen_rafaga.png",
-          "Fig. 2. Las listas declaradas son más diversas que las de Spotify",
-          "Shannon 1,615 frente a 1,470; las listas en ráfaga (< 2 h) repiten más artistas.",
-          "Figura hecha en R · n = 54"
-        ),
-        tarjeta_fig(
-          "figuras/poster_fig6_pca_clusters.png",
-          "Fig. 6. Tres arquetipos separan perfiles urbanos y acústicos",
-          "PCA con 65,0 % de varianza y clústeres de Ward. G04-P29: 46 de 50 canciones de música asiática.",
-          "Figura hecha en R · n = 55"
-        )
+        rect(
+          width: 100%,
+          fill: col_caso_bg,
+          stroke: (left: 6pt + col_asiatica, rest: 1.1pt + col_asiatica),
+          radius: 0.32cm,
+          inset: (x: 0.70cm, y: 0.52cm),
+        )[
+          #text(fill: col_asiatica, weight: "bold", size: 22pt)[Caso concreto atípico: G04-P29]
+          #v(4pt)
+          #text(size: 18.8pt, fill: col_texto)[
+            Participante mujer de 18 años en Medellin (estrato 3, hogar Más de 6 SMMLV, Spotify gratuita, más de 3 horas, tocó instrumento). En su lista de 50 canciones, *46 son de música asiática* y *43 están en otro idioma* (frente a 6 en inglés), lo que explica su peso aislado en el tramo de ingreso más alto.
+          ]
+        ]
       )
     )
   ),
 
-  // 4. FRANJA INFERIOR (4 TARJETAS IGUALADAS COMO PDF)
+  // 6. FRANJA INFERIOR: HALLAZGOS (VERDE SPOTIFY), LIMITACIONES, PREGUNTA ABIERTA Y QR SOBRE BLANCO
   grid(
-    columns: (1fr, 1fr, 1fr, 1fr),
-    gutter: 0.9cm,
-    rect(width: 100%, height: 100%, fill: pal_indigo, stroke: none, radius: 0.45cm, inset: 0.80cm)[
-      #text(fill: pal_orange, weight: "bold", size: 32pt)[Hallazgos principales]
-      #v(10pt)
-      #text(fill: white, size: 25.5pt)[
-        1. Idioma y género se comparten entre estratos (45,8 % esp. · 44,2 % ing.). #linebreak()
-        2. A mayor estrato, menor tempo (tendencia, no causa). #linebreak()
-        3. Quien toca instrumento oye menos tempo; ingreso e instrumento se confunden.
+    columns: (1.05fr, 1.05fr, 0.90fr, auto),
+    gutter: 0.85cm,
+    rect(width: 100%, height: 100%, fill: col_verde, radius: 0.40cm, inset: (x: 0.85cm, y: 0.68cm))[
+      #text(fill: col_negro, weight: "bold", size: 27pt)[Hallazgos principales]
+      #v(7pt)
+      #text(fill: col_negro, size: 20pt)[
+        *1.* No hay evidencia de diferencias de idioma inglés según estrato (ρ = -0,023) ni práctica instrumental (p = 0,636). #linebreak()
+        *2.* En E2 los géneros populares se comparten entre ingresos; solo destaca un patrón de menor tempo a mayor estrato (ρ = -0,356). #linebreak()
+        *3.* El método de captura influye en la diversidad medida (Shannon declarada 1,61 vs. Spotify 1,47).
       ]
     ],
-    caja_texto("Limitaciones", [
-      #text(size: 25.5pt)[
-        Muestra por conveniencia, joven (15–27) y urbana (94,5 %), sin estrato 6. ReccoBeats no cubre 22,6 % de las pistas. En E2, 93,3 % de celdas < 5; 1 pista en idioma desconocido.
+    tarjeta_editorial("Limitaciones del estudio", [
+      #text(size: 19pt)[
+        • Muestra por conveniencia, joven (15–27) y urbana (94,5 %), sin estrato 6 ni aleatorización. #linebreak()
+        • Celdas pequeñas en E2 (93,3 % esperadas < 5) y confusión entre ingreso, edad y captura. #linebreak()
+        • ReccoBeats no cubre 22,6 % de pistas únicas (dejadas como `NA`); temas K-Pop con estribillos en inglés se codificaron como `otro`; 1 pista en idioma `desconocido`.
       ]
-    ]),
-    caja_texto("Pregunta abierta", [
-      #text(size: 26pt)[
-        ¿Persiste la relación estrato–tempo en adultos de una muestra probabilística y aparece una brecha de idioma al controlar por edad y captura?
+    ], acento: col_pop),
+    tarjeta_editorial("Pregunta abierta futura", [
+      #text(size: 20pt)[
+        En una muestra probabilística de adultos con control explícito de edad, formación musical y método de captura, ¿persiste la ausencia de brechas idiomáticas por estrato o emerge una asociación en el tempo?
       ]
-    ]),
-    caja_texto("Fuentes", [
-      #text(size: 25.5pt)[
-        ReccoBeats, Deezer, MusicBrainz, Exportify (Ley 1622). Los rasgos de audio no equivalen a los de Spotify. Apoyo de IA en R, idioma y Typst validado por Grupo 04.
+    ], acento: col_asiatica),
+    rect(
+      width: 11.4cm,
+      height: 100%,
+      fill: col_blanco,
+      stroke: 2pt + col_verde,
+      radius: 0.40cm,
+      inset: 0.50cm,
+    )[
+      #align(center + horizon)[
+        #image("figuras/poster_qr_repo.png", width: 7.1cm)
+        #v(5pt)
+        #text(fill: col_fondo, weight: "bold", size: 19pt)[Repositorio reproducible]
+        #v(2pt)
+        #text(fill: rgb("#333333"), size: 14.2pt)[github.com/desarrollosebas/\nTrabajo_Spotify_G_S_T_O_M]
       ]
-    ])
+    ]
   )
 )
 

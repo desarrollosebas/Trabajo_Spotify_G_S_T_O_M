@@ -7,50 +7,196 @@ lang: es
 params:
   adquirir_datos: false
   usar_musicbrainz: true
-  # [NUEVO - 2026-12-09] Límites ampliados para escalar sin recortes de 10 a 100+ participantes
+  # Límites ampliados para escalar sin recortes de 10 a 100+ participantes
   max_canciones_deezer_busqueda: 1000
   max_artistas_mb: 1000
 format:
   html:
-    toc: false
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    toc-title: "Pistas del informe"
     number-sections: true
     embed-resources: true
-    theme: cosmo
+    theme: darkly
     page-layout: full
     fig-align: center
     include-in-header:
       - text: |
           <style>
           :root {
-            --pal-bg: #EAF4FC;
-            --pal-sky: #A9D3F5;
-            --pal-blue: #1F5FA8;
-            --pal-indigo: #1F1B4D;
+            --sp-bg: #121212;
+            --sp-card: #181818;
+            --sp-elev: #222222;
+            --sp-border: #2A2A2A;
+            --sp-green: #1DB954;
+            --sp-green-soft: rgba(29, 185, 84, 0.14);
+            --sp-pop: #FF4FA3;
+            --sp-cyan: #00C2C7;
+            --sp-gold: #FFC300;
+            --sp-purple: #9D4EDD;
+            --sp-text: #E8E8E8;
+            --sp-muted: #B3B3B3;
           }
           body {
-            color: var(--pal-indigo);
-            background-color: #FFFFFF;
+            color: var(--sp-text);
+            background-color: var(--sp-bg);
             font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-            line-height: 1.65;
+            line-height: 1.68;
           }
-          h1, h2, h3, h4 { color: var(--pal-indigo); font-weight: 700; }
-          h1 { color: var(--pal-indigo); border-bottom: 2px solid var(--pal-blue); padding-bottom: 0.35rem; margin-top: 2rem; font-weight: 800; }
-          h2 { color: var(--pal-blue); border-bottom: 1px solid var(--pal-sky); padding-bottom: 0.25rem; margin-top: 1.5rem; }
-          h3 { color: var(--pal-blue); border-left: 4px solid var(--pal-indigo); padding-left: 0.6rem; }
-          a { color: var(--pal-blue); text-decoration: none; }
-          a:hover { color: var(--pal-indigo); text-decoration: underline; }
-          /* Texto con ancho cómodo; tablas y gráficos aprovechan todo el ancho */
+          /* Encabezado tipo portada de playlist / álbum musical */
+          #title-block-header {
+            background: linear-gradient(135deg, #0B331B 0%, #141414 55%, #231129 100%);
+            border: 1px solid var(--sp-border);
+            border-bottom: 4px solid var(--sp-green);
+            border-radius: 16px;
+            padding: 2.1rem 2.3rem 1.7rem 2.3rem;
+            margin: 1rem 0 2rem 0;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+          }
+          #title-block-header .title {
+            color: #FFFFFF;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+          }
+          #title-block-header .subtitle {
+            color: var(--sp-green);
+            font-weight: 600;
+            font-size: 1.08rem;
+          }
+          #title-block-header .quarto-title-meta {
+            color: var(--sp-muted);
+            margin-top: 1.1rem;
+            padding-top: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+          }
+          #title-block-header .quarto-title-meta-heading {
+            color: var(--sp-green);
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+          }
+          /* Barra lateral de navegación (TOC) estilo Spotify */
+          #quarto-sidebar, nav#TOC {
+            background-color: #0E0E0E;
+            border-right: 1px solid var(--sp-border);
+            border-radius: 12px;
+            padding: 1rem 0.9rem;
+          }
+          #TOC .toc-title, #toc-title {
+            color: var(--sp-green);
+            font-weight: 800;
+            text-transform: uppercase;
+            font-size: 0.82rem;
+            letter-spacing: 0.08em;
+          }
+          #TOC a.nav-link {
+            color: var(--sp-muted);
+            border-left: 2px solid transparent;
+            transition: color 0.15s ease, border-color 0.15s ease;
+          }
+          #TOC a.nav-link:hover, #TOC a.nav-link.active {
+            color: #FFFFFF !important;
+            border-left-color: var(--sp-green) !important;
+            font-weight: 600;
+          }
+          /* Títulos y separadores */
+          h1, h2, h3, h4 { color: #FFFFFF; font-weight: 700; }
+          h1 {
+            border-bottom: 2px solid var(--sp-green);
+            padding-bottom: 0.4rem;
+            margin-top: 2.5rem;
+            font-weight: 800;
+          }
+          h2 {
+            color: var(--sp-green);
+            border-bottom: 1px solid var(--sp-border);
+            padding-bottom: 0.28rem;
+            margin-top: 1.8rem;
+          }
+          h3 {
+            color: var(--sp-pop);
+            border-left: 4px solid var(--sp-cyan);
+            padding-left: 0.65rem;
+          }
+          hr { border-color: var(--sp-border); opacity: 0.9; }
+          a { color: var(--sp-green); text-decoration: none; }
+          a:hover { color: var(--sp-pop); text-decoration: underline; }
+          code {
+            color: var(--sp-cyan);
+            background-color: var(--sp-elev);
+            padding: 0.12rem 0.35rem;
+            border-radius: 5px;
+          }
+          /* Bloques destacados y citas */
           main p, main ul, main ol, main blockquote, main .callout { max-width: 115ch; }
-          main .callout { background-color: var(--pal-bg); border-left: 4px solid var(--pal-blue); border-radius: 0 8px 8px 0; }
-          blockquote { background-color: var(--pal-bg); border-left: 4px solid var(--pal-indigo); padding: 0.7rem 1.05rem; color: var(--pal-indigo); border-radius: 0 8px 8px 0; }
-          /* Tablas compactas; si no caben, se desplazan horizontalmente */
+          main .callout {
+            background-color: var(--sp-card) !important;
+            border: 1px solid var(--sp-border) !important;
+            border-left: 5px solid var(--sp-green) !important;
+            border-radius: 0 12px 12px 0;
+            color: var(--sp-text);
+          }
+          main .callout-header {
+            background-color: var(--sp-green-soft) !important;
+            color: #FFFFFF !important;
+          }
+          blockquote {
+            background-color: var(--sp-card);
+            border-left: 4px solid var(--sp-pop);
+            padding: 0.8rem 1.15rem;
+            color: var(--sp-text);
+            border-radius: 0 10px 10px 0;
+          }
+          /* Tablas estilo playlist */
           .cell { overflow-x: auto; }
-          main table { font-size: 0.83rem; border-collapse: collapse; width: 100%; }
-          main table thead th { background-color: var(--pal-indigo); color: var(--pal-bg); white-space: nowrap; vertical-align: bottom; padding: 6px 8px; border-bottom: 3px solid var(--pal-blue); }
-          main table tbody tr:nth-child(even) { background-color: var(--pal-bg); }
-          main table td { vertical-align: top; border-bottom: 1px solid var(--pal-sky); padding: 5px 8px; }
-          main table caption { caption-side: top; text-align: left; font-weight: 700; color: var(--pal-blue); }
-          main img { max-width: 100%; height: auto; border: 1px solid var(--pal-sky); border-radius: 8px; box-shadow: 0 3px 10px rgba(31, 27, 77, 0.06); }
+          main table {
+            font-size: 0.85rem;
+            border-collapse: collapse;
+            width: 100%;
+            background-color: var(--sp-card);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 1.2rem;
+          }
+          main table thead th {
+            background-color: #0B0B0B;
+            color: var(--sp-green);
+            white-space: nowrap;
+            vertical-align: bottom;
+            padding: 8px 10px;
+            border-bottom: 2px solid var(--sp-green);
+            font-weight: 700;
+          }
+          main table tbody tr { background-color: var(--sp-card); transition: background-color 0.12s ease; }
+          main table tbody tr:nth-child(even) { background-color: #1D1D1D; }
+          main table tbody tr:hover { background-color: #262626; }
+          main table td {
+            vertical-align: top;
+            border-bottom: 1px solid var(--sp-border);
+            padding: 6px 10px;
+            color: var(--sp-text);
+          }
+          main table caption {
+            caption-side: top;
+            text-align: left;
+            font-weight: 700;
+            color: var(--sp-cyan);
+            padding-bottom: 0.35rem;
+          }
+          main img {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid var(--sp-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+          }
+          details summary {
+            color: var(--sp-green);
+            font-weight: 600;
+            cursor: pointer;
+          }
           </style>
 execute:
   echo: false
@@ -58,8 +204,23 @@ execute:
   message: false
 ---
 
+```{r}
+#| label: limpieza
+# Limpia el entorno conservando `params` (Quarto lo inyecta antes del primer chunk)
+# y crea los valores por defecto si ejecutas los bloques manualmente en la consola de Positron.
+rm(list = setdiff(ls(), "params"))
+if (!exists("params")) {
+  params <- list(
+    adquirir_datos = FALSE,
+    usar_musicbrainz = TRUE,
+    max_canciones_deezer_busqueda = 1000L,
+    max_artistas_mb = 1000L
+  )
+}
+```
+
 ::: {.callout-note title="Estado del proyecto e insumos integrados"}
-Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la base socioeconómica del formulario está integrada (`EDAED - Respuestas del estudio musical`) y las **2.301 canciones únicas** cuentan con codificación de idioma en `data/codificacion_idioma.csv`. Todo cruce social se evalúa exclusivamente a nivel persona ($n = 55$) bajo diseño exploratorio-descriptivo.
+Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la base socioeconómica del formulario está integrada (`EDAED - Respuestas del estudio musical`), las **2.292 canciones únicas retenidas** cuentan con cobertura del 100 % en `data/codificacion_idioma.csv` (catálogo completo de 2.301 filas auditadas) y se cumple la autorización docente de ampliación de muestra con **11 estudiantes UNAL** (`11 <= 11`). Todo cruce social se evalúa exclusivamente a nivel persona ($n = 55$) bajo diseño exploratorio-descriptivo.
 :::
 
 ---
@@ -126,16 +287,35 @@ ruta_mb        <- here::here("data", "raw", "musicbrainz")
 ruta_registro  <- here::here("data", "raw", "registro_consultas.csv")
 
 ruta_cuestionario <- here::here("data", "cuestionario.xlsx")
-# [NUEVO - 2026-12-09] Ruta alternativa al CSV real exportado desde Google Forms
+# Ruta alternativa al CSV real exportado desde Google Forms
 ruta_cuestionario_csv <- here::here("data", "EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv")
 ruta_idioma       <- here::here("data", "codificacion_idioma.csv")
 
 # Aseguramos existencia de subcarpetas crudas reales (sin crear fuentes no usadas)
 invisible(lapply(c(ruta_rb, ruta_dz, ruta_mb), dir.create, recursive = TRUE, showWarnings = FALSE))
 
-# Estética limpia alineada con la paleta institucional del estudio
-theme_set(theme_minimal(base_size = 11))
-paleta_grupo <- c("spotify" = "#1F1B4D", "declarada" = "#A9D3F5")
+# Estética oscura musical alineada con Spotify y la paleta por género del póster
+theme_set(
+  theme_minimal(base_size = 11) +
+    theme(
+      plot.background   = element_rect(fill = "#181818", color = NA),
+      panel.background  = element_rect(fill = "#181818", color = NA),
+      plot.title        = element_text(face = "bold", color = "#FFFFFF"),
+      plot.subtitle     = element_text(color = "#B3B3B3"),
+      plot.caption      = element_text(color = "#8C8C8C"),
+      strip.background  = element_rect(fill = "#242424", color = NA),
+      strip.text        = element_text(face = "bold", color = "#1DB954"),
+      axis.text         = element_text(color = "#E6E6E6"),
+      axis.title        = element_text(color = "#E6E6E6", face = "bold"),
+      panel.grid.major  = element_line(color = "#2A2A2A"),
+      panel.grid.minor  = element_blank(),
+      legend.background = element_rect(fill = "#181818", color = NA),
+      legend.key        = element_rect(fill = "#181818", color = NA),
+      legend.title      = element_text(color = "#FFFFFF", face = "bold"),
+      legend.text       = element_text(color = "#E6E6E6")
+    )
+)
+paleta_grupo <- c("spotify" = "#1DB954", "declarada" = "#FF4FA3")
 
 # Valores faltantes en las tablas: guion en lugar de "NA"
 options(knitr.kable.NA = "\u2014")
@@ -151,7 +331,6 @@ texto_md <- function(...) cat("\n\n", paste(..., sep = " "), "\n\n", sep = "")
 
 # Preguntas de investigación y matriz de operacionalización {#sec-preguntas}
 
-<!-- [NUEVO - 2026-12-09] Preguntas replanteadas para corresponder con las columnas reales del formulario (F, J, T); las canciones provienen de data/canciones/ (las Cols. Q–S están vacías) -->
 Las preguntas definidas por el **Grupo 04** (replanteadas el 2026-12-09 para alinearlas con las variables efectivamente medidas en el formulario aplicado `EDAED - Respuestas del estudio musical`) son:
 
 - **Pregunta general:** *¿Las preferencias musicales presentan diferencias según el contexto socioeconómico del hogar y la formación musical de las personas?* *(Variables del hogar: estrato Col. F, ingreso Col. J + práctica instrumental Col. T vs. canciones en `data/canciones/`)*
@@ -166,7 +345,7 @@ El diseño es estrictamente **exploratorio y descriptivo** (identificación de p
 ```{r}
 #| label: matriz-operacionalizacion
 
-# [NUEVO - 2026-12-09] Matriz actualizada a columnas reales A–U del formulario y escalable a 10–100+ participantes
+# Matriz actualizada a columnas reales A–U del formulario y escalable a 10–100+ participantes
 matriz_op <- tibble::tribble(
   ~Pregunta, ~Variables_necesarias, ~Tipo_estadistico, ~Fuente, ~Unidad_analisis, ~Calculo_o_resumen, ~Grafica_apropiada, ~Medida_asociacion, ~Limitaciones_clave,
   "General: Contexto socioeconómico, formación musical y preferencias",
@@ -222,7 +401,7 @@ La inspección empírica de `data/canciones/` identificó **cinco variantes real
 
 1. **CSV de Exportify en español** (`G04-P01.csv`, `G04-P04.csv`, `G04-P06.csv`, `G04-P09.csv`, entre otros): columnas con encabezados en español (`URI de la canción`, `Añadido en`, etc.); en varios archivos se detectó además el escape `\,` dentro de nombres (`Tyler\, The Creator`), y en `G04-P01.csv` el orden es **ascendente** de la más antigua a la más reciente.
 2. **CSV de Exportify en inglés** (`G04-P10.csv`, `G04-P12.csv`, entre otros): encabezados en inglés (`Track URI`, `Added At`, etc.) y orden **descendente**.
-3. **Excel de Exportify sin fila de encabezados** (`G04-P08.xlsx`): 50 canciones directamente desde la fila 1 (si no se usa `col_names = FALSE` se pierde la primera canción), y la columna 9 (`Fecha de lanzamiento`) mezcla fechas seriales numéricas de Excel con un año entero de 4 dígitos.
+3. **Exportación sin fila de encabezados** (originalmente detectada en `.xlsx` y estandarizada en `G04-P08.csv`, manteniendo soporte para `.xlsx`): 50 canciones directamente desde la fila 1 (si no se usa `col_names = FALSE` se pierde la primera canción), donde `Fecha de lanzamiento` puede mezclar fechas seriales de Excel con años de 4 dígitos.
 4. **Texto plano declarado** (con tabuladores y numeración, o con formato `Título- Artista`): algunos títulos contienen guiones (`Anti-Hero`), algunos artistas también (`Lorraine-dietrich`) y algunos archivos traen caracteres dañados por codificación (`Mańana`, `Castańo`).
 5. **CSV declarado estructurado desde capturas** (`G04-P07.csv`): contiene notas de verificación, posibles duplicados internos y URLs de Spotify.
 
@@ -1433,13 +1612,12 @@ base_canciones <- enriquecer_desde_crudos(canciones_participantes)
 
 ## Integración condicional del cuestionario y codificación de idioma
 
-<!-- [NUEVO - 2026-12-09] Integración estandarizada del formulario real (CSV o XLSX) con deduplicación auditable y manejo explícito de "Prefiero no responder" -->
 La base socioeconómica (`data/cuestionario.xlsx` o `data/EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv`) y la codificación manual del idioma (`data/codificacion_idioma.csv`) se integran automáticamente cuando existan en `data/`. **Nunca se infiere el idioma automáticamente por país ni por nombre de artista.**
 
 ```{r}
 #| label: cuestionario-e-idioma
 
-# [NUEVO - 2026-12-09] Detección automática de fuente de cuestionario (XLSX o CSV de Google Forms)
+# Detección automática de fuente de cuestionario (XLSX o CSV de Google Forms)
 ruta_cuestionario_activa <- dplyr::case_when(
   file.exists(ruta_cuestionario) ~ ruta_cuestionario,
   file.exists(ruta_cuestionario_csv) ~ ruta_cuestionario_csv,
@@ -1448,7 +1626,7 @@ ruta_cuestionario_activa <- dplyr::case_when(
 tiene_cuestionario <- !is.na(ruta_cuestionario_activa)
 tiene_idioma       <- file.exists(ruta_idioma)
 
-# [NUEVO - 2026-12-09] Función estandarizadora escalable para las columnas reales A–U (10 a 100+ registros)
+# Función estandarizadora escalable para las columnas reales A–U (10 a 100+ registros)
 estandarizar_cuestionario <- function(df_raw) {
   # Convertimos todo a texto para estandarizar sin errores de tipo entre CSV y XLSX
   df_chr <- df_raw |> dplyr::mutate(dplyr::across(dplyr::everything(), as.character))
@@ -1485,7 +1663,7 @@ estandarizar_cuestionario <- function(df_raw) {
       )),
       consiente = stringr::str_detect(tolower(dplyr::coalesce(acepta_participar, "")), "^s[ií]"),
       edad = suppressWarnings(as.numeric(edad_raw)),
-      # [NUEVO - 2026-12-09] No respuesta o "No sabe o no aplica" pasan a NA analítico sin imputar
+      # No respuesta o "No sabe o no aplica" pasan a NA analítico sin imputar
       estrato_num = ifelse(estrato_raw %in% as.character(1:6), as.integer(estrato_raw), NA_integer_),
       estrato = factor(estrato_num, levels = 1:6, ordered = TRUE),
       ingreso_hogar = factor(
@@ -1657,7 +1835,7 @@ if (!tiene_idioma) {
 
 ---
 
-# Diagnóstico de cobertura API y análisis estadístico descriptivo {#sec-analisis-preliminar}
+# Diagnóstico de cobertura API y análisis estadístico descriptivo {#sec-analisis-descriptivo}
 
 ## Cobertura de fuentes externas por origen de lista
 
@@ -1783,7 +1961,11 @@ $$R(k) = \frac{k \cdot \text{ICC}}{1 + (k - 1)\cdot \text{ICC}}$$
 #| fig-width: 10
 #| fig-height: 9
 
-metricas_icc <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness", "duracion_min", "popularidad_spotify", "dz_rank")
+metricas_icc <- c(
+  "danceability", "energy", "valence", "tempo", "acousticness",
+  "loudness", "speechiness", "instrumentalness", "liveness",
+  "duracion_min", "popularidad_spotify", "dz_rank"
+)
 
 tabla_icc <- purrr::map_dfr(metricas_icc, function(m) {
   sub <- base_canciones |>
@@ -1873,7 +2055,11 @@ ids_50 <- base_canciones |>
   dplyr::filter(n >= 50) |>
   dplyr::pull(codigo_persona)
 
-metricas_estab <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness", "duracion_min", "popularidad_spotify")
+metricas_estab <- c(
+  "danceability", "energy", "valence", "tempo", "acousticness",
+  "loudness", "speechiness", "instrumentalness", "liveness",
+  "duracion_min", "popularidad_spotify"
+)
 
 if (length(ids_50) >= 2) {
   sub_50 <- base_canciones |> dplyr::filter(codigo_persona %in% ids_50)
@@ -1958,7 +2144,7 @@ rarefaccion_persona <- base_canciones |>
     
     tibble::tibble(
       n_canciones_lista = n_p,
-      # [NUEVO - 2026-12-09] Bandera escalable para participantes con < 30 canciones
+      # Bandera escalable para participantes con < 30 canciones
       nota_tamano_lista = ifelse(n_p >= k_rar, "Completa (>= 30)", "Menor a 30 (< k)"),
       artistas_unicos_brutos = dplyr::n_distinct(art_vec),
       artistas_esperados_k30 = round(art_raref, 2),
@@ -2012,26 +2198,70 @@ resumen_por_persona <- base_canciones |>
   dplyr::group_modify(function(df_p, key) {
     mod_g <- calcular_moda_genero(df_p$dz_genero_principal)
     
-    # [NUEVO - 2026-12-09] Métricas de idioma por participante (regla estricta de E1/E3)
     idm <- tolower(trimws(dplyr::coalesce(df_p$idioma_cancion, "")))
     n_clasif_ling <- sum(idm %in% c("ingles", "espanol", "otro"))
     n_ing <- sum(idm == "ingles")
     n_esp <- sum(idm == "espanol")
+    n_otr <- sum(idm == "otro")
     n_inst_multi <- sum(idm %in% c("instrumental", "multilingue"))
     n_desc_idm <- sum(idm == "desconocido")
     
     prop_exp <- mean(df_p$explicito_ef, na.rm = TRUE)
+    antig_vec <- 2026 - df_p$anio_efectivo
+    stat_ok <- function(x, fn, d = 3) {
+      x <- x[!is.na(x)]
+      if (length(x) == 0L) return(NA_real_)
+      if (identical(fn, stats::sd) && length(x) < 2L) return(NA_real_)
+      round(fn(x), d)
+    }
     
     tibble::tibble(
       n_canciones = nrow(df_p),
-      mediana_duracion_min = round(stats::median(df_p$duracion_min, na.rm = TRUE), 2),
-      mediana_anio = round(stats::median(df_p$anio_efectivo, na.rm = TRUE), 0),
+      n_validas_audio = sum(!is.na(df_p$danceability)),
+      mediana_duracion_min = stat_ok(df_p$duracion_min, stats::median, 2),
+      mediana_anio = stat_ok(df_p$anio_efectivo, stats::median, 0),
+      antiguedad_media = stat_ok(antig_vec, mean, 2),
+      popularidad_media_dz = stat_ok(df_p$dz_rank, mean, 0),
+      popularidad_media_sp = stat_ok(df_p$popularidad_spotify, mean, 1),
       prop_explicito = ifelse(is.nan(prop_exp), NA_real_, round(prop_exp, 3)),
-      mediana_danceability = round(stats::median(df_p$danceability, na.rm = TRUE), 3),
-      mediana_energy = round(stats::median(df_p$energy, na.rm = TRUE), 3),
-      mediana_valence = round(stats::median(df_p$valence, na.rm = TRUE), 3),
-      mediana_tempo = round(stats::median(df_p$tempo, na.rm = TRUE), 1),
-      mediana_dz_rank = round(stats::median(df_p$dz_rank, na.rm = TRUE), 0),
+      # Media, mediana, DE y RIC para los 9 rasgos de audio de ReccoBeats
+      media_danceability = stat_ok(df_p$danceability, mean, 3),
+      mediana_danceability = stat_ok(df_p$danceability, stats::median, 3),
+      de_danceability = stat_ok(df_p$danceability, stats::sd, 3),
+      ric_danceability = stat_ok(df_p$danceability, stats::IQR, 3),
+      media_energy = stat_ok(df_p$energy, mean, 3),
+      mediana_energy = stat_ok(df_p$energy, stats::median, 3),
+      de_energy = stat_ok(df_p$energy, stats::sd, 3),
+      ric_energy = stat_ok(df_p$energy, stats::IQR, 3),
+      media_valence = stat_ok(df_p$valence, mean, 3),
+      mediana_valence = stat_ok(df_p$valence, stats::median, 3),
+      de_valence = stat_ok(df_p$valence, stats::sd, 3),
+      ric_valence = stat_ok(df_p$valence, stats::IQR, 3),
+      media_tempo = stat_ok(df_p$tempo, mean, 1),
+      mediana_tempo = stat_ok(df_p$tempo, stats::median, 1),
+      de_tempo = stat_ok(df_p$tempo, stats::sd, 1),
+      ric_tempo = stat_ok(df_p$tempo, stats::IQR, 1),
+      media_acousticness = stat_ok(df_p$acousticness, mean, 3),
+      mediana_acousticness = stat_ok(df_p$acousticness, stats::median, 3),
+      de_acousticness = stat_ok(df_p$acousticness, stats::sd, 3),
+      ric_acousticness = stat_ok(df_p$acousticness, stats::IQR, 3),
+      media_loudness = stat_ok(df_p$loudness, mean, 2),
+      mediana_loudness = stat_ok(df_p$loudness, stats::median, 2),
+      de_loudness = stat_ok(df_p$loudness, stats::sd, 2),
+      ric_loudness = stat_ok(df_p$loudness, stats::IQR, 2),
+      media_speechiness = stat_ok(df_p$speechiness, mean, 3),
+      mediana_speechiness = stat_ok(df_p$speechiness, stats::median, 3),
+      de_speechiness = stat_ok(df_p$speechiness, stats::sd, 3),
+      ric_speechiness = stat_ok(df_p$speechiness, stats::IQR, 3),
+      media_instrumentalness = stat_ok(df_p$instrumentalness, mean, 4),
+      mediana_instrumentalness = stat_ok(df_p$instrumentalness, stats::median, 4),
+      de_instrumentalness = stat_ok(df_p$instrumentalness, stats::sd, 4),
+      ric_instrumentalness = stat_ok(df_p$instrumentalness, stats::IQR, 4),
+      media_liveness = stat_ok(df_p$liveness, mean, 3),
+      mediana_liveness = stat_ok(df_p$liveness, stats::median, 3),
+      de_liveness = stat_ok(df_p$liveness, stats::sd, 3),
+      ric_liveness = stat_ok(df_p$liveness, stats::IQR, 3),
+      mediana_dz_rank = stat_ok(df_p$dz_rank, stats::median, 0),
       n_con_genero = mod_g$n_con_genero,
       genero_predominante = mod_g$genero_predominante,
       generos_modales = mod_g$generos_modales,
@@ -2040,16 +2270,16 @@ resumen_por_persona <- base_canciones |>
       n_idioma_clasificadas = n_clasif_ling,
       prop_ingles = ifelse(n_clasif_ling > 0L, round(n_ing / n_clasif_ling, 3), NA_real_),
       prop_espanol = ifelse(n_clasif_ling > 0L, round(n_esp / n_clasif_ling, 3), NA_real_),
+      prop_otro_idioma = ifelse(n_clasif_ling > 0L, round(n_otr / n_clasif_ling, 3), NA_real_),
       n_inst_multi = n_inst_multi,
       n_idioma_desconocido = n_desc_idm
     )
   }) |>
   dplyr::ungroup()
 
-# [NUEVO - 2026-12-09] Base única a nivel persona (listas enriquecidas + rarefacción + formulario)
 base_personas <- resumen_por_persona |>
   dplyr::left_join(
-    rarefaccion_persona |> dplyr::select(codigo_persona, nota_tamano_lista, artistas_esperados_k30, shannon_generos, shannon_generos_bruto),
+    rarefaccion_persona |> dplyr::select(codigo_persona, nota_tamano_lista, artistas_unicos_brutos, artistas_esperados_k30, shannon_generos, shannon_generos_bruto),
     by = "codigo_persona"
   )
 
@@ -2061,6 +2291,10 @@ if (tiene_cuestionario) {
   base_personas <- base_personas |>
     dplyr::inner_join(cuestionario, by = "codigo_persona")
 }
+
+# Nombres canónicos solicitados para las tablas a nivel canción y nivel persona
+canciones <- base_canciones
+personas  <- base_personas
 
 comp_origen <- resumen_por_persona |>
   dplyr::group_by(origen_lista) |>
@@ -2088,13 +2322,12 @@ knitr::kable(
 
 # Análisis del formulario y cumplimiento de objetivos {#sec-objetivos}
 
-<!-- [NUEVO - 2026-12-09] Sección escalable para n = 10 a n = 100+ participantes alineada con las preguntas replanteadas -->
 Este bloque integra el formulario socioeconómico estandarizado con la base musical por persona (`base_personas`). Cada subsección se adapta automáticamente al tamaño muestral disponible y reporta de forma transparente qué objetivos pueden evaluarse hoy y cuáles dependen de insumos aún pendientes.
 
 ```{r}
 #| label: utilidades-estadisticas-objetivos
 
-# [NUEVO - 2026-12-09] Helpers estadísticos con resguardo para muestras pequeñas o tablas dispersas
+# Helpers estadísticos con resguardo para muestras pequeñas o tablas dispersas
 cramer_v_seguro <- function(x, y) {
   ok <- !is.na(x) & !is.na(y)
   if (sum(ok) < 2L) {
@@ -2141,7 +2374,7 @@ agrupar_generos_para_cruce <- function(g_vec, max_cats = 6L) {
 #| fig-height: 5.5
 
 if (tiene_cuestionario) {
-  # [NUEVO - 2026-12-09] Reportar duplicados detectados y resueltos en Código del participante
+  # Reportar duplicados detectados y resueltos en Código del participante
   if (nrow(duplicados_cuestionario) > 0) {
     print(knitr::kable(
       duplicados_cuestionario |>
@@ -2170,7 +2403,7 @@ if (tiene_cuestionario) {
     caption = "Cobertura de listas musicales sobre los participantes únicos del formulario."
   ))
   
-  # [NUEVO - 2026-12-09] Perfil socioeconómico completo del formulario comparando quienes ya tienen lista vs. pendientes
+  # Perfil socioeconómico completo del formulario comparando quienes ya tienen lista vs. pendientes
   perfil_vars <- dplyr::bind_rows(
     cuestionario_estado |>
       dplyr::mutate(variable = "Estrato (Col. F)", categoria = dplyr::coalesce(as.character(estrato), estrato_raw)) |>
@@ -2223,7 +2456,7 @@ if (tiene_cuestionario) {
       geom_col() +
       facet_wrap(~ variable, scales = "free") +
       coord_flip() +
-      scale_fill_manual(values = c("Con lista musical" = "#1F5FA8", "Pendiente de lista" = "#A9D3F5"), name = "Estado") +
+      scale_fill_manual(values = c("Con lista musical" = "#1DB954", "Pendiente de lista" = "#535353"), name = "Estado") +
       labs(
         title = "Cobertura actual de listas musicales sobre el formulario aplicado",
         subtitle = paste0("Participantes únicos en formulario: ", nrow(cuestionario_estado),
@@ -2243,7 +2476,7 @@ if (tiene_cuestionario) {
 #| label: objetivo-e1-estrato-ingles
 #| results: asis
 
-# [NUEVO - 2026-12-09] Bloque E1 automático (requiere formulario + codificacion_idioma.csv)
+# Bloque E1 automático (requiere formulario + codificacion_idioma.csv)
 if (tiene_cuestionario && tiene_idioma) {
   df_e1 <- base_personas |>
     dplyr::filter(!is.na(estrato) & !is.na(prop_ingles))
@@ -2265,21 +2498,9 @@ if (tiene_cuestionario && tiene_idioma) {
     if (nrow(df_e1) >= 3L && dplyr::n_distinct(df_e1$estrato_num) >= 2L) {
       sp_e1 <- suppressWarnings(stats::cor.test(df_e1$estrato_num, df_e1$prop_ingles, method = "spearman", exact = FALSE))
       texto_md(paste0("Correlación de Spearman (estrato vs. proporción en inglés): rho = ",
-                      round(as.numeric(sp_e1$estimate), 3), "; n = ", nrow(df_e1)))
+                      round(as.numeric(sp_e1$estimate), 3), "; p = ", round(sp_e1$p.value, 3), "; n = ", nrow(df_e1),
+                      ". Las gráficas detalladas de E1 se presentan en la sección de visualizaciones por pregunta."))
     }
-    
-    print(
-      ggplot(df_e1, aes(x = estrato, y = prop_ingles)) +
-        geom_boxplot(fill = "#1F5FA8", alpha = 0.22, outlier.shape = NA, color = "#1F1B4D") +
-        geom_jitter(width = 0.15, size = 2.5, color = "#1F1B4D") +
-        scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
-        labs(
-          title = "E1: Proporción de canciones en inglés por estrato socioeconómico",
-          subtitle = paste0("n = ", nrow(df_e1), " participantes (unidad de análisis: persona)"),
-          x = "Estrato de la vivienda (Col. F)",
-          y = "Proporción de canciones en inglés"
-        )
-    )
   }
 } else {
   texto_md(paste0(
@@ -2297,7 +2518,7 @@ if (tiene_cuestionario && tiene_idioma) {
 #| label: objetivo-e2-ingreso-genero
 #| results: asis
 
-# [NUEVO - 2026-12-09] Bloque E2 ejecutable con los emparejados actuales y escalable a 100+
+# Bloque E2 ejecutable con los emparejados actuales y escalable a 100+
 if (tiene_cuestionario) {
   df_e2 <- base_personas |>
     dplyr::filter(!is.na(ingreso_hogar) & !is.na(genero_predominante)) |>
@@ -2327,20 +2548,6 @@ if (tiene_cuestionario) {
       "E2 V de Cramér = ", cv_e2$v, "; n = ", cv_e2$n,
       "; celdas esperadas < 5: ", cv_e2$celdas_bajas_pct, " %; nota: ", cv_e2$nota
     ))
-    
-    print(
-      ggplot(tabla_e2, aes(x = ingreso_hogar, y = n, fill = genero_cruce)) +
-        geom_col(position = "fill") +
-        scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-        coord_flip() +
-        labs(
-          title = "E2: Género musical predominante según ingreso mensual del hogar",
-          subtitle = paste0("n = ", nrow(df_e2), " participantes con dato válido"),
-          x = "Ingreso mensual total del hogar (Col. J)",
-          y = "Proporción dentro del tramo de ingreso",
-          fill = "Género predominante"
-        )
-    )
   } else {
     texto_md("Se requieren al menos 2 participantes con ingreso válido y género identificado para E2.")
   }
@@ -2353,7 +2560,7 @@ if (tiene_cuestionario) {
 #| label: objetivo-e3-instrumento
 #| results: asis
 
-# [NUEVO - 2026-12-09] Bloque E3 escalable: parte de género corre desde ya; parte de idioma se activa con codificacion_idioma.csv
+# Bloque E3 escalable: parte de género corre desde ya; parte de idioma se activa con codificacion_idioma.csv
 if (tiene_cuestionario) {
   df_e3_gen <- base_personas |>
     dplyr::filter(!is.na(practica_instrumental) & !is.na(genero_predominante)) |>
@@ -2381,19 +2588,6 @@ if (tiene_cuestionario) {
       "E3 (género vs. práctica instrumental binaria) V de Cramér = ", cv_e3$v,
       "; n = ", cv_e3$n, "; nota: ", cv_e3$nota
     ))
-    
-    print(
-      ggplot(tabla_e3_gen, aes(x = practica_instrumental_bin, y = n, fill = genero_cruce)) +
-        geom_col(position = "fill") +
-        scale_y_continuous(labels = scales::percent_format(accuracy = 1)) +
-        labs(
-          title = "E3: Género musical predominante según práctica instrumental",
-          subtitle = paste0("n = ", nrow(df_e3_gen), " participantes"),
-          x = "¿Toca o ha tocado algún instrumento musical? (Col. T)",
-          y = "Proporción de participantes",
-          fill = "Género predominante"
-        )
-    )
   }
   
   if (tiene_idioma) {
@@ -2410,19 +2604,6 @@ if (tiene_cuestionario) {
           .groups = "drop"
         )
       print(knitr::kable(res_e3_idm, caption = "E3: Proporción de canciones en inglés según práctica instrumental."))
-      
-      print(
-        ggplot(df_e3_idm, aes(x = practica_instrumental_bin, y = prop_ingles, fill = practica_instrumental_bin)) +
-          geom_boxplot(alpha = 0.35, outlier.shape = NA) +
-          geom_jitter(width = 0.15, size = 2.5) +
-          scale_y_continuous(labels = scales::percent_format(accuracy = 1), limits = c(0, 1)) +
-          guides(fill = "none") +
-          labs(
-            title = "E3: Proporción de canciones en inglés según práctica instrumental",
-            x = "¿Toca o ha tocado algún instrumento musical? (Col. T)",
-            y = "Proporción en inglés"
-          )
-      )
     }
   } else {
     texto_md("E3 (componente de idioma) pendiente de data/codificacion_idioma.csv.")
@@ -2436,7 +2617,7 @@ if (tiene_cuestionario) {
 #| label: objetivo-general-integrado
 #| results: asis
 
-# [NUEVO - 2026-12-09] Síntesis integral escalable a nivel persona (métricas acústicas, diversidad, género e idioma)
+# Síntesis integral escalable a nivel persona (métricas acústicas, diversidad, género e idioma)
 if (tiene_cuestionario && nrow(base_personas) >= 2L) {
   tabla_persona_completa <- base_personas |>
     dplyr::select(
@@ -2471,6 +2652,115 @@ if (tiene_cuestionario && nrow(base_personas) >= 2L) {
   ))
 } else {
   texto_md("Se requiere el formulario y al menos 2 participantes emparejados para generar la síntesis integral.")
+}
+```
+
+## Exploración multivariada: PCA y agrupamiento jerárquico de Ward {#sec-multivariado}
+
+Para sintetizar conjuntamente las dimensiones acústicas y de catálogo a nivel persona sin depender de cruces bivariados aislados, aplicamos **Análisis de Componentes Principales (PCA)** sobre matriz de correlaciones (variables centradas y estandarizadas, `scale. = TRUE`, dado que `tempo`, `loudness`, `duracion_min` y las proporciones están en unidades distintas) seguido de **agrupamiento jerárquico aglomerativo con enlace de Ward** (`method = "ward.D2"`, distancia euclidiana sobre las variables estandarizadas). Se seleccionaron 10 descriptores individuales con varianza positiva y cobertura completa en los participantes: `mediana_danceability`, `mediana_energy`, `mediana_valence`, `mediana_tempo`, `mediana_acousticness`, `mediana_loudness`, `mediana_speechiness`, `mediana_instrumentalness`, `mediana_duracion_min` y `prop_explicito`.
+
+```{r}
+#| label: exploracion-multivariada-pca-ward
+#| fig-width: 10
+#| fig-height: 5.4
+#| results: asis
+
+if (tiene_cuestionario && nrow(base_personas) >= 5L) {
+  vars_pca_inf <- c(
+    "mediana_danceability", "mediana_energy", "mediana_valence", "mediana_tempo",
+    "mediana_acousticness", "mediana_loudness", "mediana_speechiness", "mediana_instrumentalness",
+    "mediana_duracion_min", "prop_explicito"
+  )
+  df_pca_inf <- base_personas |>
+    dplyr::select(codigo_persona, origen_lista, estrato_num, practica_instrumental_bin, prop_ingles, dplyr::all_of(vars_pca_inf)) |>
+    dplyr::filter(stats::complete.cases(dplyr::across(dplyr::all_of(vars_pca_inf))))
+  
+  mat_num <- df_pca_inf |> dplyr::select(dplyr::all_of(vars_pca_inf))
+  # Descartar cualquier columna constante por seguridad
+  cols_var <- names(mat_num)[vapply(mat_num, function(z) stats::sd(z) > 0, logical(1))]
+  mat_num <- mat_num[, cols_var, drop = FALSE]
+  
+  pca_mod <- stats::prcomp(mat_num, center = TRUE, scale. = TRUE)
+  var_pct <- 100 * (pca_mod$sdev^2) / sum(pca_mod$sdev^2)
+  
+  tab_var_pca <- tibble::tibble(
+    Componente = paste0("PC", seq_along(var_pct)),
+    Desv_Estandar = round(pca_mod$sdev, 3),
+    Varianza_Pct = round(var_pct, 2),
+    Varianza_Acumulada_Pct = round(cumsum(var_pct), 2)
+  ) |> dplyr::slice(1:5)
+  print(knitr::kable(tab_var_pca, caption = paste0("PCA a nivel persona (n = ", nrow(df_pca_inf), "): varianza explicada por las primeras 5 componentes.")))
+  
+  tab_cargas_pca <- as.data.frame(round(pca_mod$rotation[, 1:3], 3))
+  tab_cargas_pca <- tibble::rownames_to_column(tab_cargas_pca, var = "Variable")
+  print(knitr::kable(tab_cargas_pca, caption = "Cargas factoriales (loadings) de las variables musicales en PC1, PC2 y PC3."))
+  
+  set.seed(semilla_proyecto)
+  dist_eucl <- stats::dist(scale(mat_num), method = "euclidean")
+  hc_ward <- stats::hclust(dist_eucl, method = "ward.D2")
+  grp_ward <- stats::cutree(hc_ward, k = 3)
+  cnt_w <- table(grp_ward)
+  etq_cl <- factor(
+    grp_ward,
+    levels = c("1", "2", "3"),
+    labels = c(
+      paste0("C1 Urbano-Pop (n=", cnt_w["1"], ")"),
+      paste0("C2 Acústico (n=", cnt_w["2"], ")"),
+      paste0("C3 Atmosférico (n=", cnt_w["3"], ")")
+    )
+  )
+  
+  # Dendrograma en paleta oscura
+  op_old <- graphics::par(bg = "#181818", col.axis = "#E6E6E6", col.lab = "#E6E6E6", col.main = "#FFFFFF", fg = "#B3B3B3", mar = c(4.5, 4.2, 3, 1))
+  graphics::plot(
+    hc_ward,
+    labels = df_pca_inf$codigo_persona,
+    cex = 0.65,
+    hang = -1,
+    col = "#1DB954",
+    main = "Dendrograma jerárquico de participantes (distancia euclidiana estandarizada, enlace de Ward)",
+    xlab = "Participantes (código anónimo)",
+    sub = "",
+    ylab = "Altura de fusión (Ward.D2)"
+  )
+  stats::rect.hclust(hc_ward, k = 3, border = c("#1DB954", "#FF4FA3", "#00C2C7"))
+  graphics::par(op_old)
+  
+  df_scores_inf <- dplyr::bind_cols(df_pca_inf, tibble::as_tibble(pca_mod$x[, 1:2]), cluster = etq_cl)
+  pt_p29 <- df_scores_inf |> dplyr::filter(codigo_persona == "G04-P29")
+  
+  g_pca_inf <- ggplot(df_scores_inf, aes(x = PC1, y = PC2, color = cluster, shape = origen_lista)) +
+    geom_hline(yintercept = 0, linetype = "dotted", color = "#4A4A4A") +
+    geom_vline(xintercept = 0, linetype = "dotted", color = "#4A4A4A") +
+    geom_point(size = 3.2, alpha = 0.92) +
+    geom_point(data = pt_p29, aes(x = PC1, y = PC2), inherit.aes = FALSE,
+               shape = 21, size = 6.8, stroke = 1.7, color = "#00C2C7", fill = NA) +
+    geom_label(data = pt_p29, aes(x = PC1, y = PC2, label = "G04-P29"),
+               inherit.aes = FALSE, nudge_y = 0.52, size = 3.5, fontface = "bold",
+               color = "#000000", fill = "#00C2C7", label.size = 0) +
+    scale_color_manual(values = c("#1DB954", "#F5F5F5", "#8AB4F8"), name = "Clúster (Ward)") +
+    scale_shape_manual(values = c("spotify" = 16, "declarada" = 17), name = "Origen") +
+    labs(
+      title = paste0("Plano principal PCA y clústeres de Ward (PC1 + PC2 = ", round(sum(var_pct[1:2]), 1), " % de varianza)"),
+      subtitle = "Los agrupamientos son exploratorios; G04-P29 resalta por su repertorio especializado en música asiática",
+      x = paste0("PC1 (", round(var_pct[1], 1), " %)"),
+      y = paste0("PC2 (", round(var_pct[2], 1), " %)")
+    )
+  print(g_pca_inf)
+  
+  res_clusters <- df_scores_inf |>
+    dplyr::group_by(cluster) |>
+    dplyr::summarise(
+      n = dplyr::n(),
+      pct_spotify = round(100 * mean(origen_lista == "spotify"), 1),
+      pct_instrumento = round(100 * mean(practica_instrumental_bin == "Sí", na.rm = TRUE), 1),
+      mediana_ingles = round(100 * stats::median(prop_ingles, na.rm = TRUE), 1),
+      mediana_energy = round(stats::median(mediana_energy), 3),
+      mediana_acousticness = round(stats::median(mediana_acousticness), 3),
+      mediana_tempo = round(stats::median(mediana_tempo), 1),
+      .groups = "drop"
+    )
+  print(knitr::kable(res_clusters, caption = "Perfil descriptivo de los tres agrupamientos exploratorios de Ward."))
 }
 ```
 
@@ -2636,24 +2926,17 @@ sessionInfo()
 
 ---
 
-## Anexo: Pósteres científicos del proyecto {#sec-anexo-poster}
+## Anexo: Póster científico del proyecto {#sec-anexo-poster}
 
-Como producto final de síntesis visual, el proyecto incluye dos versiones del póster científico en R y Typst (paleta `#EAF4FC`, `#A9D3F5`, `#1F5FA8`, `#1F1B4D`, `#1E2A38` y `#FF6B2C`), integrando los resultados completos de idioma:
+Como producto final de síntesis visual, el proyecto presenta su póster científico oficial en R y Typst (paleta oscura inspirada en Spotify `#121212`, `#181818`, `#1DB954` con un color fijo por género musical: Pop `#FF4FA3`, Rock `#000000`, Rap/Hip Hop `#FFC300`, Latino `#FF7A00`, Alternativo `#9D4EDD`, Música Asiática `#00C2C7`, Otros `#8C8C8C`), integrando los resultados completos de idioma y todas las métricas reproducibles desde código:
 
-- **Póster vertical (90 × 120 cm):** [`reporte/poster.qmd`](poster.qmd) → [`poster_vertical.pdf`](poster_vertical.pdf) / [`poster.pdf`](poster.pdf)
-- **Póster horizontal (120 × 90 cm):** [`reporte/poster_horizontal.qmd`](poster_horizontal.qmd) → [`poster_horizontal.pdf`](poster_horizontal.pdf)
+- **Póster vertical oficial (90 × 120 cm):** [`reporte/poster.qmd`](poster.qmd) → [`poster.pdf`](poster.pdf)
 
-### Póster científico vertical (90 × 120 cm)
-
-![Póster vertical del Grupo 04 (90 × 120 cm) con la variable idioma integrada.](figuras/poster_vertical_preview.png){width="100%"}
-
-### Póster científico horizontal (120 × 90 cm)
-
-![Póster horizontal del Grupo 04 (120 × 90 cm) con la variable idioma integrada.](figuras/poster_horizontal_preview.png){width="100%"}
+![Póster científico del Grupo 04 (90 × 120 cm) con estética oscura, colores por género y cifras 100 % reproducibles desde R.](figuras/poster_preview.png){width="100%"}
 
 ---
 
 ## Anexo: Declaración de uso de herramientas de IA {#sec-anexo-ia}
 
-- **Herramientas empleadas (Grupo 04):** el grupo usó asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), completar la clasificación lingüística por título y artista (`data/codificacion_idioma.csv`, sin reglas frágiles por país), incorporar los gráficos de idioma, actualizar el análisis descriptivo, maquetar en Typst los pósteres vertical y horizontal y auditar la consistencia numérica. El grupo verificó manualmente las métricas y los resultados reproducidos.
+- **Herramientas empleadas (Grupo 04):** el grupo usó asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), completar la clasificación lingüística por título y artista (`data/codificacion_idioma.csv`, sin reglas frágiles por país), incorporar los gráficos de idioma, actualizar el análisis descriptivo, maquetar en Typst el póster científico oficial (90 × 120 cm) y auditar la consistencia numérica. El grupo verificó manualmente las métricas y los resultados reproducidos.
 - **Límites éticos y verificación:** no se generaron datos sintéticos ni se alteraron los archivos crudos de las APIs o del formulario; todas las cifras y pruebas fueron validadas tras la ejecución reproducible en R.

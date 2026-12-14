@@ -1,6 +1,6 @@
 # Gráficas complementarias por pregunta {#sec-graficas}
 
-> **Módulo complementario en R:** Estas figuras acompañan los bloques E1, E2 y E3 de [`01_trabajo_final.html`](01_trabajo_final.html) y se integran en [`informe_general_resultados.html`](informe_general_resultados.html). Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
+> **Módulo complementario en R:** Estas figuras acompañan los bloques E1, E2 y E3 de [`01_trabajo_final.html`](01_trabajo_final.html). Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
 
 ```{r}
 #| label: graf-preparacion
@@ -68,21 +68,27 @@ dir.create(dir_figs, showWarnings = FALSE, recursive = TRUE)
 # "Inglés" primero para arrancar en la línea base 0 % de las barras apiladas
 etiquetas_idioma <- c(ingles = "Inglés", espanol = "Español", multilingue = "Mixto",
                       otro = "Otro", instrumental = "Instrumental")
-pal_idioma <- c("Inglés" = "#1F5FA8", "Español" = "#1F1B4D", "Mixto" = "#A9D3F5",
-                "Otro" = "#EAF4FC", "Instrumental" = "#CBD5E1")
-pal_instrumento <- c("#A9D3F5", "#1F1B4D")
+pal_idioma <- c("Inglés" = "#1DB954", "Español" = "#FF4FA3", "Mixto" = "#9D4EDD",
+                "Otro" = "#00C2C7", "Instrumental" = "#FFC300")
+pal_instrumento <- c("#535353", "#1DB954")
 
 tema_graf <- theme_minimal(base_size = 11) +
   theme(
+    plot.background = element_rect(fill = "#181818", color = NA),
+    panel.background = element_rect(fill = "#181818", color = NA),
     plot.title.position = "plot",
-    plot.title = element_text(face = "bold", color = "#1F1B4D"),
-    plot.subtitle = element_text(color = "#1F5FA8"),
-    strip.background = element_rect(fill = "#EAF4FC", color = NA),
-    strip.text = element_text(face = "bold", color = "#1F1B4D"),
-    axis.text = element_text(color = "#1F1B4D"),
-    axis.title = element_text(color = "#1F1B4D"),
-    panel.grid.major = element_line(color = "#EAF4FC"),
-    panel.grid.minor = element_blank()
+    plot.title = element_text(face = "bold", color = "#FFFFFF"),
+    plot.subtitle = element_text(color = "#B3B3B3"),
+    strip.background = element_rect(fill = "#242424", color = NA),
+    strip.text = element_text(face = "bold", color = "#1DB954"),
+    axis.text = element_text(color = "#E6E6E6"),
+    axis.title = element_text(color = "#E6E6E6"),
+    panel.grid.major = element_line(color = "#2A2A2A"),
+    panel.grid.minor = element_blank(),
+    legend.background = element_rect(fill = "#181818", color = NA),
+    legend.key = element_rect(fill = "#181818", color = NA),
+    legend.title = element_text(color = "#FFFFFF", face = "bold"),
+    legend.text = element_text(color = "#E6E6E6")
   )
 
 con_n <- function(x) {
@@ -93,7 +99,7 @@ con_n <- function(x) {
 
 guardar_fig <- function(g, nombre, ancho = 8, alto = 5) {
   ggplot2::ggsave(file.path(dir_figs, paste0(nombre, ".png")), g,
-                  width = ancho, height = alto, dpi = 300, bg = "white")
+                  width = ancho, height = alto, dpi = 300, bg = "#181818")
   invisible(g)
 }
 
@@ -162,10 +168,10 @@ graf_idiomas <- function(grupo, titulo) {
   comp_por(canciones_g, {{ grupo }}, idioma) |>
     dplyr::mutate(idioma = factor(idioma, levels = rev(names(pal_idioma)))) |>
     ggplot(aes({{ grupo }}, p, fill = idioma)) +
-    geom_col(width = 0.68, color = "white", linewidth = 0.25) +
-    geom_text(aes(label = pct_etq(p), color = idioma %in% c("Español", "Inglés")),
+    geom_col(width = 0.68, color = "#181818", linewidth = 0.35) +
+    geom_text(aes(label = pct_etq(p), color = idioma %in% c("Mixto")),
               position = position_stack(vjust = 0.5), size = 3.2, fontface = "bold") +
-    scale_color_manual(values = c("FALSE" = "#1F1B4D", "TRUE" = "#EAF4FC"), guide = "none") +
+    scale_color_manual(values = c("FALSE" = "#000000", "TRUE" = "#FFFFFF"), guide = "none") +
     scale_fill_manual(values = pal_idioma, breaks = names(pal_idioma)) +
     scale_y_continuous(labels = scales::percent) +
     labs(title = titulo, subtitle = "Composición promedio (cada persona pesa igual; Inglés en la base)",
@@ -180,14 +186,14 @@ graf_generos_calor <- function(grupo, titulo) {
     dplyr::ungroup()
 
   ggplot(d_calor, aes(genero, {{ grupo }}, fill = p)) +
-    geom_tile(color = "white", linewidth = 0.7) +
+    geom_tile(color = "#181818", linewidth = 0.7) +
     geom_tile(data = dplyr::filter(d_calor, es_modal),
-              fill = NA, color = "#1F1B4D", linewidth = 1.1) +
+              fill = NA, color = "#FF4FA3", linewidth = 1.2) +
     geom_text(aes(label = scales::percent(p, accuracy = 1), color = p >= 0.17), size = 3.2, fontface = "bold") +
-    scale_color_manual(values = c("FALSE" = "#1F1B4D", "TRUE" = "#EAF4FC"), guide = "none") +
-    scale_fill_gradientn(colors = c("#EAF4FC", "#A9D3F5", "#1F5FA8", "#1F1B4D")) +
+    scale_color_manual(values = c("FALSE" = "#E6E6E6", "TRUE" = "#000000"), guide = "none") +
+    scale_fill_gradientn(colors = c("#202020", "#164A29", "#1DB954", "#6CE091")) +
     guides(fill = "none") +
-    labs(title = titulo, subtitle = "% promedio de cada género (Deezer); recuadro oscuro = género modal por tramo",
+    labs(title = titulo, subtitle = "% promedio de cada género (Deezer); recuadro rosado = género modal por tramo",
          x = NULL, y = NULL) +
     tema_graf +
     theme(axis.text.x = element_text(angle = 35, hjust = 1), panel.grid = element_blank())
@@ -207,7 +213,7 @@ graf_generos_barras <- function(grupo, titulo) {
     ggplot(aes(genero, p, fill = {{ grupo }})) +
     geom_col(position = position_dodge(width = 0.8), width = 0.75) +
     geom_text(aes(label = scales::percent(p, accuracy = 1), group = {{ grupo }}),
-              position = position_dodge(width = 0.8), hjust = -0.15, size = 3, color = "#1F1B4D") +
+              position = position_dodge(width = 0.8), hjust = -0.15, size = 3, color = "#E6E6E6") +
     scale_y_continuous(labels = scales::percent, expand = expansion(mult = c(0, 0.16))) +
     scale_fill_manual(values = pal_instrumento) +
     coord_flip() +
@@ -256,9 +262,9 @@ if (hay_idioma_g) {
     dplyr::summarise(media = mean(prop_ingles), .groups = "drop") |>
     dplyr::mutate(categoria = factor(categoria, levels = niveles_cat)) |>
     ggplot(aes(media, categoria)) +
-    geom_segment(aes(x = 0, xend = media, yend = categoria), color = "#A9D3F5", linewidth = 0.9) +
-    geom_point(size = 3.2, color = "#1F5FA8") +
-    geom_text(aes(label = scales::percent(media, accuracy = 1)), hjust = -0.4, size = 3.2, color = "#1F1B4D") +
+    geom_segment(aes(x = 0, xend = media, yend = categoria), color = "#2F5E41", linewidth = 0.9) +
+    geom_point(size = 3.2, color = "#1DB954") +
+    geom_text(aes(label = scales::percent(media, accuracy = 1)), hjust = -0.4, size = 3.2, color = "#FFFFFF") +
     facet_grid(variable ~ ., scales = "free_y", space = "free_y") +
     scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
     labs(title = "Panorama: % promedio de canciones en inglés",
@@ -300,8 +306,8 @@ if (hay_idioma_g) {
   g1_box <- personas_g |>
     dplyr::filter(!is.na(estrato_g), !is.na(prop_ingles)) |>
     ggplot(aes(estrato_g, prop_ingles)) +
-    geom_boxplot(fill = "#EAF4FC", color = "#1F1B4D", width = 0.48, outlier.shape = NA) +
-    geom_jitter(width = 0.14, size = 2.2, alpha = 0.75, color = "#1F5FA8") +
+    geom_boxplot(fill = "#1DB954", alpha = 0.25, color = "#1DB954", width = 0.48, outlier.shape = NA) +
+    geom_jitter(width = 0.14, size = 2.2, alpha = 0.85, color = "#FFFFFF") +
     scale_y_continuous(labels = scales::percent, limits = c(0, 1)) +
     labs(title = "E1. Proporción de canciones en inglés según estrato",
          subtitle = "Mediana, rango intercuartílico (RIC) y distribución por participante",
@@ -364,27 +370,5 @@ if (hay_genero_g) {
   print(g3b)
 } else {
   texto_md("Pendiente: géneros de Deezer (renderizar una vez con adquirir_datos: true).")
-}
-```
-
-```{r}
-#| label: graf-estilo-standalone
-#| echo: false
-#| results: asis
-
-if (isTRUE(es_standalone_graf) && knitr::is_html_output()) {
-  cat('
-<style>
-:root { --pal-bg: #EAF4FC; --pal-sky: #A9D3F5; --pal-blue: #1F5FA8; --pal-indigo: #1F1B4D; }
-body { color: #1F1B4D; background-color: #FFFFFF; font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; line-height: 1.65; }
-main.content, body > main { max-width: 1020px; margin: 0 auto; }
-h1 { color: #1F1B4D; font-weight: 800; border-bottom: 2px solid #1F5FA8; padding-bottom: 0.35rem; margin-top: 1.5rem; }
-h2 { color: #1F5FA8; font-weight: 700; border-bottom: 1px solid #A9D3F5; padding-bottom: 0.25rem; margin-top: 1.5rem; }
-a { color: #1F5FA8; text-decoration: none; }
-a:hover { color: #1F1B4D; text-decoration: underline; }
-blockquote { background-color: #EAF4FC; border-left: 4px solid #1F5FA8; padding: 0.75rem 1.1rem; color: #1F1B4D; border-radius: 0 8px 8px 0; }
-img { max-width: 100%; height: auto; border: 1px solid #A9D3F5; border-radius: 8px; box-shadow: 0 3px 10px rgba(31, 27, 77, 0.06); }
-</style>
-')
 }
 ```
