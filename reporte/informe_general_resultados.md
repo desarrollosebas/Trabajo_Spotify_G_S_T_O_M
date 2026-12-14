@@ -611,7 +611,7 @@ Antes de interpretar cualquier patrón sustantivo, la auditoría integral sobre 
 
 ::: {.caja-critica}
 - **Asimetría de cobertura entre APIs musicales:** Sobre las $2{,}445$ filas retenidas (tope de $50$ canciones por persona), **Deezer** ofrece la cobertura más robusta —**$95.5\ \%$** en ranking de popularidad (`dz_rank`) y **$91.2\ \%$** en género principal de álbum—, tras validar $645$ de $710$ búsquedas de listas declaradas y descartar $65$ emparejamientos de baja similitud léxica para evitar falsos positivos. **MusicBrainz** cubre el **$90.1\ \%$** en país o área del artista, mientras **ReccoBeats** alcanza un **$77.4\ \%$** de completitud acústica ($1{,}892$ pistas: $77.2\ \%$ en Spotify y $77.8\ \%$ en declaradas mediante puente ISRC recuperado vía Deezer), preservando el $22.6\ \%$ faltante como `NA` sin imputar.
-- **Brecha lingüística operativa (bloqueo temporal de E1 y brazo idiomático de E3):** La plantilla reproducible `data/plantilla_codificacion_idioma.csv` consolida las $2{,}301$ canciones únicas con `0` filas clasificadas hasta el corte actual (y las columnas Q–S vacías). Dado que el protocolo prohíbe inferir el idioma por país o artista, la **Pregunta Específica 1 (E1)** y la dimensión lingüística de **E3** quedan programáticamente listas pero **en espera empírica** hasta completar `data/codificacion_idioma.csv`.
+- **Codificación lingüística completada (`data/codificacion_idioma.csv`):** Las $2{,}301$ canciones únicas ($2{,}445$ registros canción–persona) fueron clasificadas en **español ($1{,}054$; $45.8\ \%$)**, **inglés ($1{,}016$; $44.2\ \%$)**, **otro idioma ($168$; $7.3\ \%$)**, **instrumental ($53$; $2.3\ \%$)**, **multilingüe ($9$; $0.4\ \%$)** y **desconocido ($1$; $0.04\ \%$)**, evitando inferir idioma por país del artista. Con ello quedan resueltas empíricamente la **Pregunta Específica 1 (E1)** y el componente idiomático de **E3**.
 - **Artefacto conductual de "listas ráfaga" en Spotify:** Al revisar los sellos temporales (`added_at`) de las $34$ listas exportadas desde Spotify, **$14$ participantes ($41.2\ \%$)** registran amplitudes inferiores a $2$ horas (`0.00` a `1.35` h), revelando compilación manual en una sola sesión bajo sesgo de disponibilidad inmediata.
 - **Depuración auditable y trazabilidad de preguntas:** El formulario acumuló $57$ respuestas válidas con consentimiento; tras resolver el envío duplicado de `G04-P11` conservando el más reciente (`10/12/2026`), quedaron $56$ códigos únicos, de los cuales `G04-P56` carece de lista musical asociada, consolidando **$n = 55$ personas pareadas**. Asimismo, se documenta que el **9 de diciembre de 2026** se ajustaron las preguntas **General**, **E2** y **E3** para alinearlas con las columnas **F** (estrato), **J** (ingreso) y **T** (práctica instrumental) efectivamente medidas en el formulario.
 - **Repertorio compartido y anomalías puntuales sin alteración de crudos:** Apenas **$132$ de $2{,}301$ pistas ($5.7\ \%$)** aparecen en dos o más participantes ($12$ compartidas por $3$ personas y $120$ por $2$). Se preservan sin manipulación: `G04-P33` con $25$ canciones declaradas ($< 30$, excluida de rarefacción $k = 30$), `G04-P53` con contradicción entre tipo de cuenta (*Gratuita*) y canciones guardadas (*"No utilizo Spotify"*, tratada como declarada), y $2$ no respuestas en estrato ($3.6\ \%$) y $2$ en ingreso ($3.6\ \%$), tratadas como `NA`.
@@ -745,9 +745,9 @@ Antes de interpretar cualquier patrón sustantivo, la auditoría integral sobre 
     </tr>
     <tr>
       <td><strong>Codificación de idioma</strong></td>
-      <td>0 / 2,301 pistas únicas clasificadas en <code>codificacion_idioma.csv</code></td>
-      <td style="text-align:center;"><span class="dot dot-navy">●</span></td>
-      <td>Bloqueo temporal para E1 y componente idiomático de E3</td>
+      <td>2,301 / 2,301 pistas únicas (45.8 % esp. · 44.2 % ing. · 7.3 % otro)</td>
+      <td style="text-align:center;"><span class="dot dot-steel">●</span></td>
+      <td>Habilita E1 y E3; mediana personal de inglés = 52.2 %</td>
     </tr>
     <tr>
       <td><strong>Diversidad y época (k = 30)</strong></td>
@@ -795,7 +795,12 @@ En **hábitos digitales y variables propias del grupo**, el acceso combina **Pre
 El examen conjunto de ReccoBeats, Deezer y MusicBrainz revela un **ecosistema sonoro contemporáneo, vocal y de alta energía**, con fuerte contraste entre la variabilidad extrema de pistas individuales y la compresión de promedios al agregar por persona:
 
 - **Pistas únicas ($n = 2{,}301$):** Predominan danzabilidad (**mediana `0.661`**, media `0.635`, DE `0.156`, RIC `0.223`, asimetría `-0.46`), energía (**`0.699`**, media `0.672`, RIC `0.272`, `-0.63`), valencia (**`0.575`**, RIC `0.400`, `-0.20`), tempo (**`119.08 BPM`**, media `121.67`, RIC `43.00`, `+0.54`), sonoridad (**`-6.215 dB`**, `-2.90`) y duración (**`3.61 min`**, RIC `1.08`). Por el contrario, `instrumentalness` (`mediana 0.000`, asimetría `+3.68`), `speechiness` (`0.052`, `+2.55`), `liveness` (`0.124`, `+2.14`) y `acousticness` (`0.158`, `+1.01`) muestran marcada asimetría positiva hacia colas de nicho. El repertorio es reciente (año mediano **`2017`**, Q25 `2009`, Q75 `2023`, rango `1959–2026`) y vigente (`popularidad_spotify` mediana `70`; `dz_rank` `504,626`).
-- **Cartografía de géneros y países:** Deezer concentra **Pop** ($518$ pistas únicas), **Rap/Hip Hop** ($338$), **Latino** ($323$), **Alternativo** ($290$), **Rock** ($174$), **Música Asiática** ($124$), **Reggaetón** ($85$), **Electro** ($77$), **R&B** ($65$), **Dance** ($63$), **Películas/Juegos** ($51$) y **Música Mexicana** ($38$). MusicBrainz ancla el origen en **Estados Unidos** ($520$, $22.6\ \%$), **Puerto Rico** ($274$, $11.9\ \%$), **Colombia** ($238$, $10.3\ \%$), **Reino Unido** ($166$, $7.2\ \%$) y **Corea del Sur** ($129$, $5.6\ \%$), seguidos por México ($90$) y Canadá ($73$).
+- **Cartografía de géneros, idiomas y países:** En idioma (`data/codificacion_idioma.csv`), el repertorio único se reparte entre **español ($1{,}054$; $45.8\ \%$)** e **inglés ($1{,}016$; $44.2\ \%$)**, seguidos por **otro idioma ($168$; $7.3\ \%$)**, **instrumental ($53$; $2.3\ \%$)**, **multilingüe ($9$)** y **desconocido ($1$)**. Deezer concentra **Pop** ($518$ pistas únicas), **Rap/Hip Hop** ($338$), **Latino** ($323$), **Alternativo** ($290$), **Rock** ($174$), **Música Asiática** ($124$), **Reggaetón** ($85$), **Electro** ($77$), **R&B** ($65$), **Dance** ($63$), **Películas/Juegos** ($51$) y **Música Mexicana** ($38$). MusicBrainz ancla el origen en **Estados Unidos** ($520$, $22.6\ \%$), **Puerto Rico** ($274$, $11.9\ \%$), **Colombia** ($238$, $10.3\ \%$), **Reino Unido** ($166$, $7.2\ \%$) y **Corea del Sur** ($129$, $5.6\ \%$), seguidos por México ($90$) y Canadá ($73$).
+
+<a id="ilustracion-2b"></a>
+<div class="ilustracion-titulo">Ilustración 2B. Distribución univariada del idioma de las canciones (n = 2,301 pistas únicas)</div>
+
+![](figuras/F2c_idioma_univariado.png)
 - **Compresión ecológica a nivel persona ($n = 55$):** Al resumir por participante (medias, DE, medianas y RIC en la `Tabla 2B` del documento técnico), la media de `media_danceability` es **`0.635`** (DE `0.065`; mediana de medianas `0.649`), `media_energy` **`0.672`** (DE `0.071`; mediana `0.702`), `media_valence` **`0.569`** (DE `0.108`; mediana `0.567`), `mediana_tempo` **`119.60 BPM`** (RIC `11.85`) y `prop_explicito` **`0.143`** (RIC `0.180`, rango `0.000`–`0.820`).
 
 <a id="ilustracion-3"></a>
@@ -867,7 +872,12 @@ Las brechas emergen en la **diversidad rarefactada ($k = 30$)**:
 
 #### Cruces principales a nivel persona ($n = 55$)
 
-- **E1 (Estrato socioeconómico e idioma / acústica):** El cálculo definitivo del porcentaje en inglés depende de culminar `data/codificacion_idioma.csv`. No obstante, al cruzar el estrato agrupado ($n = 53$ válidos) con las métricas de audio surge una relación negativa nítida con el **tempo mediano** (Spearman **$\rho = -0.361$, $p = 0.0079$**): estratos `1–2` ($n = 22$) escuchan ritmos más rápidos (**`120.5 BPM`**), seguidos por estrato `3` ($n = 20$, **`117.3 BPM`**) y estratos `4–5` ($n = 11$, **`113.1 BPM`**).
+- **E1 (Estrato socioeconómico e idioma / acústica):** Con las $2{,}301$ canciones únicas codificadas ($n = 53$ válidos en estrato), **no se observa relación monotónica entre el estrato y la proporción en inglés** (Spearman **$\rho = -0.005$, $p = 0.972$**; Kruskal–Wallis $p = 0.900$): los estratos `1–2` ($n = 22$, mediana **`51.6 %`**), `3` ($n = 20$, **`56.4 %`**) y `4–5` ($n = 11$, **`52.2 %`**) comparten niveles muy cercanos de escucha angloparlante. En cambio, al cruzar el estrato agrupado con el **tempo mediano** surge una relación negativa nítida (Spearman **$\rho = -0.361$, $p = 0.0079$**): estratos `1–2` escuchan ritmos más rápidos (**`120.5 BPM`**), seguidos por estrato `3` (**`117.3 BPM`**) y estratos `4–5` (**`113.1 BPM`**).
+
+<a id="ilustracion-7b"></a>
+<div class="ilustracion-titulo">Ilustración 7B. E1: Proporción de canciones en inglés por estrato socioeconómico agrupado (n = 53)</div>
+
+![](figuras/F4d_estrato_ingles.png)
 - **E2 (Ingreso mensual del hogar y género predominante):** Sobre $n = 53$ válidos ($2$ NR), la relación ingreso $\times$ género modal arroja **V de Cramér descriptiva `0.234`** ($93.3\ \%$ de celdas esperadas $< 5$). El **Pop** domina los tramos intermedios (`40.9 %` modal en `1–2 SMMLV`, `36.8 %` en `2–4 SMMLV` y `75.0 %` en `4–6 SMMLV`), mientras `< 1 SMMLV` ($n = 4$) se inclina en peso medio hacia **Alternativo** (`31 %`) y Pop (`29 %`), y en `> 6 SMMLV` ($n = 4$) desaparece el Pop modal (`0` listas; `8 %` de peso) frente a **Música Asiática** (`24 %`) y **Alternativo** (`19 %`).
 
 ::: {.par-editorial}
@@ -884,7 +894,7 @@ El mapa de calor muestra que el consumo musical no se fragmenta en guetos estanc
 :::
 :::
 
-- **E3 (Práctica instrumental, género y confusión económica):** En la comparación binaria ($n = 29$ con práctica vs. $n = 26$ sin práctica), el género modal casi no difiere (**V de Cramér = `0.111`**; Pop lidera con `37.9 %` vs. `34.6 %`). Sin embargo, al separar los tres niveles, el **$40.0\ \%$ ($4/10$) de quienes tocan actualmente** converge en **Alternativo**, y el grupo con experiencia instrumental escucha canciones con **tempo mediano significativamente menor (`116.7` vs. `120.1 BPM`, Wilcoxon $p = 0.0466$)**.
+- **E3 (Práctica instrumental, género, idioma y confusión económica):** En la comparación binaria ($n = 29$ con práctica vs. $n = 26$ sin práctica), tampoco difieren ni el género modal (**V de Cramér = `0.111`**; Pop lidera con `37.9 %` vs. `34.6 %`) ni la proporción de canciones en inglés (**`52.2 %`** vs. **`53.0 %`**, Wilcoxon $p = 0.748$). Sin embargo, al separar los tres niveles, el **$40.0\ \%$ ($4/10$) de quienes tocan actualmente** converge en **Alternativo**, y el grupo con experiencia instrumental escucha canciones con **tempo mediano significativamente menor (`116.7` vs. `120.1 BPM`, Wilcoxon $p = 0.0466$)**.
 
 ::: {.caja-alerta}
 **Alerta metodológica de confusión (Ingreso $\times$ Instrumento):** El **$100\ \%$ ($4/4$) en `> 6 SMMLV`** y el **$75\ \%$ ($3/4$) en `4–6 SMMLV`** tocan o han tocado instrumento, frente a solo **$31.6\ \%$ ($6/19$) en `2–4 SMMLV`**. Parte de las diferencias atribuidas a formación musical co-varían con el capital económico del hogar.
@@ -965,13 +975,13 @@ Extremo derecho de PC1 (`G04-P03` y `G04-P35`). Única agrupación con instrumen
 ### Síntesis de hallazgos estructurales
 
 1. **La identidad musical reside más en la época y la masividad que en la física acústica aislada:** La varianza intrapersonal domina la danzabilidad, energía y tempo (ICC $< 0.16$), mientras que la antigüedad del repertorio (ICC `0.260`) y la jerarquía de popularidad en Deezer (`0.327`) separan de forma mucho más estable a unos oyentes de otros.
-2. **Transversalidad masiva con fisuras rítmicas y de diversidad:** El eje Pop–Urbano–Latino atraviesa casi todos los estratos e ingresos, pero los estratos más altos y quienes han tenido práctica instrumental prefieren ritmos ligeramente más pausados, los estudiantes UNAL muestran mayor diversidad genérica y los oyentes intensivos ($> 3\text{ h/día}$) se cierran en repertorios más recientes y homogéneos.
+2. **Transversalidad masiva con fisuras rítmicas y de diversidad:** Tanto el eje Pop–Urbano–Latino como la escucha bilingüe español–inglés (`45.8 %` y `44.2 %`) atraviesan los estratos (`E1`: $\rho = -0.005, p = 0.972$) y la práctica instrumental (`E3`: $p = 0.748$). Las diferencias sociales aparecen en el tempo (menor en estratos altos y músicos), la mayor presencia de inglés y diversidad genérica en estudiantes UNAL (`59.2 %` vs. `34.2 %`, $p = 0.056$; Shannon `1.645` vs. `1.470`) y la contracción de variedad bajo escucha intensiva ($> 3\text{ h/día}$).
 3. **El método importa en la diversidad, no en el promedio acústico:** Recordar canciones favoritas produce promedios de energía, valencia y baile casi idénticos a los exportados por Spotify, pero infla la variedad de géneros y artistas frente a la exportación reciente —y especialmente frente a las listas armadas en ráfaga ($< 2\text{ h}$)—.
 
 ### Limitaciones y reclutamiento
 
 - **Muestreo no probabilístico por conveniencia:** El reclutamiento mediante redes cercanas de los cinco integrantes del grupo (ampliado intencionalmente a $n = 55$) concentra jóvenes urbanos (`94.5 %`), hombres (`61.8 %`) y estudiantes (`72.7 %`), limitando la generalización hacia adultos mayores o zonas rurales dispersas ($n = 3$).
-- **Incompletitud de fuentes y bloqueo lingüístico actual:** El $22.6\ \%$ de pistas sin rasgos en ReccoBeats y la ausencia pendiente de `data/codificacion_idioma.csv` dejan abiertas las hipótesis idiomáticas de **E1** y **E3**.
+- **Incompletitud de ReccoBeats y criterio lingüístico:** El $22.6\ \%$ de pistas sin rasgos en ReccoBeats se mantiene como `NA`; en `data/codificacion_idioma.csv`, los temas K-Pop con estribillos cortos en inglés se asignaron a su idioma principal (`otro`) y persiste $1$ pista sin artista identificado (`desconocido`).
 - **Confusión socioeconómica y baja potencia en tablas cruzadas:** Con $n = 55$, los cruces de contingencia género $\times$ ingreso acumulan $93.3\ \%$ de celdas esperadas $< 5$, y la fuerte concentración de práctica instrumental en ingresos altos ($100\ \%$ en $> 6\text{ SMMLV}$) impide aislar el efecto puro de la formación musical frente al privilegio económico del hogar.
 
 

@@ -58,8 +58,8 @@ execute:
   message: false
 ---
 
-::: {.callout-warning title="Aviso de etapa del proyecto (PRELIMINAR)"}
-Ya se recibieron las 55 listas musicales (G04-P01 a G04-P55) y la base socioeconómica está integrada (CSV exportado de Google Forms). Los resultados sobre idioma dependen de completar la codificación manual en `data/codificacion_idioma.csv`; mientras esté incompleta, deben interpretarse como **preliminares**.
+::: {.callout-note title="Estado del proyecto e insumos integrados"}
+Ya se recibieron las 55 listas musicales pareadas (`G04-P01` a `G04-P55`), la base socioeconómica del formulario está integrada (`EDAED - Respuestas del estudio musical`) y las **2.301 canciones únicas** cuentan con codificación de idioma en `data/codificacion_idioma.csv`. Todo cruce social se evalúa exclusivamente a nivel persona ($n = 55$) bajo diseño exploratorio-descriptivo.
 :::
 
 ---
@@ -2478,3 +2478,92 @@ if (tiene_cuestionario && nrow(base_personas) >= 2L) {
 {{< include _graficas.qmd >}}
 
 {{< include _analisis_resultados.qmd >}}
+
+{{< include poster.qmd >}}
+
+## Conclusiones
+
+El análisis es exploratorio: describe patrones y propone hipótesis, pero no prueba causalidad. Todo cruce con variables sociales se hizo a nivel persona (n = 55).
+
+### Hallazgos por pregunta
+
+- **Pregunta general.** El gusto musical juvenil no depende de forma determinista del estrato ni del ingreso. El núcleo Pop–Urbano–Latino y el bilingüismo español–inglés (45,8 % y 44,2 % de las 2.301 canciones únicas) atraviesan todos los segmentos; las diferencias sociales se ven en matices (tempo, formación instrumental, diversidad).
+- **E1 (estrato e inglés).** Con las 2.301 pistas únicas codificadas en `data/codificacion_idioma.csv`, la proporción individual de canciones en inglés es transversal entre estratos (`n = 53` válidos; mediana 51,6 % en estratos 1–2, 56,4 % en estrato 3 y 52,2 % en estratos 4–5; Spearman rho = −0,005, p = 0,972; Kruskal-Wallis p = 0,900). La diferencia social aparece en el **tempo mediano**, que baja al subir el estrato (rho = −0,361, p = 0,008; de 120,5 a 113,1 BPM).
+- **E2 (ingreso y género).** El Pop, el Rap/Hip Hop y el Latino aparecen en todos los tramos de ingreso (V de Cramér descriptiva = 0,234, con 93,3 % de celdas esperadas menores de 5). Solo en los extremos hay nichos: en más de 6 SMMLV (n = 4) emergen Música Asiática (24 %) y Alternativo (19 %). Con tablas tan dispersas, esto es descriptivo y no permite inferencia.
+- **E3 (instrumento, género e idioma).** Quienes tocan o tocaron un instrumento y quienes no escuchan proporciones muy cercanas de inglés (52,2 % frente a 53,0 %; Wilcoxon p = 0,748) y un género modal similar (V = 0,111), aunque el grupo con práctica actual tiende al Alternativo (40 %) y oye menor tempo (116,7 frente a 120,1 BPM; p = 0,0466). Como la práctica instrumental se concentra en más de 6 SMMLV (100 %, frente a 31,6 % en 2–4 SMMLV), ingreso e instrumento están confundidos.
+
+### Hallazgos metodológicos
+
+1. **La identidad musical está en la época y la popularidad.** El año de lanzamiento (ICC = 0,260) y el ranking de Deezer (0,327) distinguen a unas personas de otras mucho mejor que el tempo (0,027). Con 30 canciones la fiabilidad Spearman–Brown ya es de 0,781 a 0,851 en los rasgos centrales, y de 0,913 a 0,936 en año y ranking.
+2. **El método de captura altera la diversidad.** Los promedios acústicos de las listas de Spotify y las declaradas son indistinguibles (p ≥ 0,34). Pero las declaradas tienen mayor entropía de géneros (1,615 frente a 1,470; p = 0,0493), y las 14 listas Spotify armadas en menos de 2 horas (41,2 %) contraen la riqueza de artistas (19,77 frente a 23,80).
+3. **Escuchar más de 3 horas al día se asocia con música más reciente pero menos variada** (rho = −0,352 con la antigüedad, p = 0,008; rho = −0,313 con la entropía de géneros, p = 0,020).
+4. **Los estudiantes de la Universidad Nacional de Colombia tienen mayor diversidad de géneros que los externos** (1,645 frente a 1,47; p = 0,0336) y una proporción mayor de canciones en inglés (59,2 % frente a 34,2 %; p = 0,056).
+5. **Tres arquetipos.** El PCA concentra 65,0 % de la varianza en tres componentes y el agrupamiento de Ward separa un perfil Urbano-Pop (n = 37), uno Acústico-Narrativo con más músicos (n = 16, 68,8 %) y uno Atmosférico muy pequeño (n = 2).
+
+### Limitaciones
+
+- **Muestreo no probabilístico.** Se reclutó por conocidos, compañeros cercanos y personas abordadas en la calle, con sesgo hacia jóvenes (franja de 14 a 28 años de la Ley 1622 de 2013). La muestra es urbana (94,5 %), mayoritariamente masculina (61,8 %) y estudiantil (72,7 %), con edades de 15 a 27 años y sin estrato 6.
+- **Criterio de codificación lingüística.** En `data/codificacion_idioma.csv` (2.301 pistas únicas), los temas K-Pop con estribillos cortos en inglés se asignaron a su idioma principal (`otro`) y quedó 1 pista sin artista identificado (`desconocido`).
+- **Fuentes de métricas.** ReccoBeats no cubre el 22,6 % de las pistas y sus rasgos no son idénticos a los de Spotify; esos faltantes se dejaron como `NA`, sin imputar.
+- **Tablas dispersas** (75 % a 93,3 % de celdas esperadas menores de 5), por lo que V de Cramér se usa solo como medida descriptiva.
+- **Confusión.** Ingreso e instrumento van juntos, y la edad y la vía de captura (Spotify, declarada o ráfaga) pueden mezclarse con el estrato.
+
+### Pregunta abierta para un estudio futuro
+
+En una muestra probabilística de adultos de 18 a 65 años o más, ¿la asociación negativa entre estrato y tempo persiste al controlar por edad, formación musical y método de captura, y surge brecha idiomática que no se observó en jóvenes?
+
+---
+
+## Información de la sesión (`sessionInfo`)
+
+```{r}
+#| label: session-info
+#| echo: true
+
+sessionInfo()
+```
+
+---
+
+## Anexo: Pósteres científicos del proyecto {#sec-anexo-poster}
+
+Como producto final de síntesis visual, el proyecto genera de forma reproducible dos versiones del póster científico en R y Typst (paleta `#EAF4FC`, `#A9D3F5`, `#1F5FA8`, `#1F1B4D`, `#1E2A38` y `#FF6B2C`), integrando los resultados completos de idioma (`2.301` canciones únicas codificadas):
+
+- **Póster vertical (90 × 120 cm):** [`reporte/poster.qmd`](poster.qmd) → [`poster_vertical.pdf`](poster_vertical.pdf) / [`poster.pdf`](poster.pdf)
+- **Póster horizontal (120 × 90 cm):** [`reporte/poster_horizontal.qmd`](poster_horizontal.qmd) → [`poster_horizontal.pdf`](poster_horizontal.pdf)
+
+```{r}
+#| label: anexo-poster-previews
+#| results: asis
+
+# Sincroniza las vistas previas PNG desde los archivos Typst si existen
+dir_figs_anexo <- here::here("reporte", "figuras")
+if (file.exists(here::here("reporte", "poster.typ"))) {
+  suppressWarnings(system2("quarto", c("typst", "compile",
+    shQuote(here::here("reporte", "poster.typ")),
+    shQuote(file.path(dir_figs_anexo, "poster_vertical_preview.png")),
+    "--ppi", "144"), stdout = FALSE, stderr = FALSE))
+}
+if (file.exists(here::here("reporte", "poster_horizontal.typ"))) {
+  suppressWarnings(system2("quarto", c("typst", "compile",
+    shQuote(here::here("reporte", "poster_horizontal.typ")),
+    shQuote(file.path(dir_figs_anexo, "poster_horizontal_preview.png")),
+    "--ppi", "144"), stdout = FALSE, stderr = FALSE))
+}
+```
+
+### Póster científico vertical (90 × 120 cm)
+
+![Póster vertical del Grupo 04 (90 × 120 cm) con la variable idioma integrada.](figuras/poster_vertical_preview.png){width="100%"}
+
+### Póster científico horizontal (120 × 90 cm)
+
+![Póster horizontal del Grupo 04 (120 × 90 cm) con la variable idioma integrada.](figuras/poster_horizontal_preview.png){width="100%"}
+
+---
+
+## Anexo: Declaración de uso de herramientas de IA {#sec-anexo-ia}
+
+- **Herramientas empleadas (Grupo 04):** asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), maquetar los pósteres en Typst, asistir la clasificación lingüística por título/artista (sin reglas frágiles por país) y auditar la consistencia numérica.
+- **Anexo individual (Celeny Mamian):** empleo de Antigravity/IA como apoyo para depurar el flujo analítico en R, completar la codificación de idioma (`data/codificacion_idioma.csv`), incorporar los gráficos de idioma y actualizar el análisis descriptivo y los pósteres vertical y horizontal, verificando manualmente las métricas y los resultados reproducidos.
+- **Límites éticos y verificación:** no se generaron datos sintéticos ni se alteraron los archivos crudos de las APIs o del formulario; todas las cifras y pruebas fueron validadas tras la ejecución reproducible en R.

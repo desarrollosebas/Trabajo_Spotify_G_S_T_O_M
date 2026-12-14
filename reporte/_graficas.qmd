@@ -65,11 +65,12 @@ if (!exists("tiene_cuestionario") || !exists("base_personas") || !exists("base_c
 dir_figs <- here::here("reporte", "figuras")
 dir.create(dir_figs, showWarnings = FALSE, recursive = TRUE)
 
-etiquetas_idioma <- c(espanol = "Español", ingles = "Inglés", multilingue = "Mixto",
-                      otro = "Otro", instrumental = "Instrumental")
-pal_idioma <- c("Español" = "#1F1B4D", "Inglés" = "#1F5FA8", "Mixto" = "#A9D3F5",
-                "Otro" = "#EAF4FC", "Instrumental" = "#FFFFFF")
-pal_instrumento <- c("#A9D3F5", "#1F1B4D")
+etiquetas_idioma <- c(espanol = "Español", ingles = "Inglés", otro = "Otro",
+                      instrumental = "Instrumental", multilingue = "Mixto",
+                      desconocido = "Desconocido")
+pal_idioma <- c("Español" = "#1F5FA8", "Inglés" = "#1E2A38", "Otro" = "#FF6B2C",
+                "Instrumental" = "#A9D3F5", "Mixto" = "#1F1B4D", "Desconocido" = "#CBD5E1")
+pal_instrumento <- c("#A9D3F5", "#1E2A38")
 
 tema_graf <- theme_minimal(base_size = 11) +
   theme(
@@ -171,9 +172,9 @@ graf_idiomas <- function(grupo, titulo) {
   comp_por(canciones_g, {{ grupo }}, idioma) |>
     ggplot(aes({{ grupo }}, p, fill = idioma)) +
     geom_col(width = 0.7) +
-    geom_text(aes(label = pct_etq(p), color = idioma %in% c("Español", "Inglés")),
-              position = position_stack(vjust = 0.5), size = 3.2) +
-    scale_color_manual(values = c("FALSE" = "#1F1B4D", "TRUE" = "#EAF4FC"), guide = "none") +
+    geom_text(aes(label = pct_etq(p), group = idioma, color = idioma %in% c("Español", "Inglés", "Otro", "Mixto")),
+              position = position_stack(vjust = 0.5), size = 3.2, fontface = "bold") +
+    scale_color_manual(values = c("FALSE" = "#1E2A38", "TRUE" = "#FFFFFF"), guide = "none") +
     scale_fill_manual(values = pal_idioma) +
     scale_y_continuous(labels = scales::percent) +
     labs(title = titulo, subtitle = "Composición promedio de las listas (cada persona pesa igual)",
@@ -250,9 +251,9 @@ if (hay_idioma_g) {
     dplyr::summarise(media = mean(prop_ingles), .groups = "drop") |>
     dplyr::mutate(categoria = factor(categoria, levels = niveles_cat)) |>
     ggplot(aes(media, categoria)) +
-    geom_segment(aes(x = 0, xend = media, yend = categoria), color = "#A9D3F5", linewidth = 0.9) +
-    geom_point(size = 3.2, color = "#1F5FA8") +
-    geom_text(aes(label = scales::percent(media, accuracy = 1)), hjust = -0.4, size = 3.2, color = "#1F1B4D") +
+    geom_segment(aes(x = 0, xend = media, yend = categoria), color = "#A9D3F5", linewidth = 1.0) +
+    geom_point(size = 3.5, color = "#FF6B2C") +
+    geom_text(aes(label = scales::percent(media, accuracy = 1)), hjust = -0.4, size = 3.2, fontface = "bold", color = "#1E2A38") +
     facet_grid(variable ~ ., scales = "free_y", space = "free_y") +
     scale_x_continuous(labels = scales::percent, limits = c(0, 1)) +
     labs(title = "Panorama: % promedio de canciones en inglés",

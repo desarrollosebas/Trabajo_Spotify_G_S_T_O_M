@@ -1,0 +1,1154 @@
+---
+lang: es
+params:
+  adquirir_datos: false
+  usar_musicbrainz: true
+  max_canciones_deezer_busqueda: 1000
+  max_artistas_mb: 1000
+  repo_url: "https://github.com/desarrollosebas/Trabajo_Spotify_G_S_T_O_M"
+format:
+  typst:
+    output-file: "poster.pdf"
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: poster-librerias
+
+suppressPackageStartupMessages({
+  library(here)
+  library(readr)
+  library(readxl)
+  library(dplyr)
+  library(stringr)
+  library(purrr)
+  library(jsonlite)
+  library(ggplot2)
+  library(scales)
+  library(knitr)
+  library(nlme)
+})
+```
+
+```{r}
+#| label: poster-cargar-pipeline
+#| cache: true
+
+here::i_am("reporte/poster.qmd")
+
+ruta_canciones        <- here::here("data", "canciones")
+ruta_raw              <- here::here("data", "raw")
+ruta_rb               <- here::here("data", "raw", "reccobeats")
+ruta_dz               <- here::here("data", "raw", "deezer")
+ruta_mb               <- here::here("data", "raw", "musicbrainz")
+ruta_registro         <- here::here("data", "raw", "registro_consultas.csv")
+ruta_cuestionario     <- here::here("data", "cuestionario.xlsx")
+ruta_cuestionario_csv <- here::here("data", "EDAED - Respuestas del estudio musical - Respuestas de formulario 1.csv")
+ruta_idioma           <- here::here("data", "codificacion_idioma.csv")
+semilla_proyecto      <- 3006927L
+paleta_grupo          <- c("spotify" = "#1F1B4D", "declarada" = "#A9D3F5")
+texto_md              <- function(...) invisible(NULL)
+
+pivotar_largo_cols <- function(df, cols, names_to = "metrica", values_to = "valor") {
+  cols_ok <- intersect(cols, names(df))
+  id_cols <- setdiff(names(df), cols_ok)
+  purrr::map_dfr(cols_ok, function(cn) {
+    out <- df[, id_cols, drop = FALSE]
+    out[[names_to]] <- cn
+    out[[values_to]] <- df[[cn]]
+    out
+  })
+}
+
+pivotar_ancho_tabla <- function(df, row_cols, names_from, values_from, fill_val = "0 (0%)") {
+  cats <- unique(as.character(df[[names_from]]))
+  llaves <- df |> dplyr::distinct(dplyr::across(dplyr::all_of(row_cols)))
+  for (ct in cats) {
+    sub <- df[as.character(df[[names_from]]) == ct, c(row_cols, values_from), drop = FALSE]
+    names(sub)[names(sub) == values_from] <- ct
+    llaves <- dplyr::left_join(llaves, sub, by = row_cols)
+    llaves[[ct]][is.na(llaves[[ct]])] <- fill_val
+  }
+  llaves
+}
+
+# Reutilizamos exactamente los chunks analíticos de 01_trabajo_final.qmd (modo offline)
+qmd_src <- readLines(here::here("reporte", "01_trabajo_final.qmd"), encoding = "UTF-8", warn = FALSE)
+s_idx <- grep("^```\\{r", qmd_src)
+e_idx <- grep("^```\\s*$", qmd_src)
+chunks_req <- c(
+  "importar-listas-musicales",
+  "auditoria-calidad-listas",
+  "catalogo-canciones-unicas",
+  "funciones-auxiliares-api",
+  "parsear-json-crudos-offline",
+  "cuestionario-e-idioma",
+  "diagnostico-cobertura-apis",
+  "estabilidad-30-vs-50",
+  "rarefaccion-diversidad",
+  "comparacion-spotify-vs-declarada",
+  "utilidades-estadisticas-objetivos"
+)
+
+for (s in s_idx) {
+  e <- e_idx[e_idx > s][1]
+  body <- qmd_src[(s + 1):(e - 1)]
+  lbl_line <- body[grepl("^#\\|\\s*label:", body)]
+  lbl <- if (length(lbl_line) > 0) trimws(sub("^#\\|\\s*label:\\s*", "", lbl_line[1])) else ""
+  if (lbl %in% chunks_req) {
+    txt_chunk <- paste(body[!grepl("^#\\|", body)], collapse = "\n")
+    # Silenciamos impresiones HTML/kable intermedias al reutilizar chunks
+    invisible(utils::capture.output(
+      eval(parse(text = txt_chunk), envir = environment())
+    ))
+  }
+}
+
+canciones_unicas_enr <- base_canciones |> dplyr::distinct(clave_api, .keep_all = TRUE)
+```
+
+```{r}
+#| label: poster-metricas-y-qr
+
+dir_figs_poster <- here::here("reporte", "figuras")
+dir.create(dir_figs_poster, showWarnings = FALSE, recursive = TRUE)
+
+# Generador QR puro en R (ISO/IEC 18004 Versión 4-L, capacidad 78 bytes, sin paquetes externos)
+generar_qr_png <- function(texto, archivo_png, quiet = 3L, escala = 12L) {
+  bytes_in <- as.integer(charToRaw(enc2utf8(texto)))
+  n_bytes <- length(bytes_in)
+  if (n_bytes > 78L) stop("La URL excede 78 bytes para QR v4-L.")
+
+  gf_exp <- integer(512L)
+  gf_log <- integer(256L)
+  x <- 1L
+  for (i in 0:254) {
+    gf_exp[i + 1L] <- x
+    gf_log[x + 1L] <- i
+    x <- bitwShiftL(x, 1L)
+    if (bitwAnd(x, 256L) != 0L) x <- bitwXor(x, 0x11DL)
+  }
+  for (i in 255:511) gf_exp[i + 1L] <- gf_exp[i - 255L + 1L]
+  gf_mul <- function(a, b) {
+    if (a == 0L || b == 0L) return(0L)
+    gf_exp[(gf_log[a + 1L] + gf_log[b + 1L]) %% 255L + 1L]
+  }
+  poly_mul <- function(p, q) {
+    res <- integer(length(p) + length(q) - 1L)
+    for (i in seq_along(p)) {
+      for (j in seq_along(q)) {
+        res[i + j - 1L] <- bitwXor(res[i + j - 1L], gf_mul(p[i], q[j]))
+      }
+    }
+    res
+  }
+  rs_gen <- function(n_ec) {
+    g <- 1L
+    for (i in 0:(n_ec - 1L)) g <- poly_mul(g, c(1L, gf_exp[i + 1L]))
+    g
+  }
+  rs_encode <- function(data, n_ec) {
+    gen <- rs_gen(n_ec)
+    rem <- c(data, integer(n_ec))
+    for (i in seq_along(data)) {
+      coef <- rem[i]
+      if (coef != 0L) {
+        for (j in seq_along(gen)) {
+          rem[i + j - 1L] <- bitwXor(rem[i + j - 1L], gf_mul(gen[j], coef))
+        }
+      }
+    }
+    rem[(length(data) + 1L):length(rem)]
+  }
+  to_bits <- function(val, width) {
+    vapply((width - 1L):0L, function(b) bitwAnd(bitwShiftR(val, b), 1L), integer(1))
+  }
+
+  bits <- c(0L, 1L, 0L, 0L, to_bits(n_bytes, 8L))
+  for (b in bytes_in) bits <- c(bits, to_bits(b, 8L))
+  max_bits <- 80L * 8L
+  term_len <- min(4L, max_bits - length(bits))
+  if (term_len > 0L) bits <- c(bits, integer(term_len))
+  while (length(bits) %% 8L != 0L) bits <- c(bits, 0L)
+  data_cw <- vapply(seq(1L, length(bits), by = 8L), function(i) {
+    as.integer(sum(bits[i:(i + 7L)] * c(128L, 64L, 32L, 16L, 8L, 4L, 2L, 1L)))
+  }, integer(1))
+  pad_bytes <- c(0xECL, 0x11L)
+  pad_idx <- 1L
+  while (length(data_cw) < 80L) {
+    data_cw <- c(data_cw, pad_bytes[pad_idx])
+    pad_idx <- if (pad_idx == 1L) 2L else 1L
+  }
+  ec_cw <- rs_encode(data_cw, 20L)
+  all_bits <- c(unlist(lapply(c(data_cw, ec_cw), to_bits, width = 8L), use.names = FALSE), integer(7L))
+
+  n <- 33L
+  mat <- matrix(NA_integer_, nrow = n, ncol = n)
+  is_func <- matrix(FALSE, nrow = n, ncol = n)
+  set_mod <- function(r, c, val, func = TRUE) {
+    mat[r, c] <<- as.integer(val)
+    if (func) is_func[r, c] <<- TRUE
+  }
+  place_finder <- function(r0, c0) {
+    for (dr in -1L:7L) {
+      for (dc in -1L:7L) {
+        r <- r0 + dr; c <- c0 + dc
+        if (r >= 1L && r <= n && c >= 1L && c <= n) {
+          if (dr %in% c(-1L, 7L) || dc %in% c(-1L, 7L)) {
+            set_mod(r, c, 0L)
+          } else if (dr %in% c(0L, 6L) || dc %in% c(0L, 6L) || (dr >= 2L && dr <= 4L && dc >= 2L && dc <= 4L)) {
+            set_mod(r, c, 1L)
+          } else {
+            set_mod(r, c, 0L)
+          }
+        }
+      }
+    }
+  }
+  place_finder(1L, 1L); place_finder(1L, n - 6L); place_finder(n - 6L, 1L)
+  for (dr in -2L:2L) {
+    for (dc in -2L:2L) {
+      val <- if (max(abs(dr), abs(dc)) == 2L || (dr == 0L && dc == 0L)) 1L else 0L
+      set_mod(27L + dr, 27L + dc, val)
+    }
+  }
+  for (i in 9L:(n - 8L)) {
+    val <- if (i %% 2L == 1L) 1L else 0L
+    if (!is_func[7L, i]) set_mod(7L, i, val)
+    if (!is_func[i, 7L]) set_mod(i, 7L, val)
+  }
+  set_mod(26L, 9L, 1L)
+  for (i in 1L:9L) {
+    if (!is_func[9L, i]) is_func[9L, i] <- TRUE
+    if (!is_func[i, 9L]) is_func[i, 9L] <- TRUE
+  }
+  for (i in (n - 7L):n) is_func[9L, i] <- TRUE
+  for (i in (n - 6L):n) is_func[i, 9L] <- TRUE
+
+  bit_idx <- 1L; dir_up <- TRUE; col <- n
+  while (col >= 1L) {
+    if (col == 7L) col <- 6L
+    rows <- if (dir_up) n:1L else 1L:n
+    for (r in rows) {
+      for (dc in c(0L, -1L)) {
+        cc <- col + dc
+        if (!is_func[r, cc]) {
+          mat[r, cc] <- all_bits[bit_idx]
+          bit_idx <- bit_idx + 1L
+        }
+      }
+    }
+    dir_up <- !dir_up; col <- col - 2L
+  }
+
+  mask_cond <- function(m_id, r0, c0) {
+    switch(as.character(m_id),
+      "0" = (r0 + c0) %% 2L == 0L,
+      "1" = r0 %% 2L == 0L,
+      "2" = c0 %% 3L == 0L,
+      "3" = (r0 + c0) %% 3L == 0L,
+      "4" = ((r0 %/% 2L) + (c0 %/% 3L)) %% 2L == 0L,
+      "5" = ((r0 * c0) %% 2L + (r0 * c0) %% 3L) == 0L,
+      "6" = (((r0 * c0) %% 2L + (r0 * c0) %% 3L) %% 2L) == 0L,
+      "7" = (((r0 + c0) %% 2L + (r0 * c0) %% 3L) %% 2L) == 0L
+    )
+  }
+  format_bits_fn <- function(mask_id) {
+    d <- bitwOr(bitwShiftL(1L, 3L), mask_id)
+    rem <- bitwShiftL(d, 10L)
+    for (b in 14L:10L) if (bitwAnd(rem, bitwShiftL(1L, b)) != 0L) rem <- bitwXor(rem, bitwShiftL(0x537L, b - 10L))
+    to_bits(bitwXor(bitwOr(bitwShiftL(d, 10L), rem), 0x5412L), 15L)
+  }
+  apply_format <- function(m_mat, mask_id) {
+    fb <- format_bits_fn(mask_id)
+    c1_r <- c(9L,9L,9L,9L,9L,9L,9L,9L, 8L,6L,5L,4L,3L,2L,1L)
+    c1_c <- c(1L,2L,3L,4L,5L,6L,8L,9L, 9L,9L,9L,9L,9L,9L,9L)
+    for (k in 1:15) m_mat[c1_r[k], c1_c[k]] <- fb[k]
+    c2_r <- c(n:(n - 6L), rep(9L, 8L))
+    c2_c <- c(rep(9L, 7L), (n - 7L):n)
+    for (k in 1:15) m_mat[c2_r[k], c2_c[k]] <- fb[k]
+    m_mat
+  }
+  penalty_score <- function(m_mat) {
+    pen <- 0L
+    for (r in 1:n) { rl <- rle(m_mat[r, ]); for (l in rl$lengths) if (l >= 5L) pen <- pen + 3L + (l - 5L) }
+    for (c in 1:n) { rl <- rle(m_mat[, c]); for (l in rl$lengths) if (l >= 5L) pen <- pen + 3L + (l - 5L) }
+    for (r in 1:(n - 1L)) for (c in 1:(n - 1L)) {
+      s <- m_mat[r, c] + m_mat[r + 1L, c] + m_mat[r, c + 1L] + m_mat[r + 1L, c + 1L]
+      if (s == 0L || s == 4L) pen <- pen + 3L
+    }
+    p1 <- c(1L,0L,1L,1L,1L,0L,1L,0L,0L,0L,0L); p2 <- c(0L,0L,0L,0L,1L,0L,1L,1L,1L,0L,1L)
+    for (r in 1:n) for (c in 1:(n - 10L)) if (all(m_mat[r, c:(c + 10L)] == p1) || all(m_mat[r, c:(c + 10L)] == p2)) pen <- pen + 40L
+    for (c in 1:n) for (r in 1:(n - 10L)) if (all(m_mat[r:(r + 10L), c] == p1) || all(m_mat[r:(r + 10L), c] == p2)) pen <- pen + 40L
+    dark_pct <- 100 * sum(m_mat) / (n * n)
+    pen + 10L * as.integer(min(abs(floor(dark_pct / 5) * 5 - 50) / 5, abs(ceiling(dark_pct / 5) * 5 - 50) / 5))
+  }
+
+  best_pen <- Inf; best_mat <- NULL
+  for (m_id in 0:7) {
+    cand <- mat
+    for (r in 1:n) for (c in 1:n) if (!is_func[r, c] && mask_cond(m_id, r - 1L, c - 1L)) cand[r, c] <- 1L - cand[r, c]
+    cand <- apply_format(cand, m_id)
+    sc <- penalty_score(cand)
+    if (sc < best_pen) { best_pen <- sc; best_mat <- cand }
+  }
+
+  tot <- n + 2L * quiet
+  out_mat <- matrix(0L, nrow = tot, ncol = tot)
+  out_mat[(quiet + 1L):(quiet + n), (quiet + 1L):(quiet + n)] <- best_mat
+  grDevices::png(archivo_png, width = tot * escala, height = tot * escala, bg = "white")
+  par(mar = c(0, 0, 0, 0), xaxs = "i", yaxs = "i")
+  graphics::image(1:tot, 1:tot, t(out_mat[tot:1L, ]), col = c("#FFFFFF", "#1F1B4D"),
+                  axes = FALSE, xlab = "", ylab = "", useRaster = TRUE)
+  grDevices::dev.off()
+  invisible(archivo_png)
+}
+
+ruta_qr <- file.path(dir_figs_poster, "poster_qr_repo.png")
+generar_qr_png(params$repo_url, ruta_qr)
+
+# Paleta institucional y base analítica por persona
+pal5 <- list(bg = "#EAF4FC", light = "#A9D3F5", mid = "#1F5FA8", steel = "#1F5FA8", navy = "#1F1B4D")
+
+metricas_extra_p <- base_canciones |>
+  dplyr::group_by(codigo_persona) |>
+  dplyr::summarise(
+    media_danceability = round(mean(danceability, na.rm = TRUE), 3),
+    media_energy       = round(mean(energy, na.rm = TRUE), 3),
+    media_valence      = round(mean(valence, na.rm = TRUE), 3),
+    med_acousticness   = round(stats::median(acousticness, na.rm = TRUE), 3),
+    med_loudness       = round(stats::median(loudness, na.rm = TRUE), 2),
+    med_speechiness    = round(stats::median(speechiness, na.rm = TRUE), 3),
+    med_instrumentalness = round(stats::median(instrumentalness, na.rm = TRUE), 4),
+    med_liveness       = round(stats::median(liveness, na.rm = TRUE), 3),
+    antiguedad_media   = round(2026 - mean(anio_efectivo, na.rm = TRUE), 2),
+    .groups = "drop"
+  )
+
+bp_poster <- base_personas |>
+  dplyr::left_join(metricas_extra_p, by = "codigo_persona") |>
+  dplyr::left_join(
+    auditoria_participantes |> dplyr::select(codigo_persona, amplitud_fechas_horas, duplicados_isrc_retenidos),
+    by = "codigo_persona"
+  ) |>
+  dplyr::mutate(
+    estrato_grp = factor(
+      dplyr::case_when(
+        estrato_num %in% 1:2 ~ "Bajo (1–2)",
+        estrato_num == 3 ~ "Medio (3)",
+        estrato_num %in% 4:5 ~ "Medio-alto (4–5)",
+        TRUE ~ NA_character_
+      ),
+      levels = c("Bajo (1–2)", "Medio (3)", "Medio-alto (4–5)"),
+      ordered = TRUE
+    ),
+    ingreso_corto = factor(
+      dplyr::case_when(
+        ingreso_hogar == "Menos de 1 SMMLV" ~ "< 1 SMMLV",
+        ingreso_hogar == "De 1 a menos de 2 SMMLV" ~ "1–2 SMMLV",
+        ingreso_hogar == "De 2 a menos de 4 SMMLV" ~ "2–4 SMMLV",
+        ingreso_hogar == "De 4 a 6 SMMLV, inclusive" ~ "4–6 SMMLV",
+        ingreso_hogar == "Más de 6 SMMLV" ~ "> 6 SMMLV",
+        TRUE ~ NA_character_
+      ),
+      levels = c("< 1 SMMLV", "1–2 SMMLV", "2–4 SMMLV", "4–6 SMMLV", "> 6 SMMLV"),
+      ordered = TRUE
+    ),
+    modo_captura = factor(
+      dplyr::case_when(
+        origen_lista == "declarada" ~ "Declarada",
+        origen_lista == "spotify" & !is.na(amplitud_fechas_horas) & amplitud_fechas_horas < 2 ~ "Spotify ráfaga (<2 h)",
+        origen_lista == "spotify" ~ "Spotify orgánica (>=2 h)",
+        TRUE ~ NA_character_
+      ),
+      levels = c("Spotify orgánica (>=2 h)", "Spotify ráfaga (<2 h)", "Declarada")
+    ),
+    ingreso_num = as.numeric(ingreso_hogar),
+    horas_num = as.numeric(horas_musica_dia)
+  )
+
+# Indicadores globales verificados en vivo
+n_pers       <- nrow(bp_poster)
+n_filas      <- nrow(base_canciones)
+n_unicas     <- nrow(catalogo_canciones_unicas)
+n_artistas   <- nrow(catalogo_artistas_unicos)
+n_unal       <- sum(bp_poster$estudiante_unal == "Sí", na.rm = TRUE)
+pct_unal     <- round(100 * n_unal / n_pers, 1)
+n_ext        <- n_pers - n_unal
+pct_ext      <- round(100 * n_ext / n_pers, 1)
+n_urb        <- sum(bp_poster$zona_residencia == "Urbana", na.rm = TRUE)
+pct_urb      <- round(100 * n_urb / n_pers, 1)
+n_rur        <- sum(bp_poster$zona_residencia == "Rural", na.rm = TRUE)
+n_hom        <- sum(bp_poster$sexo == "Hombre", na.rm = TRUE)
+pct_hom      <- round(100 * n_hom / n_pers, 1)
+n_est        <- sum(bp_poster$ocupacion == "Estudia", na.rm = TRUE)
+pct_est      <- round(100 * n_est / n_pers, 1)
+edad_med     <- stats::median(bp_poster$edad, na.rm = TRUE)
+edad_ric     <- stats::IQR(bp_poster$edad, na.rm = TRUE)
+edad_min     <- min(bp_poster$edad, na.rm = TRUE)
+edad_max     <- max(bp_poster$edad, na.rm = TRUE)
+n_spot       <- sum(bp_poster$origen_lista == "spotify")
+n_decl       <- sum(bp_poster$origen_lista == "declarada")
+n_rafaga     <- sum(bp_poster$modo_captura == "Spotify ráfaga (<2 h)", na.rm = TRUE)
+pct_raf_sp   <- round(100 * n_rafaga / n_spot, 1)
+n_organica   <- sum(bp_poster$modo_captura == "Spotify orgánica (>=2 h)", na.rm = TRUE)
+
+cov_rb       <- round(100 * mean(!is.na(base_canciones$danceability)), 1)
+na_rb        <- round(100 - cov_rb, 1)
+cov_dz_rank  <- round(100 * mean(!is.na(base_canciones$dz_rank)), 1)
+cov_dz_gen   <- round(100 * mean(!is.na(base_canciones$dz_genero_principal)), 1)
+cov_mb       <- round(100 * mean(!is.na(base_canciones$mb_country) | !is.na(base_canciones$mb_area)), 1)
+n_dz_val     <- sum(dz_busq_df$match_dz_valido, na.rm = TRUE)
+n_dz_tot     <- nrow(dz_busq_df)
+n_compart    <- sum(catalogo_canciones_unicas$n_participantes >= 2L)
+pct_compart  <- round(100 * n_compart / n_unicas, 1)
+n_idioma_ok  <- sum(!is.na(canciones_unicas_enr$idioma_cancion) & nzchar(trimws(canciones_unicas_enr$idioma_cancion)))
+
+# Cálculo univariado breve para tabla resumen en columna izquierda (pistas únicas + cohorte)
+edad_media_v <- round(mean(bp_poster$edad, na.rm = TRUE), 2)
+edad_de_v    <- round(stats::sd(bp_poster$edad, na.rm = TRUE), 2)
+edad_asim_v  <- round(mean(((bp_poster$edad - mean(bp_poster$edad)) / stats::sd(bp_poster$edad))^3), 2)
+pct_est_13   <- round(100 * sum(bp_poster$estrato_num %in% 1:3, na.rm = TRUE) / n_pers, 1)
+pct_est_45   <- round(100 * sum(bp_poster$estrato_num %in% 4:5, na.rm = TRUE) / n_pers, 1)
+pct_ing_14   <- round(100 * sum(bp_poster$ingreso_corto %in% c("1–2 SMMLV", "2–4 SMMLV"), na.rm = TRUE) / n_pers, 1)
+pct_prem     <- round(100 * sum(bp_poster$tipo_cuenta_spotify == "Premium", na.rm = TRUE) / n_pers, 1)
+pct_exp_1h   <- round(100 * sum(bp_poster$horas_musica_dia %in% c("De 1 a 3 horas", "Más de 3 horas"), na.rm = TRUE) / n_pers, 1)
+pct_inst_si  <- round(100 * sum(bp_poster$practica_instrumental_bin == "Sí", na.rm = TRUE) / n_pers, 1)
+
+med_dance_u  <- round(stats::median(canciones_unicas_enr$danceability, na.rm = TRUE), 3)
+ric_dance_u  <- round(stats::IQR(canciones_unicas_enr$danceability, na.rm = TRUE), 3)
+med_ener_u   <- round(stats::median(canciones_unicas_enr$energy, na.rm = TRUE), 3)
+ric_ener_u   <- round(stats::IQR(canciones_unicas_enr$energy, na.rm = TRUE), 3)
+med_val_u    <- round(stats::median(canciones_unicas_enr$valence, na.rm = TRUE), 3)
+ric_val_u    <- round(stats::IQR(canciones_unicas_enr$valence, na.rm = TRUE), 3)
+med_anio_u   <- stats::median(canciones_unicas_enr$anio_efectivo, na.rm = TRUE)
+
+# Pruebas y estadísticas bivariadas
+sp_est_tempo <- suppressWarnings(stats::cor.test(bp_poster$estrato_num, bp_poster$mediana_tempo, method = "spearman", exact = FALSE))
+rho_est_tempo <- round(as.numeric(sp_est_tempo$estimate), 3)
+p_est_tempo   <- round(sp_est_tempo$p.value, 4)
+
+med_tempo_bajo <- round(stats::median(bp_poster$mediana_tempo[bp_poster$estrato_grp == "Bajo (1–2)"], na.rm = TRUE), 1)
+med_tempo_med  <- round(stats::median(bp_poster$mediana_tempo[bp_poster$estrato_grp == "Medio (3)"], na.rm = TRUE), 1)
+med_tempo_alto <- round(stats::median(bp_poster$mediana_tempo[bp_poster$estrato_grp == "Medio-alto (4–5)"], na.rm = TRUE), 1)
+
+df_e2_p <- bp_poster |>
+  dplyr::filter(!is.na(ingreso_corto) & !is.na(genero_predominante)) |>
+  dplyr::mutate(genero_cruce = agrupar_generos_para_cruce(genero_predominante, max_cats = 6L))
+cv_e2_p <- cramer_v_seguro(df_e2_p$ingreso_corto, df_e2_p$genero_cruce)
+
+df_e3_p <- bp_poster |>
+  dplyr::filter(!is.na(practica_instrumental_bin) & !is.na(genero_predominante)) |>
+  dplyr::mutate(genero_cruce = agrupar_generos_para_cruce(genero_predominante, max_cats = 6L))
+cv_e3_p <- cramer_v_seguro(df_e3_p$practica_instrumental_bin, df_e3_p$genero_cruce)
+
+wx_inst_tempo <- stats::wilcox.test(mediana_tempo ~ practica_instrumental_bin, data = bp_poster)
+p_inst_tempo  <- round(wx_inst_tempo$p.value, 4)
+med_tempo_si  <- round(stats::median(bp_poster$mediana_tempo[bp_poster$practica_instrumental_bin == "Sí"], na.rm = TRUE), 1)
+med_tempo_no  <- round(stats::median(bp_poster$mediana_tempo[bp_poster$practica_instrumental_bin == "No"], na.rm = TRUE), 1)
+
+pct_inst_6mas <- round(100 * mean(bp_poster$practica_instrumental_bin[bp_poster$ingreso_corto == "> 6 SMMLV"] == "Sí", na.rm = TRUE), 0)
+pct_inst_24   <- round(100 * mean(bp_poster$practica_instrumental_bin[bp_poster$ingreso_corto == "2–4 SMMLV"] == "Sí", na.rm = TRUE), 1)
+
+# Comparación origen y ráfaga
+art_org <- round(stats::median(bp_poster$artistas_esperados_k30[bp_poster$modo_captura == "Spotify orgánica (>=2 h)"], na.rm = TRUE), 2)
+art_raf <- round(stats::median(bp_poster$artistas_esperados_k30[bp_poster$modo_captura == "Spotify ráfaga (<2 h)"], na.rm = TRUE), 2)
+art_dec <- round(stats::median(bp_poster$artistas_esperados_k30[bp_poster$modo_captura == "Declarada"], na.rm = TRUE), 2)
+
+sh_sp   <- round(stats::median(bp_poster$shannon_generos[bp_poster$origen_lista == "spotify"], na.rm = TRUE), 3)
+sh_dec  <- round(stats::median(bp_poster$shannon_generos[bp_poster$origen_lista == "declarada"], na.rm = TRUE), 3)
+wx_sh_or <- stats::wilcox.test(shannon_generos ~ origen_lista, data = bp_poster |> dplyr::filter(!is.na(shannon_generos)))
+p_sh_or  <- round(wx_sh_or$p.value, 4)
+
+# Paradoja >3 h/día y UNAL
+sp_hrs_sh <- suppressWarnings(stats::cor.test(bp_poster$horas_num, bp_poster$shannon_generos_bruto, method = "spearman", exact = FALSE))
+rho_hrs_sh <- round(as.numeric(sp_hrs_sh$estimate), 3)
+p_hrs_sh   <- round(sp_hrs_sh$p.value, 4)
+
+sp_hrs_ant <- suppressWarnings(stats::cor.test(bp_poster$horas_num, bp_poster$antiguedad_media, method = "spearman", exact = FALSE))
+rho_hrs_ant <- round(as.numeric(sp_hrs_ant$estimate), 3)
+p_hrs_ant   <- round(sp_hrs_ant$p.value, 4)
+
+sh_unal <- round(stats::median(bp_poster$shannon_generos[bp_poster$estudiante_unal == "Sí"], na.rm = TRUE), 3)
+sh_ext  <- round(stats::median(bp_poster$shannon_generos[bp_poster$estudiante_unal == "No"], na.rm = TRUE), 3)
+wx_unal <- stats::wilcox.test(shannon_generos ~ estudiante_unal, data = bp_poster |> dplyr::filter(!is.na(shannon_generos)))
+p_unal_sh <- round(wx_unal$p.value, 4)
+
+# ICC y Spearman-Brown (incluye dz_rank, anio_efectivo y rasgos ReccoBeats)
+m_icc_v <- c("danceability", "energy", "valence", "tempo", "acousticness", "loudness",
+             "speechiness", "instrumentalness", "liveness", "duracion_min",
+             "anio_efectivo", "popularidad_spotify", "dz_rank")
+df_icc_plot <- purrr::map_dfr(m_icc_v, function(m) {
+  sub <- base_canciones |> dplyr::select(codigo_persona, valor = dplyr::all_of(m)) |> dplyr::filter(!is.na(valor))
+  aj <- nlme::lme(valor ~ 1, random = ~ 1 | codigo_persona, data = sub, method = "REML")
+  vc <- nlme::VarCorr(aj)
+  v_e <- as.numeric(vc[1, "Variance"]); v_i <- as.numeric(vc[2, "Variance"])
+  icc_v <- v_e / (v_e + v_i)
+  tibble::tibble(
+    metrica = m,
+    icc = round(icc_v, 3),
+    fiabilidad_k30 = round((30 * icc_v) / (1 + 29 * icc_v), 3),
+    fiabilidad_k50 = round((50 * icc_v) / (1 + 49 * icc_v), 3)
+  )
+})
+icc_dz   <- df_icc_plot$icc[df_icc_plot$metrica == "dz_rank"]
+icc_anio <- df_icc_plot$icc[df_icc_plot$metrica == "anio_efectivo"]
+icc_tmp  <- df_icc_plot$icc[df_icc_plot$metrica == "tempo"]
+sb30_dz  <- df_icc_plot$fiabilidad_k30[df_icc_plot$metrica == "dz_rank"]
+sb30_val <- df_icc_plot$fiabilidad_k30[df_icc_plot$metrica == "valence"]
+
+# PCA y Clústeres de Ward
+pca_vars <- c("mediana_danceability", "mediana_energy", "mediana_valence", "mediana_tempo",
+              "med_acousticness", "med_loudness", "med_speechiness", "med_instrumentalness",
+              "mediana_duracion_min", "prop_explicito")
+pca_df <- bp_poster |> dplyr::select(codigo_persona, dplyr::all_of(pca_vars)) |> stats::na.omit()
+pca_fit <- stats::prcomp(pca_df |> dplyr::select(-codigo_persona), scale. = TRUE, center = TRUE)
+var_exp <- round(100 * (pca_fit$sdev^2 / sum(pca_fit$sdev^2)), 1)
+var_pc1_3 <- sum(var_exp[1:3])
+
+set.seed(semilla_proyecto)
+hc_lb <- stats::hclust(stats::dist(scale(pca_df |> dplyr::select(-codigo_persona))), method = "ward.D2")
+cl_raw <- stats::cutree(hc_lb, k = 3)
+tab_cl_n <- table(cl_raw)
+cl_vec <- factor(cl_raw, levels = c("1", "2", "3"),
+                 labels = c(paste0("C1 Urbano-Pop (n=", tab_cl_n["1"], ")"),
+                            paste0("C2 Acústico (n=", tab_cl_n["2"], ")"),
+                            paste0("C3 Atmosférico (n=", tab_cl_n["3"], ")")))
+pca_scores <- dplyr::bind_cols(pca_df, tibble::as_tibble(pca_fit$x[, 1:3]), cluster = cl_vec) |>
+  dplyr::left_join(bp_poster |> dplyr::select(codigo_persona, origen_lista, practica_instrumental_bin), by = "codigo_persona")
+
+pct_inst_c1 <- round(100 * mean(pca_scores$practica_instrumental_bin[cl_raw == 1] == "Sí"), 1)
+pct_inst_c2 <- round(100 * mean(pca_scores$practica_instrumental_bin[cl_raw == 2] == "Sí"), 1)
+pct_inst_c3 <- round(100 * mean(pca_scores$practica_instrumental_bin[cl_raw == 3] == "Sí"), 1)
+
+# Estabilidad 30 vs 50
+r_min_30_50 <- if (exists("estab_df") && nrow(estab_df) > 0) min(estab_df$corr_pearson[estab_df$metrica %in% c("danceability","energy","valence","loudness","acousticness")], na.rm = TRUE) else NA_real_
+r_max_30_50 <- if (exists("estab_df") && nrow(estab_df) > 0) max(estab_df$corr_pearson[estab_df$metrica %in% c("danceability","energy","valence","loudness","acousticness")], na.rm = TRUE) else NA_real_
+
+# Si ya hubiera idioma codificado (para actualización automática futura)
+e1_idioma_txt <- if (isTRUE(tiene_idioma) && n_idioma_ok > 0L) {
+  df_e1_live <- bp_poster |> dplyr::filter(!is.na(estrato_num) & !is.na(prop_ingles))
+  if (nrow(df_e1_live) >= 3L) {
+    sp_i <- suppressWarnings(stats::cor.test(df_e1_live$estrato_num, df_e1_live$prop_ingles, method = "spearman", exact = FALSE))
+    paste0("Idioma codificado (", n_idioma_ok, " pistas): Spearman estrato vs. % inglés rho = ", round(as.numeric(sp_i$estimate), 3), ".")
+  } else {
+    paste0("Idioma parcialmente codificado (", n_idioma_ok, "/", n_unicas, " pistas).")
+  }
+} else {
+  paste0("Brecha lingüística vigente: 0 / ", format(n_unicas, big.mark = ","), " pistas codificadas en codificacion_idioma.csv (regla: no inferir por artista/país).")
+}
+```
+
+```{r}
+#| label: poster-generar-6-figuras
+
+tema_poster <- theme_minimal(base_size = 13.5) +
+  theme(
+    plot.title.position = "plot",
+    plot.title = element_text(face = "bold", color = pal5$navy, size = 13.8, margin = margin(b = 3)),
+    plot.subtitle = element_text(color = pal5$steel, size = 10.6, margin = margin(b = 8)),
+    strip.background = element_rect(fill = pal5$bg, color = NA),
+    strip.text = element_text(face = "bold", color = pal5$navy, size = 11),
+    axis.text = element_text(color = pal5$navy, size = 10.8),
+    axis.title = element_text(color = pal5$navy, face = "bold", size = 11.2),
+    panel.grid.major = element_line(color = pal5$bg, linewidth = 0.7),
+    panel.grid.minor = element_blank(),
+    legend.position = "bottom",
+    legend.title = element_text(color = pal5$navy, face = "bold", size = 10.5),
+    legend.text = element_text(color = pal5$navy, size = 10),
+    plot.margin = margin(8, 10, 8, 8)
+  )
+
+guardar_poster_fig <- function(g, nombre, w = 7.4, h = 4.6) {
+  ggplot2::ggsave(file.path(dir_figs_poster, nombre), g, width = w, height = h, dpi = 300, bg = "white")
+}
+
+# FIGURA 1: ICC y Spearman-Brown (k = 30 vs k = 50)
+etq_icc <- c(
+  dz_rank = "Ranking Deezer", anio_efectivo = "Año lanzamiento", acousticness = "Acusticidad",
+  valence = "Valencia", speechiness = "Locuacidad", danceability = "Danzabilidad",
+  instrumentalness = "Instrumentalidad", energy = "Energía", loudness = "Sonoridad (dB)",
+  popularidad_spotify = "Popularidad Spotify", duracion_min = "Duración (min)",
+  tempo = "Tempo (BPM)", liveness = "En vivo (liveness)"
+)
+df_icc_p <- df_icc_plot |>
+  dplyr::mutate(metrica_etq = dplyr::coalesce(unname(etq_icc[metrica]), metrica))
+ord_m <- df_icc_p$metrica_etq[order(df_icc_p$icc)]
+df_icc_p$metrica_etq <- factor(df_icc_p$metrica_etq, levels = ord_m)
+df_icc_long <- dplyr::bind_rows(
+  df_icc_p |> dplyr::transmute(metrica_etq, medida = "ICC (entre personas)", valor = icc),
+  df_icc_p |> dplyr::transmute(metrica_etq, medida = "Spearman-Brown (k = 30)", valor = fiabilidad_k30),
+  df_icc_p |> dplyr::transmute(metrica_etq, medida = "Spearman-Brown (k = 50)", valor = fiabilidad_k50)
+) |> dplyr::mutate(medida = factor(medida, levels = c("ICC (entre personas)", "Spearman-Brown (k = 30)", "Spearman-Brown (k = 50)")))
+
+fig1 <- ggplot(df_icc_long, aes(x = valor, y = metrica_etq, color = medida, shape = medida)) +
+  geom_vline(xintercept = 0.80, linetype = "dotted", color = pal5$steel, linewidth = 0.9) +
+  geom_segment(data = df_icc_p, aes(x = icc, xend = fiabilidad_k50, y = metrica_etq, yend = metrica_etq),
+               inherit.aes = FALSE, color = pal5$light, linewidth = 1.4) +
+  geom_point(size = 3.4) +
+  scale_color_manual(values = c("ICC (entre personas)" = pal5$light, "Spearman-Brown (k = 30)" = pal5$steel, "Spearman-Brown (k = 50)" = pal5$navy), name = NULL) +
+  scale_shape_manual(values = c(16, 17, 15), name = NULL) +
+  scale_x_continuous(limits = c(0, 1)) +
+  labs(title = "A. Estabilidad individual (ICC y Spearman-Brown)",
+       subtitle = paste0("Época (", icc_anio, ") y ranking (", icc_dz, ") diferencian más que el tempo (", icc_tmp, ")"),
+       x = "Coeficiente (0 a 1)", y = NULL) +
+  tema_poster +
+  theme(legend.text = element_text(size = 9.4))
+guardar_poster_fig(fig1, "poster_fig1_icc.png", w = 7.4, h = 4.9)
+
+# FIGURA 2: Origen de lista y efecto de listas ráfaga en riqueza artística
+fig2 <- bp_poster |>
+  dplyr::filter(!is.na(artistas_esperados_k30)) |>
+  ggplot(aes(x = modo_captura, y = artistas_esperados_k30, fill = modo_captura)) +
+  geom_boxplot(alpha = 0.72, outlier.shape = NA, width = 0.52, color = pal5$navy, linewidth = 0.7) +
+  geom_jitter(width = 0.14, size = 2.6, alpha = 0.9, color = pal5$navy) +
+  scale_fill_manual(values = c("Spotify orgánica (>=2 h)" = pal5$steel, "Spotify ráfaga (<2 h)" = pal5$light, "Declarada" = pal5$bg), guide = "none") +
+  scale_x_discrete(labels = c("Spotify orgánica (>=2 h)" = "Spotify orgánica\n(n = 20)",
+                              "Spotify ráfaga (<2 h)" = "Spotify ráfaga <2h\n(n = 14)",
+                              "Declarada" = "Declarada\n(n = 20)")) +
+  labs(title = "B. Diversidad según captura y 'listas ráfaga'",
+       subtitle = paste0("Riqueza rarefactada (k = 30): ráfagas bajan a ", art_raf, " vs. ", art_dec, " en declaradas"),
+       x = NULL, y = "Artistas únicos esperados (k = 30)") +
+  tema_poster
+guardar_poster_fig(fig2, "poster_fig2_origen_rafaga.png", w = 7.4, h = 4.9)
+
+# FIGURA 3: E1 / Socio-acústico — Estrato vs. Tempo mediano
+fig3 <- bp_poster |>
+  dplyr::filter(!is.na(estrato_grp)) |>
+  ggplot(aes(x = estrato_grp, y = mediana_tempo, fill = estrato_grp)) +
+  geom_boxplot(alpha = 0.78, outlier.shape = NA, width = 0.52, color = pal5$navy, linewidth = 0.7) +
+  geom_jitter(width = 0.14, size = 2.6, alpha = 0.9, color = pal5$navy) +
+  scale_fill_manual(values = c(pal5$bg, pal5$light, pal5$steel), guide = "none") +
+  labs(title = "C. Estrato socioeconómico vs. tempo mediano",
+       subtitle = paste0("Spearman rho = ", rho_est_tempo, " (p = ", p_est_tempo, "; de ", med_tempo_bajo, " a ", med_tempo_alto, " BPM)"),
+       x = "Estrato agrupado de la vivienda (Col. F)", y = "Tempo mediano (BPM)") +
+  tema_poster
+guardar_poster_fig(fig3, "poster_fig3_estrato_tempo.png", w = 7.4, h = 4.7)
+
+# FIGURA 4: E2 — Mapa de calor Género Deezer x Ingreso mensual del hogar
+con_n_post <- function(x) {
+  x <- droplevels(as.factor(x)); nn <- table(x)
+  factor(x, levels = levels(x), labels = paste0(levels(x), " (n=", nn[levels(x)], ")"))
+}
+canc_e2_g <- base_canciones |>
+  dplyr::inner_join(bp_poster |> dplyr::filter(!is.na(ingreso_corto)) |> dplyr::transmute(codigo_persona, ing_n = con_n_post(ingreso_corto)), by = "codigo_persona") |>
+  dplyr::mutate(genero = agrupar_generos_para_cruce(dz_genero_principal, max_cats = 7L)) |>
+  dplyr::filter(!is.na(genero))
+d_e2_base <- canc_e2_g |> dplyr::count(codigo_persona, ing_n, genero) |> dplyr::group_by(codigo_persona) |> dplyr::mutate(p = n / sum(n)) |> dplyr::ungroup()
+malla_e2 <- merge(d_e2_base |> dplyr::distinct(codigo_persona, ing_n), data.frame(genero = factor(levels(canc_e2_g$genero), levels = levels(canc_e2_g$genero))), by = NULL)
+d_e2_hm <- malla_e2 |> dplyr::left_join(d_e2_base, by = c("codigo_persona", "ing_n", "genero")) |>
+  dplyr::mutate(p = dplyr::coalesce(p, 0)) |> dplyr::group_by(ing_n, genero) |> dplyr::summarise(p = mean(p), .groups = "drop")
+
+fig4 <- ggplot(d_e2_hm, aes(x = genero, y = ing_n, fill = p)) +
+  geom_tile(color = "white", linewidth = 0.8) +
+  geom_text(aes(label = scales::percent(p, accuracy = 1), color = p >= 0.17), size = 3.5, fontface = "bold") +
+  scale_color_manual(values = c("FALSE" = pal5$navy, "TRUE" = pal5$bg), guide = "none") +
+  scale_fill_gradientn(colors = c(pal5$bg, pal5$light, pal5$steel, pal5$navy)) +
+  guides(fill = "none") +
+  labs(title = "D. E2: Peso de géneros (Deezer) según ingreso",
+       subtitle = paste0("Pop domina tramos medios; Música Asiática emerge en >6 SMMLV (V = ", cv_e2_p$v, ")"),
+       x = NULL, y = NULL) +
+  tema_poster +
+  theme(axis.text.x = element_text(angle = 30, hjust = 1), panel.grid = element_blank())
+guardar_poster_fig(fig4, "poster_fig4_ingreso_genero.png", w = 7.4, h = 4.7)
+
+# FIGURA 5: E3 y confusión socioeconómica (Ingreso x Práctica instrumental)
+fig5 <- bp_poster |>
+  dplyr::filter(!is.na(ingreso_corto)) |>
+  dplyr::count(ingreso_corto, practica_instrumental_bin) |>
+  dplyr::group_by(ingreso_corto) |>
+  dplyr::mutate(pct = n / sum(n)) |>
+  ggplot(aes(x = ingreso_corto, y = pct, fill = practica_instrumental_bin)) +
+  geom_col(width = 0.65) +
+  geom_text(aes(label = paste0(n, " (", scales::percent(pct, accuracy = 1), ")"), color = practica_instrumental_bin),
+            position = position_stack(vjust = 0.5), size = 3.4, fontface = "bold") +
+  scale_fill_manual(values = c("No" = pal5$light, "Sí" = pal5$navy), name = "Práctica instrumental") +
+  scale_color_manual(values = c("No" = pal5$navy, "Sí" = pal5$bg), guide = "none") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "E. E3 y confusión: Ingreso vs. instrumento",
+       subtitle = paste0(pct_inst_6mas, " % en >6 SMMLV tocó instrumento; músicos oyen menor tempo (p = ", p_inst_tempo, ")"),
+       x = NULL, y = "% de participantes") +
+  tema_poster +
+  theme(axis.text.x = element_text(angle = 16, hjust = 1))
+guardar_poster_fig(fig5, "poster_fig5_instrumento_confusion.png", w = 7.4, h = 4.7)
+
+# FIGURA 6: PCA + Clústeres de Ward + Nodos divergentes
+cargas <- as.data.frame(pca_fit$rotation[, 1:2])
+cargas$var <- c("Danceability", "Energy", "Valence", "Tempo", "Acousticness",
+                "Loudness", "Speechiness", "Instrumental", "Duración", "Explícito")
+cargas$xend <- cargas$PC1 * 4.0
+cargas$yend <- cargas$PC2 * 4.0
+nodos_dest <- c("G04-P09", "G04-P29", "G04-P34", "G04-P35", "G04-P03", "G04-P02", "G04-P07", "G04-P42")
+df_etq <- pca_scores |> dplyr::filter(codigo_persona %in% nodos_dest)
+
+fig6 <- ggplot(pca_scores, aes(x = PC1, y = PC2, color = cluster, shape = origen_lista)) +
+  geom_hline(yintercept = 0, linetype = "dotted", color = pal5$light) +
+  geom_vline(xintercept = 0, linetype = "dotted", color = pal5$light) +
+  geom_segment(data = cargas, aes(x = 0, y = 0, xend = xend, yend = yend),
+               inherit.aes = FALSE, arrow = arrow(length = unit(0.18, "cm")), color = pal5$steel, alpha = 0.75) +
+  geom_text(data = cargas, aes(x = xend * 1.13, y = yend * 1.13, label = var),
+            inherit.aes = FALSE, size = 3.1, color = pal5$navy, fontface = "italic", check_overlap = TRUE) +
+  geom_point(size = 3.2, alpha = 0.92) +
+  geom_label(data = df_etq, aes(x = PC1, y = PC2, label = codigo_persona),
+             inherit.aes = FALSE, size = 3.1, fontface = "bold", color = pal5$navy,
+             fill = scales::alpha("#FFFFFF", 0.82), label.size = 0.25, label.padding = unit(0.14, "lines"),
+             vjust = -0.55, show.legend = FALSE, check_overlap = TRUE) +
+  scale_color_manual(values = c(pal5$light, pal5$steel, pal5$navy), name = NULL) +
+  scale_shape_manual(values = c("declarada" = 17, "spotify" = 16), name = NULL) +
+  scale_x_continuous(expand = expansion(mult = 0.12)) +
+  scale_y_continuous(expand = expansion(mult = 0.12)) +
+  labs(title = "F. Cartografía PCA y Clústeres de Ward (k = 3)",
+       subtitle = paste0("PC1–PC3 = ", var_pc1_3, " % var. | C2 (", pct_inst_c2, " % músicos) y C3 (", pct_inst_c3, " %) hacia polo acústico"),
+       x = paste0("PC1 (", var_exp[1], " % var.)"), y = paste0("PC2 (", var_exp[2], " % var.)")) +
+  tema_poster +
+  theme(legend.box = "vertical", legend.spacing.y = unit(0.05, "cm"), legend.text = element_text(size = 9.0))
+guardar_poster_fig(fig6, "poster_fig6_pca_clusters.png", w = 7.4, h = 4.9)
+```
+
+```{r}
+#| label: poster-emitir-typst
+#| results: asis
+
+# Emitimos el póster Typst 90 x 120 cm inyectando todas las cifras calculadas en vivo
+plantilla_typ <- r"---(
+#set page(
+  width: 90cm,
+  height: 120cm,
+  margin: (x: 1.8cm, y: 1.5cm),
+  fill: rgb("#FFFFFF"),
+  numbering: none
+)
+#set text(
+  font: ("Segoe UI", "Arial"),
+  size: 19pt,
+  fill: rgb("#1F1B4D"),
+  lang: "es"
+)
+#set par(leading: 0.52em, justify: true)
+
+#let pal_bg     = rgb("#EAF4FC")
+#let pal_sky    = rgb("#A9D3F5")
+#let pal_blue   = rgb("#1F5FA8")
+#let pal_indigo = rgb("#1F1B4D")
+
+#let seccion_panel(titulo, cuerpo, alto: auto) = {
+  rect(
+    width: 100%,
+    height: alto,
+    fill: pal_bg.lighten(45%),
+    stroke: 1.5pt + pal_blue,
+    radius: 6pt,
+    inset: 0pt,
+  )[
+    #rect(
+      width: 100%,
+      fill: pal_indigo,
+      inset: (x: 16pt, y: 10pt),
+      radius: (top: 5pt),
+    )[
+      #align(center)[
+        #text(fill: pal_bg, weight: "bold", size: 22pt, tracking: 0.4pt)[#titulo]
+      ]
+    ]
+    #block(width: 100%, inset: (x: 16pt, y: 12pt))[#cuerpo]
+  ]
+}
+
+#let tarjeta_fig(ruta, titulo, interp) = {
+  rect(
+    width: 100%,
+    fill: white,
+    stroke: 1pt + pal_sky,
+    radius: 5pt,
+    inset: 8pt,
+  )[
+    #text(fill: pal_indigo, weight: "bold", size: 15pt)[#titulo]
+    #v(4pt)
+    #image(ruta, width: 100%)
+    #v(4pt)
+    #rect(width: 100%, fill: pal_bg, radius: 3pt, inset: 7pt)[
+      #text(size: 13.4pt, fill: pal_indigo)[#interp]
+    ]
+  ]
+}
+
+#let nodo_diagrama(titulo, detalle, fondo: pal_bg, borde: pal_blue, texto: pal_indigo) = {
+  rect(
+    width: 100%,
+    fill: fondo,
+    stroke: 1.4pt + borde,
+    radius: 5pt,
+    inset: (x: 10pt, y: 8pt),
+  )[
+    #text(weight: "bold", size: 15pt, fill: texto)[#titulo]
+    #linebreak()
+    #text(size: 13.2pt, fill: texto)[#detalle]
+  ]
+}
+
+// Marco exterior del póster (90 x 120 cm vertical)
+#rect(
+  width: 100%,
+  height: 100%,
+  stroke: 2.5pt + pal_indigo,
+  fill: rgb("#F6FAFE"),
+  inset: 14pt,
+  radius: 8pt,
+)[
+  // ==================== ENCABEZADO ANCHO COMPLETO ====================
+  #rect(
+    width: 100%,
+    fill: pal_indigo,
+    stroke: 2pt + pal_blue,
+    radius: 7pt,
+    inset: (x: 24pt, y: 16pt),
+  )[
+    #grid(
+      columns: (1fr, auto),
+      gutter: 24pt,
+      align: horizon,
+      [
+        #rect(fill: pal_blue, radius: 4pt, inset: (x: 10pt, y: 4pt))[
+          #text(fill: pal_bg, weight: "bold", size: 15pt, tracking: 0.7pt)[
+            GRUPO 04 · ESTADÍSTICA DESCRIPTIVA Y ANÁLISIS EXPLORATORIO DE DATOS (3006927) · SEMESTRE 2026-2
+          ]
+        ]
+        #v(7pt)
+        #text(fill: white, weight: "extrabold", size: 34pt)[
+          La música juvenil atraviesa el estrato, pero época, popularidad y tempo revelan fisuras sociales
+        ]
+        #v(5pt)
+        #text(fill: pal_sky, weight: "semibold", size: 18.5pt)[
+          ¿Cómo me caracteriza mi música preferida? — Análisis socio-acústico exploratorio en <<n_pers>> participantes pareados (<<n_filas_fmt>> canciones)
+        ]
+        #v(8pt)
+        #text(fill: pal_bg, size: 16pt)[
+          *Integrantes:* Juan Sebastián Raigosa Gil · Thomas Ortiz Taborda · Dilan Steven Matute Ospina · Sebastián Vanegas Sánchez · Seleny
+          #linebreak()
+          *Institución:* Universidad Nacional de Colombia · *Diseño:* Exploratorio-descriptivo (no causal)
+        ]
+      ],
+      [
+        #rect(fill: white, stroke: 2pt + pal_sky, radius: 6pt, inset: 10pt)[
+          #align(center)[
+            #image("figuras/poster_qr_repo.png", width: 5.0cm)
+            #v(4pt)
+            #text(fill: pal_indigo, weight: "bold", size: 12.2pt)[Repositorio GitHub (código y JSON)]
+            #linebreak()
+            #text(fill: pal_blue, size: 10.2pt)[<<repo_url>>]
+          ]
+        ]
+      ]
+    )
+  ]
+
+  #v(12pt)
+
+  // ==================== CUERPO EN DOS COLUMNAS ====================
+  #grid(
+    columns: (41.5%, 1fr),
+    gutter: 16pt,
+
+    // -------------------- COLUMNA IZQUIERDA --------------------
+    [
+      #seccion_panel("1. Introducción: Preguntas, muestra y sesgos de reclutamiento")[
+        #text(size: 15.6pt)[
+          Este estudio exploratorio describe patrones entre las preferencias musicales de una persona y su contexto socioeconómico y de formación musical (_no establece causalidad_). Todo cruce con variables sociales se analiza *exclusivamente a nivel persona ($n =$ <<n_pers>>)*, evitando tratar las <<n_filas_fmt>> filas canción–persona como observaciones independientes.
+        ]
+
+        #v(8pt)
+        #rect(width: 100%, fill: white, stroke: 1pt + pal_sky, radius: 5pt, inset: 11pt)[
+          #text(fill: pal_blue, weight: "bold", size: 16.5pt)[Preguntas de investigación]
+          #v(4pt)
+          #text(size: 14.8pt)[
+            • *General:* ¿Las preferencias musicales cambian según el contexto socioeconómico (estrato Col. F, ingreso Col. J) y la práctica instrumental (Col. T)? #linebreak()
+            • *E1:* ¿Qué estratos presentan mayor proporción de canciones en inglés? _(pendiente de codificación manual de idioma)_. #linebreak()
+            • *E2:* ¿Los géneros musicales predominantes varían según el ingreso mensual del hogar (SMMLV)? #linebreak()
+            • *E3:* ¿Difieren el idioma y el género entre quienes tocan o han tocado un instrumento y quienes no?
+          ]
+          #v(5pt)
+          #rect(width: 100%, fill: pal_bg, radius: 4pt, inset: 7pt)[
+            #text(size: 13.6pt, fill: pal_indigo)[
+              *Trazabilidad (ajuste registrado):* Las preguntas *General, E2 y E3* fueron replanteadas el `2026-12-09` (documentado en `bitacora/decisiones.md`) para alinearlas con las variables medidas en el formulario real (Cols. F, J y T), manteniendo intacta *E1*.
+            ]
+          ]
+        ]
+
+        #v(8pt)
+        #rect(width: 100%, fill: white, stroke: 1pt + pal_sky, radius: 5pt, inset: 11pt)[
+          #text(fill: pal_blue, weight: "bold", size: 16.5pt)[Muestra, reclutamiento y sesgos introducidos]
+          #v(4pt)
+          #text(size: 14.8pt)[
+            • *Muestra ampliada:* Se recolectaron *<<n_pers>> participantes únicos pareados* (superando el mínimo de 30 tras resolver 1 duplicado en formulario y aislar 1 respuesta sin lista), con *<<n_unal>> estudiantes UNAL (<<pct_unal>> % < 33.3 % máximo)* y *<<n_ext>> externos (<<pct_ext>> %)*. Ningún integrante del grupo fue encuestado. #linebreak()
+            • *Cómo se reclutó:* Muestreo *no probabilístico por conveniencia*, invitando a conocidos, compañeros cercanos y personas abordadas directamente en la calle. #linebreak()
+            • *Sesgo etario principal (cohorte juvenil):* El reclutamiento concentró edades de *<<edad_min>> a <<edad_max>> años* (mediana *<<edad_med>>*, RIC *<<edad_ric>>*), coincidiendo con la franja de juventud colombiana (14–28 años, Ley 1622 de 2013). #linebreak()
+            • *Otros sesgos:* Fuerte predominio urbano (*<<pct_urb>> %*, <<n_rur>> rurales), masculino (*<<pct_hom>> %* hombres) y estudiantil (*<<pct_est>> %*), además de ausencia de estrato 6.
+          ]
+        ]
+
+        #v(8pt)
+        #rect(width: 100%, fill: white, stroke: 1pt + pal_sky, radius: 5pt, inset: 11pt)[
+          #text(fill: pal_blue, weight: "bold", size: 16.5pt)[Resumen univariado de cohorte y paisaje sonoro]
+          #v(4pt)
+          #text(size: 14.4pt)[
+            • *Demografía y hogar (n = <<n_pers>>):* Edad mediana *<<edad_med>>* (RIC <<edad_ric>>; media <<edad_media_v>>, DE <<edad_de_v>>, asim. <<edad_asim_v>>). Estratos 1–3: *<<pct_est_13>> %* vs. 4–5: *<<pct_est_45>> %* (3.6 % NA). Ingresos 1–4 SMMLV: *<<pct_ing_14>> %*. #linebreak()
+            • *Hábitos y formación:* Spotify Premium *<<pct_prem>> %*; escucha > 1 h/día *<<pct_exp_1h>> %*; práctica instrumental *<<pct_inst_si>> %* (actual o previa). #linebreak()
+            • *Pistas únicas (<<n_unicas_fmt>>):* Danzabilidad med. *<<med_dance_u>>* (RIC <<ric_dance_u>>), energía *<<med_ener_u>>* (RIC <<ric_ener_u>>), valencia *<<med_val_u>>* (RIC <<ric_val_u>>), año med. *<<med_anio_u>>*.
+          ]
+        ]
+      ]
+
+      #v(12pt)
+
+      #seccion_panel("2. Materiales y métodos: Flujo, fuentes y justificación")[
+        #text(fill: pal_blue, weight: "bold", size: 16.5pt)[Diagrama del flujo reproducible en R (modo 100 % offline desde JSON)]
+        #v(6pt)
+
+        #grid(
+          columns: (1fr, 1fr),
+          gutter: 10pt,
+          nodo_diagrama(
+            "1A. Listas musicales (5 formatos)",
+            "Spotify Exportify (n=<<n_spot>>, top 50 recientes) y Declaradas (n=<<n_decl>>, 25–38 favoritas).",
+            fondo: pal_bg, borde: pal_blue
+          ),
+          nodo_diagrama(
+            "1B. Formulario Google Forms (A–U)",
+            "Consentimiento, estrato (F), ingreso (J), práctica instrumental (T), hábitos digitales. NR → NA.",
+            fondo: pal_bg, borde: pal_blue
+          ),
+        )
+        #align(center)[#text(size: 17pt, weight: "bold", fill: pal_blue)[↓]]
+        #nodo_diagrama(
+          "2. Depuración, unificación y auditoría (n = <<n_pers>> personas | <<n_filas_fmt>> filas | <<n_unicas_fmt>> pistas únicas)",
+          "Limpieza de escapes, eliminación de pistas sin título/duplicados internos, detección de listas ráfaga (<2 h) y recorte a ≤ 50 pistas.",
+          fondo: white, borde: pal_indigo
+        )
+        #align(center)[#text(size: 17pt, weight: "bold", fill: pal_blue)[↓]]
+        #grid(
+          columns: (1fr, 1fr, 1fr),
+          gutter: 8pt,
+          nodo_diagrama("3A. ReccoBeats API", "11 rasgos audio (<<cov_rb>> %). NO equivale a Spotify.", fondo: pal_sky.lighten(35%), borde: pal_indigo),
+          nodo_diagrama("3B. Deezer API", "Rank (<<cov_dz_rank>> %), BPM, género álbum (<<cov_dz_gen>> %), ISRC puente.", fondo: pal_sky.lighten(35%), borde: pal_indigo),
+          nodo_diagrama("3C. MusicBrainz + Manual", "País/área artista (<<cov_mb>> %). Idioma manual (0 % aún).", fondo: pal_sky.lighten(35%), borde: pal_indigo),
+        )
+        #align(center)[#text(size: 17pt, weight: "bold", fill: pal_blue)[↓]]
+        #nodo_diagrama(
+          "4. Agregación por persona y análisis estadístico (data/raw/*.json intactos)",
+          "Rarefacción k = 30 (B = 200), ICC + Spearman-Brown, Spearman / Wilcoxon / V de Cramér y PCA + Clústeres Ward.",
+          fondo: pal_indigo, borde: pal_indigo, texto: pal_bg
+        )
+
+        #v(9pt)
+        #rect(width: 100%, fill: white, stroke: 1pt + pal_sky, radius: 5pt, inset: 11pt)[
+          #text(fill: pal_blue, weight: "bold", size: 16.5pt)[Fuentes exactas, calidad de datos y decisiones]
+          #v(4pt)
+          #text(size: 14.5pt)[
+            • *Aviso Spotify vs. ReccoBeats:* Desde nov. 2024 / feb. 2026 Spotify retiró `/audio-features` y restringió su API. De Spotify solo se usa el ID/Exportify; los rasgos acústicos provienen de *ReccoBeats* y no son idénticos a los de Spotify. #linebreak()
+            • *Calidad y datos faltantes:* El *<<na_rb>> %* sin audio en ReccoBeats y las NR de estrato/ingreso (3.6 %) se mantienen como *`NA` sin imputación*. En Deezer se validaron <<n_dz_val>> de <<n_dz_tot>> búsquedas sin ID por similitud léxica. Solo *<<n_compart>> de <<n_unicas_fmt>> pistas (<<pct_compart>> %)* se repiten entre personas. `G04-P33` (25 pistas) se excluye de rarefacción $k = 30$. #linebreak()
+            • *Justificación de medidas:* Se usan *Spearman ($rho$)* (variables ordinales y métricas asimétricas), *Wilcoxon-Mann-Whitney* (grupos desiguales no normales) y *$V$ de Cramér descriptiva* en tablas de contingencia porque 75–93.3 % de las celdas esperadas son < 5 (invalida $chi^2$ inferencial).
+          ]
+        ]
+      ]
+    ],
+
+    // -------------------- COLUMNA DERECHA --------------------
+    [
+      #seccion_panel("3. Resultados: Estabilidad, cruces socio-acústicos, PCA y casos concretos")[
+        #grid(
+          columns: (1fr, 1fr),
+          gutter: 10pt,
+          tarjeta_fig(
+            "figuras/poster_fig1_icc.png",
+            "Fig. 1. Cohesión intrapersonal frente a firma identitaria",
+            "La variación física es mayormente intrapersonal (tempo ICC = <<icc_tmp>>), pero ranking (<<icc_dz>>) y año (<<icc_anio>>) distinguen personas. k = 30 alcanza fiabilidad R ≥ 0.78 (r = <<r_min_30_50>>–<<r_max_30_50>> vs. k = 50)."
+          ),
+          tarjeta_fig(
+            "figuras/poster_fig2_origen_rafaga.png",
+            "Fig. 2. Memoria declarada vs. Spotify y efecto «ráfaga»",
+            "Los promedios acústicos no difieren por origen (p ≥ 0.34), pero las declaradas tienen mayor entropía (<<sh_dec>> vs. <<sh_sp>>, p = <<p_sh_or>>) y las <<n_rafaga>> listas ráfaga (< 2 h) contraen la riqueza artística."
+          ),
+          tarjeta_fig(
+            "figuras/poster_fig3_estrato_tempo.png",
+            "Fig. 3. E1/Acústica: El tempo mediano baja al subir el estrato",
+            "Con idioma aún pendiente, el cruce socio-acústico muestra correlación negativa (rho = <<rho_est_tempo>>, p = <<p_est_tempo>>): de <<med_tempo_bajo>> BPM en estratos 1–2 a <<med_tempo_alto>> BPM en estratos 4–5."
+          ),
+          tarjeta_fig(
+            "figuras/poster_fig4_ingreso_genero.png",
+            "Fig. 4. E2: Núcleo Pop transversal y nichos en extremos",
+            "Pop, Rap y Latino cruzan todo ingreso (V = <<v_e2>>). En > 6 SMMLV (n = 4) desaparece el Pop modal y emerge Música Asiática (24 %) junto a Alternativo (19 %)."
+          ),
+          tarjeta_fig(
+            "figuras/poster_fig5_instrumento_confusion.png",
+            "Fig. 5. E3 y confusión económica: Ingreso vs. instrumento",
+            "Quienes practican instrumento oyen menor tempo (<<med_tempo_si>> vs. <<med_tempo_no>> BPM, p = <<p_inst_tempo>>), pero la práctica musical se concentra en > 6 SMMLV (<<pct_inst_6mas>> % vs. <<pct_inst_24>> % en 2–4)."
+          ),
+          tarjeta_fig(
+            "figuras/poster_fig6_pca_clusters.png",
+            "Fig. 6. PCA (<<var_pc1_3>> % var.) y 3 arquetipos Ward",
+            "C1 Urbano-Pop (n = 37, <<pct_inst_c1>> % músicos) agrupa alta energía; C2 Acústico (n = 16, <<pct_inst_c2>> % músicos) y C3 Atmosférico (n = 2, <<pct_inst_c3>> %) reúnen perfiles acústicos e instrumentales."
+          ),
+        )
+
+        #v(8pt)
+        #grid(
+          columns: (42%, 1fr),
+          gutter: 10pt,
+          rect(width: 100%, fill: white, stroke: 1.2pt + pal_blue, radius: 5pt, inset: 10pt)[
+            #text(fill: pal_blue, weight: "bold", size: 15.2pt)[Otros hallazgos clave (n = <<n_pers>>)]
+            #v(3pt)
+            #text(size: 13.5pt)[
+              • *Paradoja de escucha (> 3 h/día):* Quienes oyen > 3 h/día (n = 21) escuchan música más reciente (antigüedad $rho =$ <<rho_hrs_ant>>, $p =$ <<p_hrs_ant>>) pero con _menor_ entropía de géneros ($rho =$ <<rho_hrs_sh>>, $p =$ <<p_hrs_sh>>). #linebreak()
+              • *UNAL vs. externos:* Estudiantes UNAL (n = <<n_unal>>) muestran mayor entropía rarefactada (<<sh_unal>> vs. <<sh_ext>>, $p =$ <<p_unal_sh>>). #linebreak()
+              • *Estado E1 (idioma):* <<e1_idioma_txt>>
+            ]
+          ],
+          rect(width: 100%, fill: pal_indigo, stroke: 1.2pt + pal_indigo, radius: 5pt, inset: 10pt)[
+            #text(fill: pal_sky, weight: "bold", size: 15.2pt)[Casos concretos fuera del patrón (contexto de entrevista)]
+            #v(3pt)
+            #text(fill: pal_bg, size: 13.3pt)[
+              • *`G04-P09`* (17 años, estrato 2, UNAL, músico): _paradoja retro_, mediana *1988* (rock/pop clásico: _Guns N' Roses_, _Hall & Oates_). #linebreak()
+              • *`G04-P34`* (18 años, estrato 4, ex-músico): _máxima entropía_ (*2.414*, 15 géneros: bandas sonoras, jazz, metal, 0 % explícito). #linebreak()
+              • *`G04-P29`* (18 años, > 6 SMMLV, ex-música): _mínima entropía_ (*0.230*, 46/50 pistas de _Música Asiática_ / K-Pop). #linebreak()
+              • *`G04-P35` y `G04-P03`* (Clúster 3): ambos músicos; menor valencia (*0.312*) y mayor instrumentalidad (*0.063*, 38 declaradas). #linebreak()
+              • *`G04-P07` / `G04-P42`* (casos rurales, Colombia/Argentina): rompen estereotipo tradicional (76.9 % y 50 % urbano/trap explícito).
+            ]
+          ]
+        )
+      ]
+
+      #v(10pt)
+
+      #seccion_panel("4. Conclusiones, limitaciones y pregunta abierta")[
+        #grid(
+          columns: (1fr, 1fr),
+          gutter: 12pt,
+          [
+            #text(fill: pal_blue, weight: "bold", size: 15.5pt)[Hallazgos principales]
+            #v(3pt)
+            #text(size: 14.2pt)[
+              1. *Identidad en época y masividad:* El año y el ranking de popularidad discriminan mucho mejor entre personas que el tempo o la energía. #linebreak()
+              2. *Gusto transversal con matices sociales:* El eje Pop–Urbano–Latino atraviesa todos los estratos, mientras mayor estrato y práctica instrumental se asocian con menor tempo mediano. #linebreak()
+              3. *El método altera la diversidad:* La memoria declarada amplía la variedad frente a Spotify, y las listas ráfaga (< 2 h, <<pct_raf_sp>> % de Spotify) comprimen la riqueza artística.
+            ]
+          ],
+          [
+            #text(fill: pal_blue, weight: "bold", size: 15.5pt)[Limitaciones del estudio]
+            #v(3pt)
+            #text(size: 14.2pt)[
+              • Muestreo por conveniencia con fuerte *sesgo juvenil* (15–27 años), urbano (<<pct_urb>> %) y masculino (<<pct_hom>> %). #linebreak()
+              • Cobertura parcial de ReccoBeats (<<na_rb>> % `NA`) y ausencia aún de `codificacion_idioma.csv` (bloquea E1). #linebreak()
+              • Tablas dispersas (93.3 % de celdas < 5 en E2) y *confusión ingreso–instrumento* que impide aislar efectos causales.
+            ]
+          ]
+        )
+        #v(6pt)
+        #rect(width: 100%, fill: pal_indigo, radius: 5pt, inset: 10pt)[
+          #text(fill: pal_sky, weight: "bold", size: 14.8pt)[Pregunta abierta para un estudio futuro: ]
+          #text(fill: white, size: 14.8pt)[
+            _En una muestra probabilística de adultos de 18 a 65+ años con codificación completa de idioma, ¿la asociación negativa entre estrato socioeconómico y tempo persiste al controlar por edad, formación musical y método de captura (orgánica vs. ráfaga)?_
+          ]
+        ]
+      ]
+
+      #v(10pt)
+
+      #seccion_panel("5. Fuentes y reproducibilidad")[
+        #text(size: 13.2pt)[
+          *Fuentes API y normativas:* ReccoBeats API v1 (`api.reccobeats.com`, audio features no equivalentes a Spotify) · Deezer API (`api.deezer.com`, rank, BPM, géneros de álbum) · MusicBrainz WS/2 (`musicbrainz.org`, país y etiquetas de artista) · Spotify Developer Blog (cambios nov. 2024 y feb. 2026) · Ley 1622 de 2013 (franja juvenil 14–28 años, Colombia). *Reproducibilidad:* Todo cálculo y figura se reproduce offline desde `data/raw/` con `quarto render reporte/01_trabajo_final.qmd` y `quarto render reporte/poster.qmd`.
+        ]
+      ]
+    ]
+  )
+]
+)---"
+
+reemplazos <- list(
+  "<<n_pers>>"        = as.character(n_pers),
+  "<<n_filas_fmt>>"   = format(n_filas, big.mark = ","),
+  "<<n_unicas_fmt>>"  = format(n_unicas, big.mark = ","),
+  "<<repo_url>>"      = as.character(params$repo_url),
+  "<<n_unal>>"        = as.character(n_unal),
+  "<<edad_media_v>>"  = as.character(edad_media_v),
+  "<<edad_de_v>>"     = as.character(edad_de_v),
+  "<<edad_asim_v>>"   = as.character(edad_asim_v),
+  "<<pct_est_13>>"    = as.character(pct_est_13),
+  "<<pct_est_45>>"    = as.character(pct_est_45),
+  "<<pct_ing_14>>"    = as.character(pct_ing_14),
+  "<<pct_prem>>"      = as.character(pct_prem),
+  "<<pct_exp_1h>>"    = as.character(pct_exp_1h),
+  "<<pct_inst_si>>"   = as.character(pct_inst_si),
+  "<<med_dance_u>>"   = as.character(med_dance_u),
+  "<<ric_dance_u>>"   = as.character(ric_dance_u),
+  "<<med_ener_u>>"    = as.character(med_ener_u),
+  "<<ric_ener_u>>"    = as.character(ric_ener_u),
+  "<<med_val_u>>"     = as.character(med_val_u),
+  "<<ric_val_u>>"     = as.character(ric_val_u),
+  "<<med_anio_u>>"    = as.character(med_anio_u),
+  "<<pct_unal>>"      = as.character(pct_unal),
+  "<<n_ext>>"         = as.character(n_ext),
+  "<<pct_ext>>"       = as.character(pct_ext),
+  "<<edad_min>>"      = as.character(edad_min),
+  "<<edad_max>>"      = as.character(edad_max),
+  "<<edad_med>>"      = as.character(edad_med),
+  "<<edad_ric>>"      = as.character(edad_ric),
+  "<<pct_urb>>"       = as.character(pct_urb),
+  "<<n_rur>>"         = as.character(n_rur),
+  "<<pct_hom>>"       = as.character(pct_hom),
+  "<<pct_est>>"       = as.character(pct_est),
+  "<<n_spot>>"        = as.character(n_spot),
+  "<<n_decl>>"        = as.character(n_decl),
+  "<<cov_rb>>"        = as.character(cov_rb),
+  "<<na_rb>>"         = as.character(na_rb),
+  "<<cov_dz_rank>>"   = as.character(cov_dz_rank),
+  "<<cov_dz_gen>>"    = as.character(cov_dz_gen),
+  "<<cov_mb>>"        = as.character(cov_mb),
+  "<<n_dz_val>>"      = as.character(n_dz_val),
+  "<<n_dz_tot>>"      = as.character(n_dz_tot),
+  "<<n_compart>>"     = as.character(n_compart),
+  "<<pct_compart>>"   = as.character(pct_compart),
+  "<<icc_tmp>>"       = as.character(icc_tmp),
+  "<<icc_dz>>"        = as.character(icc_dz),
+  "<<icc_anio>>"      = as.character(icc_anio),
+  "<<r_min_30_50>>"   = as.character(r_min_30_50),
+  "<<r_max_30_50>>"   = as.character(r_max_30_50),
+  "<<sh_dec>>"        = as.character(sh_dec),
+  "<<sh_sp>>"         = as.character(sh_sp),
+  "<<p_sh_or>>"       = as.character(p_sh_or),
+  "<<n_rafaga>>"      = as.character(n_rafaga),
+  "<<pct_raf_sp>>"    = as.character(pct_raf_sp),
+  "<<rho_est_tempo>>" = as.character(rho_est_tempo),
+  "<<p_est_tempo>>"   = as.character(p_est_tempo),
+  "<<med_tempo_bajo>>"= as.character(med_tempo_bajo),
+  "<<med_tempo_alto>>"= as.character(med_tempo_alto),
+  "<<v_e2>>"          = as.character(cv_e2_p$v),
+  "<<med_tempo_si>>"  = as.character(med_tempo_si),
+  "<<med_tempo_no>>"  = as.character(med_tempo_no),
+  "<<p_inst_tempo>>"  = as.character(p_inst_tempo),
+  "<<pct_inst_6mas>>" = as.character(pct_inst_6mas),
+  "<<pct_inst_24>>"   = as.character(pct_inst_24),
+  "<<var_pc1_3>>"     = as.character(var_pc1_3),
+  "<<pct_inst_c1>>"   = as.character(pct_inst_c1),
+  "<<pct_inst_c2>>"   = as.character(pct_inst_c2),
+  "<<pct_inst_c3>>"   = as.character(pct_inst_c3),
+  "<<rho_hrs_ant>>"   = as.character(rho_hrs_ant),
+  "<<p_hrs_ant>>"     = as.character(p_hrs_ant),
+  "<<rho_hrs_sh>>"    = as.character(rho_hrs_sh),
+  "<<p_hrs_sh>>"      = as.character(p_hrs_sh),
+  "<<sh_unal>>"       = as.character(sh_unal),
+  "<<sh_ext>>"        = as.character(sh_ext),
+  "<<p_unal_sh>>"     = as.character(p_unal_sh),
+  "<<e1_idioma_txt>>" = as.character(e1_idioma_txt)
+)
+
+typ_out <- plantilla_typ
+for (k in names(reemplazos)) {
+  typ_out <- gsub(k, reemplazos[[k]], typ_out, fixed = TRUE)
+}
+
+cat("\n", "```", "{=typst}\n", typ_out, "\n", "```", "\n", sep = "")
+```
+
