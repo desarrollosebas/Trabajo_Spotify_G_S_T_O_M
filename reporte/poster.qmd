@@ -490,6 +490,38 @@ guardar_fig_p <- function(g, nombre, w, h) {
 }
 
 # ------------------------------------------------------------------
+# Utilidades para mostrar TODOS los porcentajes en barras apiladas
+# ------------------------------------------------------------------
+# Separa las etiquetas pequeñas para que no se monten
+separar <- function(y, espacio) {
+  for (i in seq_along(y)[-1]) y[i] <- max(y[i], y[i - 1] + espacio)
+  y
+}
+
+# Calcula dónde va cada porcentaje (dentro o fuera de la barra) y su color
+etiquetas_apiladas <- function(d, grupo, minimo = 0.05, espacio = 0.06) {
+  d |>
+    dplyr::filter(p > 0) |>
+    dplyr::group_by(.data[[grupo]]) |>
+    dplyr::arrange(genero, .by_group = TRUE) |>
+    dplyr::mutate(
+      y = cumsum(p) - p / 2,
+      chico = p < minimo,
+      y_etq = replace(y, chico, separar(y[chico], espacio))
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      x = as.numeric(.data[[grupo]]),
+      etiqueta = ifelse(p < 0.01, "<1%", paste0(round(100 * p), "%")),
+      color_etq = dplyr::case_when(
+        chico & genero == "Rock" ~ "#FFFFFF",
+        chico ~ unname(col_genero(as.character(genero))),
+        TRUE ~ unname(texto_genero(as.character(genero)))
+      )
+    )
+}
+
+# ------------------------------------------------------------------
 # FIGURA 1 (E1 DESTACADA): Proporción individual de inglés por estrato
 # ------------------------------------------------------------------
 tab_est <- df_e1 |>
@@ -567,22 +599,26 @@ d_e2_hm <- malla_e2 |>
   dplyr::mutate(p = dplyr::coalesce(p, 0)) |>
   dplyr::group_by(lbl, genero) |>
   dplyr::summarise(p = mean(p), .groups = "drop") |>
-  dplyr::mutate(
-    lbl = factor(lbl, levels = etq_ing_n$lbl[order(etq_ing_n$ingreso_corto)]),
-    etq = ifelse(p >= 0.07, paste0(round(100 * p, 0), "%"), "")
-  )
+  dplyr::mutate(lbl = factor(lbl, levels = etq_ing_n$lbl[order(etq_ing_n$ingreso_corto)]))
+
+lab_e2    <- etiquetas_apiladas(d_e2_hm, "lbl")
+dentro_e2 <- dplyr::filter(lab_e2, !chico)
+fuera_e2  <- dplyr::filter(lab_e2, chico)
+ancho_e2  <- 0.62
 
 fig_e2 <- ggplot(d_e2_hm, aes(x = lbl, y = p, fill = genero, color = genero)) +
-  geom_col(position = position_stack(reverse = TRUE), width = 0.68, linewidth = 0.65) +
-  geom_text(
-    aes(label = etq, group = genero),
-    position = position_stack(vjust = 0.5, reverse = TRUE),
-    color = texto_genero(as.character(d_e2_hm$genero)),
-    size = 3.9, fontface = "bold", show.legend = FALSE
-  ) +
+  geom_col(position = position_stack(reverse = TRUE), width = ancho_e2, linewidth = 0.65) +
+  geom_text(data = dentro_e2, aes(x = x, y = y, label = etiqueta), inherit.aes = FALSE,
+            color = dentro_e2$color_etq, size = 3.9, fontface = "bold") +
+  geom_segment(data = fuera_e2,
+               aes(x = x + ancho_e2 / 2, xend = x + ancho_e2 / 2 + 0.06, y = y, yend = y_etq),
+               inherit.aes = FALSE, color = fuera_e2$color_etq, linewidth = 0.5) +
+  geom_text(data = fuera_e2, aes(x = x + ancho_e2 / 2 + 0.15, y = y_etq, label = etiqueta),
+            inherit.aes = FALSE, color = fuera_e2$color_etq, size = 3.6, fontface = "bold") +
   coord_flip() +
   scale_fill_manual(values = col_genero(niv_e2_gen), name = NULL) +
   scale_color_manual(values = borde_genero(niv_e2_gen), guide = "none") +
+  scale_x_discrete(expand = expansion(add = c(0.5, 0.75))) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1), expand = c(0.01, 0)) +
   guides(fill = guide_legend(nrow = 2, byrow = TRUE, override.aes = list(color = borde_genero(niv_e2_gen)))) +
   labs(
@@ -646,19 +682,25 @@ d_e3_bar <- malla_e3 |>
   dplyr::left_join(d_e3_p, by = c("codigo_persona", "inst_lbl", "genero")) |>
   dplyr::mutate(p = dplyr::coalesce(p, 0)) |>
   dplyr::group_by(inst_lbl, genero) |>
-  dplyr::summarise(p = mean(p), .groups = "drop") |>
-  dplyr::mutate(etq = ifelse(p >= 0.08, paste0(round(100 * p, 0), "%"), ""))
+  dplyr::summarise(p = mean(p), .groups = "drop")
+
+lab_e3    <- etiquetas_apiladas(d_e3_bar, "inst_lbl", espacio = 0.055)
+dentro_e3 <- dplyr::filter(lab_e3, !chico)
+fuera_e3  <- dplyr::filter(lab_e3, chico)
+ancho_e3  <- 0.52
 
 p3_gen <- ggplot(d_e3_bar, aes(x = inst_lbl, y = p, fill = genero, color = genero)) +
-  geom_col(position = position_stack(reverse = TRUE), width = 0.56, linewidth = 0.65) +
-  geom_text(
-    aes(label = etq, group = genero),
-    position = position_stack(vjust = 0.5, reverse = TRUE),
-    color = texto_genero(as.character(d_e3_bar$genero)),
-    size = 3.7, fontface = "bold", show.legend = FALSE
-  ) +
+  geom_col(position = position_stack(reverse = TRUE), width = ancho_e3, linewidth = 0.65) +
+  geom_text(data = dentro_e3, aes(x = x, y = y, label = etiqueta), inherit.aes = FALSE,
+            color = dentro_e3$color_etq, size = 3.7, fontface = "bold") +
+  geom_segment(data = fuera_e3,
+               aes(x = x + ancho_e3 / 2, xend = x + ancho_e3 / 2 + 0.05, y = y, yend = y_etq),
+               inherit.aes = FALSE, color = fuera_e3$color_etq, linewidth = 0.5) +
+  geom_text(data = fuera_e3, aes(x = x + ancho_e3 / 2 + 0.07, y = y_etq, label = etiqueta),
+            inherit.aes = FALSE, color = fuera_e3$color_etq, hjust = 0, size = 3.3, fontface = "bold") +
   scale_fill_manual(values = col_genero(niveles_gen), guide = "none") +
   scale_color_manual(values = borde_genero(niveles_gen), guide = "none") +
+  scale_x_discrete(expand = expansion(add = c(0.4, 0.7))) +
   scale_y_continuous(labels = scales::percent_format(accuracy = 1), expand = c(0.01, 0)) +
   labs(
     title = "Composición por género",
@@ -1242,3 +1284,4 @@ for (k in names(reemplazos)) {
 
 cat("\n", "```", "{=typst}\n", typ_out, "\n", "```", "\n", sep = "")
 ```
+

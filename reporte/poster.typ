@@ -673,12 +673,12 @@
         text(fill: col_verde, weight: "bold", size: 30pt)[→],
         paso_flujo("3", "Nivel Persona", [Resumen por participante (`n = 55`) + rarefacción a `k = 30`.], borde: col_verde),
         text(fill: col_verde, weight: "bold", size: 30pt)[→],
-        paso_flujo("4", "Análisis", [Spearman, Kruskal-Wallis, Wilcoxon, V de Cramér, ICC, PCA y Ward.], borde: col_asiatica),
+        paso_flujo("4", "Análisis", [Spearman, Kruskal-Wallis, Wilcoxon, V de Cramér e ICC.], borde: col_asiatica),
         grid.cell(colspan: 7)[
           #v(4pt)
           #rect(width: 100%, fill: col_flujo, stroke: 1pt + col_borde, radius: 0.25cm, inset: (x: 0.65cm, y: 0.42cm))[
             #text(size: 18.5pt, fill: col_texto)[
-              *Fuente exacta de cada métrica:* *Spotify / Exportify* aporta IDs de pista, fecha de guardado y popularidad (`34` listas). *ReccoBeats* (`77,4 %` de pistas únicas; no equivale a Spotify) entrega los 9 rasgos acústicos. *Deezer* aporta ranking de popularidad, BPM, duración, explícito, año, ISRC y géneros de álbum (`91,1 %`). *MusicBrainz* aporta país/área del artista (`89,7 %`). *Grupo 04* clasificó manualmente las `2.301` pistas de `data/codificacion_idioma.csv`.
+              *Fuente exacta de cada métrica:* *Spotify / Exportify* aporta IDs de pista, fecha de guardado y popularidad (`34` listas). *ReccoBeats* (`77,4 %` de pistas únicas; no equivale a Spotify) entrega los 9 rasgos acústicos. *Deezer* aporta ranking de popularidad, BPM, duración, explícito, año, ISRC y géneros de álbum (`91,1 %`). *MusicBrainz* aporta país/área del artista (`89,7 %`). *Grupo 04* clasificó manualmente las `2.292` pistas únicas del estudio (`data/codificacion_idioma.csv`).
             ]
           ]
         ]
@@ -686,7 +686,7 @@
     ], acento: col_verde)
   ),
 
-  // 5. GALERÍA PRINCIPAL DE RESULTADOS (5 FIGURAS EN R + TARJETA CASO ATÍPICO G04-P29)
+  // 5. GALERÍA PRINCIPAL DE RESULTADOS (4 FIGURAS EN R + CONCLUSIONES + TARJETA CASO ATÍPICO G04-P29)
   grid(
     columns: 1fr,
     rows: (27.5cm, 1fr),
@@ -710,7 +710,7 @@
         acento: col_pop
       )
     ),
-    // Subfila inferior: E3 + Captura/ICC + PCA & Caso Atípico G04-P29
+    // Subfila inferior: E3 + Captura/ICC + Conclusiones y Caso Atípico G04-P29
     grid(
       columns: (1fr, 1fr, 1.04fr),
       gutter: 0.85cm,
@@ -732,13 +732,15 @@
         columns: 1fr,
         rows: (1fr, auto),
         row-gutter: 0.58cm,
-        tarjeta_figura(
-          "figuras/poster_fig5_pca_atipico.png",
-          "Fig. 5. Perfiles acústicos multivariados (PCA y Ward)",
-          "Tres agrupamientos exploratorios; G04-P29 se separa del núcleo por su perfil sonoro y temático.",
-          "Elaboración propia en R · n = 55 personas",
-          acento: col_asiatica
-        ),
+        tarjeta_editorial("Conclusiones", [
+          #text(size: 19pt)[
+            *General:* con esta muestra no hay diferencias sistemáticas de idioma ni de género según el contexto del hogar ni la práctica instrumental. El único patrón es un menor tempo a mayor estrato (ρ = -0,356), exploratorio y sin implicar causa. #linebreak()
+            *E1:* el inglés se reparte de forma pareja entre estratos (ρ = -0,023); ningún estrato muestra una proporción claramente mayor. #linebreak()
+            *E2:* pop, rap y latino predominan en todos los ingresos. La excepción en más de 6 SMMLV (n = 4) responde a casos puntuales, como G04-P29. #linebreak()
+            *E3:* quienes tocan y quienes no tocan instrumento son similares en idioma (p = 0,636) y en género (V = 0,111). #linebreak()
+            #text(size: 17pt, fill: col_gris)[_Resultados descriptivos de una muestra pequeña por conveniencia: no ver diferencias no prueba que no existan._]
+          ]
+        ], acento: col_verde),
         rect(
           width: 100%,
           fill: col_caso_bg,
@@ -773,7 +775,8 @@
       #text(size: 19pt)[
         • Muestra por conveniencia, joven (15–27) y urbana (94,5 %), sin estrato 6 ni aleatorización. #linebreak()
         • Celdas pequeñas en E2 (93,3 % esperadas < 5) y confusión entre ingreso, edad y captura. #linebreak()
-        • ReccoBeats no cubre 22,6 % de pistas únicas (dejadas como `NA`); temas K-Pop con estribillos en inglés se codificaron como `otro`; 1 pista en idioma `desconocido`.
+        • ReccoBeats no cubre 22,6 % de pistas únicas (dejadas como `NA`); temas K-Pop con estribillos en inglés se codificaron como `otro`; 1 pista en idioma `desconocido`. #linebreak()
+        • Se descartaron algunas preguntas iniciales: exigían un trabajo bastante más extenso, complicaban el análisis global y no se enfocaban del todo en la pregunta general.
       ]
     ], acento: col_pop),
     tarjeta_editorial("Pregunta abierta futura", [

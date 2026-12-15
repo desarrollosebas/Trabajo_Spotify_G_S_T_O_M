@@ -1,15 +1,16 @@
+
 # Gráficas complementarias por pregunta {#sec-graficas}
-
+ 
 > **Módulo complementario en R:** Estas figuras acompañan los bloques E1, E2 y E3 de [`01_trabajo_final.html`](01_trabajo_final.html). Las proporciones se calculan primero por persona y luego se promedian por grupo, de modo que cada participante pesa igual sin importar el largo de su lista. Cada figura se guarda también en `reporte/figuras/`.
-
+ 
 ```{r}
 #| label: graf-preparacion
 #| echo: false
 #| warning: false
 #| message: false
-
+ 
 es_standalone_graf <- !exists("paleta_grupo")
-
+ 
 suppressPackageStartupMessages({
   library(here)
   library(readr)
@@ -22,7 +23,7 @@ suppressPackageStartupMessages({
   library(scales)
   library(knitr)
 })
-
+ 
 # Carga autónoma si se ejecuta _graficas.qmd por separado en Positron
 if (!exists("tiene_cuestionario") || !exists("base_personas") || !exists("base_canciones")) {
   here::i_am("reporte/_graficas.qmd")
@@ -61,17 +62,17 @@ if (!exists("tiene_cuestionario") || !exists("base_personas") || !exists("base_c
     }
   }
 }
-
+ 
 dir_figs <- here::here("reporte", "figuras")
 dir.create(dir_figs, showWarnings = FALSE, recursive = TRUE)
-
+ 
 # "Inglés" primero para arrancar en la línea base 0 % de las barras apiladas
 etiquetas_idioma <- c(ingles = "Inglés", espanol = "Español", multilingue = "Mixto",
                       otro = "Otro", instrumental = "Instrumental")
 pal_idioma <- c("Inglés" = "#1DB954", "Español" = "#FF4FA3", "Mixto" = "#9D4EDD",
                 "Otro" = "#00C2C7", "Instrumental" = "#FFC300")
 pal_instrumento <- c("#535353", "#1DB954")
-
+ 
 tema_graf <- theme_minimal(base_size = 11) +
   theme(
     plot.background = element_rect(fill = "#181818", color = NA),
@@ -90,24 +91,24 @@ tema_graf <- theme_minimal(base_size = 11) +
     legend.title = element_text(color = "#FFFFFF", face = "bold"),
     legend.text = element_text(color = "#E6E6E6")
   )
-
+ 
 con_n <- function(x) {
   x <- droplevels(as.factor(x))
   n <- table(x)
   factor(x, levels = levels(x), labels = paste0(levels(x), "\n(n = ", n[levels(x)], ")"))
 }
-
+ 
 guardar_fig <- function(g, nombre, ancho = 8, alto = 5) {
   ggplot2::ggsave(file.path(dir_figs, paste0(nombre, ".png")), g,
                   width = ancho, height = alto, dpi = 300, bg = "#181818")
   invisible(g)
 }
-
+ 
 pct_etq <- function(p) ifelse(p >= 0.05, scales::percent(p, accuracy = 1), "")
-
+ 
 graf_ok <- exists("tiene_cuestionario") && isTRUE(tiene_cuestionario) &&
   exists("base_personas") && exists("base_canciones") && nrow(base_personas) > 0
-
+ 
 if (graf_ok) {
   personas_g <- base_personas |>
     dplyr::transmute(
@@ -120,7 +121,7 @@ if (graf_ok) {
       instrumento_g = con_n(factor(practica_instrumental_bin, levels = c("No", "Sí"),
                                    labels = c("No toca", "Toca o ha tocado")))
     )
-
+ 
   canciones_g <- base_canciones |>
     dplyr::inner_join(
       personas_g |> dplyr::select(codigo_persona, estrato_g, ingreso_g, instrumento_g),
@@ -131,14 +132,14 @@ if (graf_ok) {
                       levels = unname(etiquetas_idioma)),
       genero = agrupar_generos_para_cruce(dz_genero_principal, max_cats = 7L)
     )
-
+ 
   hay_idioma_g <- any(!is.na(canciones_g$idioma))
   hay_genero_g <- any(!is.na(canciones_g$genero))
 } else {
   hay_idioma_g <- FALSE
   hay_genero_g <- FALSE
 }
-
+ 
 comp_por <- function(datos, grupo, categoria) {
   g_nom <- rlang::as_name(rlang::enquo(grupo))
   c_nom <- rlang::as_name(rlang::enquo(categoria))
@@ -149,7 +150,7 @@ comp_por <- function(datos, grupo, categoria) {
     dplyr::group_by(codigo_persona) |>
     dplyr::mutate(p = n / sum(n)) |>
     dplyr::ungroup()
-
+ 
   niveles_cat <- if (is.factor(d_base$.cat)) levels(droplevels(d_base$.cat)) else sort(unique(as.character(d_base$.cat)))
   personas_un <- d_base |> dplyr::distinct(codigo_persona, .grupo)
   malla <- merge(personas_un, data.frame(.cat = factor(niveles_cat, levels = niveles_cat)), by = NULL)
@@ -158,33 +159,70 @@ comp_por <- function(datos, grupo, categoria) {
     dplyr::mutate(n = dplyr::coalesce(n, 0L), p = dplyr::coalesce(p, 0)) |>
     dplyr::group_by(.grupo, .cat) |>
     dplyr::summarise(p = mean(p), .groups = "drop")
-
+ 
   names(d)[names(d) == ".grupo"] <- g_nom
   names(d)[names(d) == ".cat"] <- c_nom
   d
 }
-
+ 
+# Separa verticalmente las etiquetas pequeñas para que no se monten
+separar <- function(y, espacio = 0.045) {
+  for (i in seq_along(y)[-1]) y[i] <- max(y[i], y[i - 1] + espacio)
+  y
+}
+ 
 graf_idiomas <- function(grupo, titulo) {
-  comp_por(canciones_g, {{ grupo }}, idioma) |>
+  d <- comp_por(canciones_g, {{ grupo }}, idioma) |>
     dplyr::mutate(idioma = factor(idioma, levels = rev(names(pal_idioma)))) |>
-    ggplot(aes({{ grupo }}, p, fill = idioma)) +
-    geom_col(width = 0.68, color = "#181818", linewidth = 0.35) +
-    geom_text(aes(label = pct_etq(p), color = idioma %in% c("Mixto")),
-              position = position_stack(vjust = 0.5), size = 3.2, fontface = "bold") +
-    scale_color_manual(values = c("FALSE" = "#000000", "TRUE" = "#FFFFFF"), guide = "none") +
+    dplyr::filter(p > 0) |>
+    dplyr::group_by({{ grupo }}) |>
+    dplyr::arrange(dplyr::desc(idioma), .by_group = TRUE) |> # de abajo hacia arriba
+    dplyr::mutate(
+      y = cumsum(p) - p / 2,
+      chico = p < 0.05,
+      y_etq = replace(y, chico, separar(y[chico]))
+    ) |>
+    dplyr::ungroup() |>
+    dplyr::mutate(
+      x = as.numeric(droplevels({{ grupo }})),
+      etiqueta = ifelse(p < 0.01, "<1%", scales::percent(p, accuracy = 1)),
+      color_etq = dplyr::case_when(
+        chico ~ unname(pal_idioma[as.character(idioma)]), # fuera: color del idioma
+        idioma == "Mixto" ~ "#FFFFFF",
+        TRUE ~ "#000000"
+      )
+    )
+ 
+  ancho <- 0.58
+ 
+  ggplot(d, aes({{ grupo }}, p, fill = idioma)) +
+    geom_col(width = ancho, color = "#181818", linewidth = 0.35) +
+    geom_text(data = dplyr::filter(d, !chico),
+              aes(x = x, y = y, label = etiqueta, color = color_etq),
+              size = 3.4, fontface = "bold", inherit.aes = FALSE) +
+    geom_segment(data = dplyr::filter(d, chico),
+                 aes(x = x + ancho / 2, xend = x + ancho / 2 + 0.05,
+                     y = y, yend = y_etq, color = color_etq),
+                 linewidth = 0.4, inherit.aes = FALSE) +
+    geom_text(data = dplyr::filter(d, chico),
+              aes(x = x + ancho / 2 + 0.07, y = y_etq, label = etiqueta, color = color_etq),
+              hjust = 0, size = 3, fontface = "bold", inherit.aes = FALSE) +
+    scale_color_identity() +
     scale_fill_manual(values = pal_idioma, breaks = names(pal_idioma)) +
-    scale_y_continuous(labels = scales::percent) +
+    scale_x_discrete(expand = expansion(add = c(0.5, 0.75))) +
+    scale_y_continuous(labels = scales::percent, breaks = seq(0, 1, 0.25),
+                       expand = expansion(mult = c(0.02, 0.05))) +
     labs(title = titulo, subtitle = "Composición promedio (cada persona pesa igual; Inglés en la base)",
          x = NULL, y = "% de la lista", fill = "Idioma") +
     tema_graf
 }
-
+ 
 graf_generos_calor <- function(grupo, titulo) {
   d_calor <- comp_por(canciones_g, {{ grupo }}, genero) |>
     dplyr::group_by({{ grupo }}) |>
     dplyr::mutate(es_modal = p == max(p) & p > 0) |>
     dplyr::ungroup()
-
+ 
   ggplot(d_calor, aes(genero, {{ grupo }}, fill = p)) +
     geom_tile(color = "#181818", linewidth = 0.7) +
     geom_tile(data = dplyr::filter(d_calor, es_modal),
@@ -198,7 +236,7 @@ graf_generos_calor <- function(grupo, titulo) {
     tema_graf +
     theme(axis.text.x = element_text(angle = 35, hjust = 1), panel.grid = element_blank())
 }
-
+ 
 graf_generos_barras <- function(grupo, titulo) {
   d_bar <- comp_por(canciones_g, {{ grupo }}, genero)
   orden_gen <- d_bar |>
@@ -207,7 +245,7 @@ graf_generos_barras <- function(grupo, titulo) {
     dplyr::arrange(genero == "Otros géneros", dplyr::desc(prom)) |>
     dplyr::pull(genero) |>
     as.character()
-
+ 
   d_bar |>
     dplyr::mutate(genero = factor(genero, levels = rev(orden_gen))) |>
     ggplot(aes(genero, p, fill = {{ grupo }})) +
@@ -222,7 +260,7 @@ graf_generos_barras <- function(grupo, titulo) {
     tema_graf
 }
 ```
-
+ 
 ```{r}
 #| label: graf-estado
 #| echo: false
@@ -239,9 +277,9 @@ if (!graf_ok) {
   ))
 }
 ```
-
+ 
 ## Panorama general: canciones en inglés según cada variable
-
+ 
 ```{r}
 #| label: graf-panorama
 #| echo: false
@@ -276,9 +314,9 @@ if (hay_idioma_g) {
   texto_md("Pendiente: completar data/codificacion_idioma.csv.")
 }
 ```
-
+ 
 ## E1. Composición por idioma y proporción en inglés según estrato
-
+ 
 ```{r}
 #| label: graf-e1-idiomas
 #| echo: false
@@ -294,7 +332,7 @@ if (hay_idioma_g) {
   texto_md("Pendiente: completar data/codificacion_idioma.csv.")
 }
 ```
-
+ 
 ```{r}
 #| label: graf-e1-box
 #| echo: false
@@ -317,9 +355,9 @@ if (hay_idioma_g) {
   print(g1_box)
 }
 ```
-
+ 
 ## E2. Peso de cada género según ingreso del hogar
-
+ 
 ```{r}
 #| label: graf-e2-calor
 #| echo: false
@@ -337,9 +375,9 @@ if (hay_genero_g) {
   texto_md("Pendiente: géneros de Deezer (renderizar una vez con adquirir_datos: true).")
 }
 ```
-
+ 
 ## E3. Idioma y género según práctica instrumental
-
+ 
 ```{r}
 #| label: graf-e3-idiomas
 #| echo: false
@@ -356,7 +394,7 @@ if (hay_idioma_g) {
   texto_md("Pendiente: completar data/codificacion_idioma.csv.")
 }
 ```
-
+ 
 ```{r}
 #| label: graf-e3-generos
 #| echo: false
