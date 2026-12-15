@@ -1148,12 +1148,19 @@ plantilla_typ <- r"---(
         rows: (1fr, auto),
         row-gutter: 0.58cm,
         tarjeta_editorial("Conclusiones", [
-          #text(size: 19pt)[
-            *General:* con esta muestra no hay diferencias sistemáticas de idioma ni de género según el contexto del hogar ni la práctica instrumental. El único patrón es un menor tempo a mayor estrato (ρ = <<rho_tempo>>), exploratorio y sin implicar causa. #linebreak()
-            *E1:* el inglés se reparte de forma pareja entre estratos (ρ = <<rho_e1>>); ningún estrato muestra una proporción claramente mayor. #linebreak()
-            *E2:* pop, rap y latino predominan en todos los ingresos. La excepción en más de 6 SMMLV (n = <<n_ing_6m>>) responde a casos puntuales, como G04-P29. #linebreak()
-            *E3:* quienes tocan y quienes no tocan instrumento son similares en idioma (p = <<p_e3_ing>>) y en género (V = <<v_e3>>). #linebreak()
-            #text(size: 17pt, fill: col_gris)[_Resultados descriptivos de una muestra pequeña por conveniencia: no ver diferencias no prueba que no existan._]
+          #set par(spacing: 0.85em)
+          #text(size: 25pt)[
+            *General:* con esta muestra no hay diferencias sistemáticas de idioma ni de género según el contexto del hogar ni la práctica instrumental. El único patrón es un menor tempo a mayor estrato (ρ = <<rho_tempo>>, p = <<p_tempo>>), exploratorio y sin implicar causa. En las pistas únicas, el <<pct_idm_esp>> % está en español y el <<pct_idm_ing>> % en inglés.
+
+            *E1:* la proporción de inglés no muestra una tendencia según el estrato (ρ = <<rho_e1>>, p = <<p_e1>>). La variación entre personas de un mismo estrato pesa más que las diferencias entre medianas, y el estrato 5 (n = 2) no permite sacar conclusiones.
+
+            *E2:* en los tramos entre 1 y 6 SMMLV, pop, latino y rap tienen el mayor peso. En los extremos cambia el perfil: resalta el alternativo en menos de 1 SMMLV y la música asiática en más de 6 SMMLV (n = <<n_ing_6m>>), influida por casos como G04-P29. Con <<e2_celdas_bajas>> % de celdas esperadas menores que 5, esto es solo descriptivo.
+
+            *E3:* quienes tocan o han tocado (n = <<n_e3_si>>) y quienes nunca lo han hecho (n = <<n_e3_no>>) son similares en idioma (p = <<p_e3_ing>>), género (V = <<v_e3>>) y tempo (p = <<p_e3_tmp>>).
+
+            *Método:* la forma de recoger la lista importa. La diversidad de géneros mediana fue <<sh_dec>> en listas declaradas y <<sh_sp>> en listas de Spotify, por lo que conviene controlarla en futuros estudios.
+
+            #text(size: 21pt, fill: col_gris)[_Resultados descriptivos de una muestra pequeña por conveniencia: no ver diferencias no prueba que no existan._]
           ]
         ], acento: col_verde),
         rect(
@@ -1284,4 +1291,3 @@ for (k in names(reemplazos)) {
 
 cat("\n", "```", "{=typst}\n", typ_out, "\n", "```", "\n", sep = "")
 ```
-
