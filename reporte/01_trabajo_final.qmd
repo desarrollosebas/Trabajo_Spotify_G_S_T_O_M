@@ -2883,7 +2883,7 @@ cx$estratos <- range(base_personas$estrato_num, na.rm = TRUE)
 
 {{< include _analisis_resultados.qmd >}}
 
-{{< include poster.pdf >}}
+{{< include poster.qmd >}}
 
 ## Conclusiones {#sec-conclusiones}
 
