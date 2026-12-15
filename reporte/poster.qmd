@@ -1163,19 +1163,6 @@ plantilla_typ <- r"---(
             #text(size: 21pt, fill: col_gris)[_Resultados descriptivos de una muestra pequeña por conveniencia: no ver diferencias no prueba que no existan._]
           ]
         ], acento: col_verde),
-        rect(
-          width: 100%,
-          fill: col_caso_bg,
-          stroke: (left: 6pt + col_asiatica, rest: 1.1pt + col_asiatica),
-          radius: 0.32cm,
-          inset: (x: 0.70cm, y: 0.52cm),
-        )[
-          #text(fill: col_asiatica, weight: "bold", size: 22pt)[Caso concreto atípico: <<cod_p29>>]
-          #v(4pt)
-          #text(size: 18.8pt, fill: col_texto)[
-            Participante <<p29_sexo>> de <<p29_edad>> años en <<p29_mun>> (estrato <<p29_estrato>>, hogar <<p29_ing>>, Spotify gratuita, <<p29_horas>>, tocó instrumento). En su lista de <<n_p29_tot>> canciones, *<<n_p29_asi>> son de música asiática* y *<<n_p29_otro>> están en otro idioma* (frente a <<n_p29_ing>> en inglés), lo que explica su peso aislado en el tramo de ingreso más alto.
-          ]
-        ]
       )
     )
   ),

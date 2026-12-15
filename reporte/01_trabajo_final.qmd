@@ -2883,6 +2883,8 @@ cx$estratos <- range(base_personas$estrato_num, na.rm = TRUE)
 
 {{< include _analisis_resultados.qmd >}}
 
+{{< include poster.pdf >}}
+
 ## Conclusiones {#sec-conclusiones}
 
 El análisis es exploratorio: describe patrones y propone hipótesis, pero no prueba causalidad. Todo cruce con variables sociales se hizo a nivel persona (n = `r cx$n`). Como se hicieron varias pruebas, un valor p aislado menor que 0.05 no debe leerse como un hallazgo confirmado.
@@ -2938,5 +2940,75 @@ Como producto final de síntesis visual, el proyecto presenta su póster cientí
 
 ## Anexo: Declaración de uso de herramientas de IA {#sec-anexo-ia}
 
-- **Herramientas empleadas (Grupo 04):** el grupo usó asistentes de modelos de lenguaje (Gemini, Claude y Antigravity en el IDE) como apoyo para estructurar y depurar el código reproducible en R (`httr2`, `jsonlite`, `dplyr`, `ggplot2`), completar la clasificación lingüística por título y artista (`data/codificacion_idioma.csv`, sin reglas frágiles por país), incorporar los gráficos de idioma, actualizar el análisis descriptivo, maquetar en Typst el póster científico oficial (90 × 120 cm) y auditar la consistencia numérica. El grupo verificó manualmente las métricas y los resultados reproducidos.
-- **Límites éticos y verificación:** no se generaron datos sintéticos ni se alteraron los archivos crudos de las APIs o del formulario; todas las cifras y pruebas fueron validadas tras la ejecución reproducible en R.
+### Juan Sebastian Raigosa Gil
+
+¿Usó IA? (Sí/No) Si 
+¿En qué la usó? Creación de la estructura del proyecto, decoración, auditoría de datos, comprobación de reproducibilidad, actualizar github, eliminación de archivos innecesarios y duplicados
+¿qué cambió usted? y ¿qué aprendió? Aprendí que la IA es una herramienta muy poderosa para la programación y conectarse a otros entornos, a su vez, hay que ser muy específicos con lo que se hace.
+1–2 prompts clave (máx 6 líneas) 
+
+Promt 1: vale, necesito que me ayudes a crear la estructura de las carpetas y me ayudes a subirlas a github 
+
+Promt 2: quiero que me ayudes a decorar usando una paleta de colores relacionada con Spotify y los diferentes gustos musicales
+
+### Celeny Mamian Ijaji
+
+¿Usó IA? (Sí/No)
+Si
+¿En qué la usó?
+En la redacción e identificación de puntos claves para el análisis descriptivo.
+Para la organización, distribución, proporción de la creación del póster, para creación y sugerencias de posters
+Para obtener el idioma de las canciones
+ (depuración, ideas, gráficos, explicación)
+Indexar la variable de idioma_canción, 
+¿qué cambió usted? y ¿qué aprendió?
+La corrección de algunos gráficos, agregar en esos gráficos la variable ausente que respondía una de las preguntas específicas acerca del idioma
+Lineamientos clave 
+A las variables que son obligatoriamente necesarias en la recolección de información y que no pueden quedar sin respuesta 
+1–2 prompts clave (máx 6 líneas)
+
+### Dilan Steven Matute Ospina
+
+¿Usó IA? (Sí/No)
+Sí
+¿En qué la usó?
+Como herramienta de apoyo para la creación y corrección de gráficas, la detección de datos erróneos o duplicados y la interpretación de errores de compilación para lograr solucionarlos.
+
+¿Qué cambió usted? y ¿qué aprendió?
+Por mi parte, realicé la depuración manual de los datos, corregí errores e incoherencias en el código y ajusté detalles generales en las gráficas. Aprendí a aprovechar la IA para diagnosticar fallos técnicos con mayor rapidez.
+
+1–2 prompts clave (máx 6 líneas)
+Prompt 1: Revise el archivo zip (Proyecto), dígame qué errores contiene.
+Prompt 2: Desarrolle gráficas a partir de los datos del proyecto y ayúdeme a corregir los errores visuales y de código para que compilen correctamente.
+
+### Sebastian Vanegas Sánchez 
+
+¿Usó IA? (Sí/No)
+Sí
+¿En qué la usó?
+Para construir varias secciones temporales de depuración del Pip line, armar rápidamente las graficas del archivo y auditoría crítica para el desarrollo de las observaciones y el analisis
+
+¿Qué cambió usted? y ¿qué aprendió?
+Nada nuevo 
+
+1–2 prompts clave (máx 6 líneas)
+Prompt 1: Necesito que todo el flujo de análisis en reporte/01_trabajo_final.qmd sea 100 % reproducible y portable entre los computadores del grupo sin depender de rutas absolutas ni de conexiones en vivo durante el renderizado:
+Prompt 2: "Audita la consistencia estadística de _analisis_resultados.qmd y 01_trabajo_final.qmd antes de cerrar el reporte:
+1. Prohibido inferir el idioma de las canciones automáticamente por país del artista o género; cruza únicamente contra la codificación manual en data/codificacion_idioma.csv.
+2. En todos los indicadores agregados a nivel participante (panorama general, E1 y E3), calcula primero la proporción de idioma y género dentro de la lista de cada persona y luego promedia asignando peso idéntico (1/n) por participante, evitando que las listas de 50 canciones pesen más que las de 30.
+3. Dado el desbalance muestral en los estratos e ingresos extremos (n \le 4) y la asimetría de las proporciones, acompaña los resúmenes descriptivos con pruebas exploratorias no paramétricas por rangos (Spearman, Kruskal-Wallis y Mann-Whitney) y anonimiza por completo cualquier mención a perfiles extremos para evitar reidentificación
+
+### Thomas Ortiz Taborda
+
+¿Usó IA? (Sí/No)
+Sí
+
+¿En qué la usó?
+Para apoyar el cierre del póster: entender por qué el número de canciones únicas no coincidía (2.292 vs. 2.301) y ubicar el origen de la diferencia, corregir errores de compilación en Typst, redactar la sección de Conclusiones a partir de las figuras y preguntas del trabajo, y revisar la redacción de Limitaciones.
+
+¿Qué cambió usted? y ¿qué aprendió?
+Cambié las cifras escritas a mano por valores calculados desde los datos, adopté el conteo de 2.292 tras comprobar con los archivos que las 9 canciones restantes no estaban en la base actual, quité la Fig. 5 (PCA y Ward) y la reemplacé por Conclusiones, y corregí los cierres de paréntesis y corchetes del código Typst. Aprendí que un número fijo en el texto se desactualiza apenas cambian los datos, que conviene cruzar el archivo de codificación manual contra la base antes de reportar totales, y que los errores de "unclosed delimiter" suelen venir de un cierre perdido al editar.
+
+1–2 prompts clave (máx 6 líneas)
+Prompt 1: "Descargué el póster y funciona, pero me marca 2.292 en vez de 2.301. ¿De dónde puede venir la diferencia y cómo debería organizarlo?"
+Prompt 2: "Con las gráficas que hay en el póster, ¿qué respuestas obtuvimos a la pregunta general y a E1, E2 y E3? ¿Cómo se podría resumir en una sección corta de Conclusiones?"
